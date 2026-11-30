@@ -8,6 +8,7 @@
 use PHPUnit\Framework\TestCase;
 use WPLC\Catalog\CatalogStore;
 use WPLC\Catalog\EntitlementCatalog;
+use WPLC\Catalog\PlanKeyCheck;
 
 require_once __DIR__ . '/wp-function-stubs.php';
 
@@ -342,10 +343,11 @@ final class EntitlementCatalogTest extends TestCase {
 
 	/**
 	 * Owner decisions F1 and F4 of 30 Nov 2026: `pass.e_invoicing` and `affiliate.automated_payouts` were
-	 * offered until the build of captain-pro 0eeaf23 and are held back since 94a0cd0. A plan that
-	 * stores one of them keeps it through load and save; it is only no longer a tick box.
+	 * offered until the build of captain-pro 0eeaf23 and are held back since 94a0cd0. Owner decision K3
+	 * (PROD-14): a plan that stores one of them keeps it through load and save and may keep selling it;
+	 * it is no longer a tick box, and the product editor names it as held back with its label.
 	 */
-	public function test_a_key_held_back_after_it_was_offered_stays_on_a_stored_plan(): void {
+	public function test_a_key_held_back_after_it_was_offered_stays_on_a_stored_plan_and_is_named_as_held_back(): void {
 		$stored = array(
 			'pass.e_invoicing'            => true,
 			'pass.waiting_room'           => true,
@@ -367,7 +369,32 @@ final class EntitlementCatalogTest extends TestCase {
 		$merged = EntitlementCatalog::merge( $split['checked'], $split['advanced'] );
 		ksort( $stored );
 		ksort( $merged );
-		$this->assertSame( $stored, $merged, 'Saving the product keeps what the plan grants.' );
+		$this->assertSame( $stored, $merged, 'Saving the product keeps what the plan grants: no hard block.' );
+
+		// The warning of the product editor: exactly the granted keys that the catalog holds back, with their labels.
+		$labels = PlanKeyCheck::held_back_labels();
+		// In the order of the plan's own map (sorted by key above).
+		$this->assertSame( array( 'affiliate.automated_payouts', 'pass.e_invoicing' ), PlanKeyCheck::granted( $stored, array_keys( $labels ) ) );
+		$this->assertSame( array( 'affiliate.automated_payouts', 'pass.e_invoicing' ), PlanKeyCheck::granted( $stored ) );
+		$this->assertNotSame( 'pass.e_invoicing', $labels['pass.e_invoicing'], 'The label comes from the catalog file.' );
+		$this->assertArrayNotHasKey( 'pass.waiting_room', $labels );
+		// A key the plan stores as false or null is not granted; a limit (number) is.
+		$this->assertSame( array(), PlanKeyCheck::granted( array( 'pass.e_invoicing' => false, 'affiliate.automated_payouts' => null ) ) );
+		$this->assertSame( array( 'pass.e_invoicing' ), PlanKeyCheck::granted( array( 'pass.e_invoicing' => 3 ) ) );
+		$this->assertSame( array(), PlanKeyCheck::granted( array( 'pass.waiting_room' => true, 'unknown.key' => true ) ) );
+		// A planned product holds every key back.
+		$this->assertSame(
+			array( 'x.a', 'x.b' ),
+			PlanKeyCheck::held_back_keys_of(
+				array(
+					'status'       => 'planned',
+					'entitlements' => array(
+						array( 'key' => 'x.a', 'status' => 'available' ),
+						array( 'key' => 'x.b', 'status' => 'planned' ),
+					),
+				)
+			)
+		);
 
 		// A new plan cannot tick them, and deleting the entry from the JSON field takes the key off the plan.
 		$this->assertSame( array(), EntitlementCatalog::merge( array( 'pass.e_invoicing', 'affiliate.automated_payouts' ), array() ) );

@@ -79,11 +79,12 @@ Announces a higher renewal price with notice, or withdraws an announcement (chap
 
 | Command | Purpose |
 | --- | --- |
-| `wp wplc catalog import <file>... [--dry-run]` | Import catalog files; `--dry-run` shows what would change. |
+| `wp wplc catalog import <file>... [--dry-run]` | Import catalog files; `--dry-run` shows what would change. Prints a warning with keys and plans when active plans grant keys the file removes or holds back. |
 | `wp wplc catalog validate <file>...` | Check files without importing. |
 | `wp wplc catalog list [--format=<format>]` | List the products of the catalog (`table`, `json`, `csv`). |
 | `wp wplc catalog export <product-key>` | Print the catalog file of one product (`> wplc-catalog.json`). |
 | `wp wplc catalog remove <product-key> [--yes]` | Remove a product; plans and licenses keep their entitlements. |
+| `wp wplc catalog sync [--adopt=<product-keys>]` | Read the catalog files shipped with the plugin (`catalogs/`) again, as an update does: only products whose catalog came from a shipped file are replaced. `--adopt` hands the named products (comma-separated) back to the shipped files, whatever their source is and also when they were removed (chapter 3). |
 
 ### `wp wplc project-product save`
 

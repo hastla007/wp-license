@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T09:13:25+00:00\n"
+"POT-Creation-Date: 2026-11-30T12:45:46+00:00\n"
 "PO-Revision-Date: 2026-11-24 08:35+0000\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -134,7 +134,7 @@ msgid "Activated"
 msgstr "Aktiviert"
 
 #: src/Account/SiteOverview.php:380
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 #: src/Admin/LicenseDetail.php:241
 #: src/Admin/LicenseDetail.php:602
 #: src/Admin/ReleaseAdmin.php:130
@@ -355,8 +355,8 @@ msgstr "Lizenzkatalog (CSV)"
 
 #: src/Admin/CatalogCsv.php:95
 #: src/Admin/CatalogCsv.php:659
-#: src/Admin/CatalogFileAdmin.php:68
-#: src/Admin/CatalogFileAdmin.php:373
+#: src/Admin/CatalogFileAdmin.php:70
+#: src/Admin/CatalogFileAdmin.php:552
 msgid "You do not have permission to manage license mappings."
 msgstr "Sie sind nicht berechtigt, Lizenzzuordnungen zu verwalten."
 
@@ -372,97 +372,97 @@ msgstr "Zugeordnete Produkte exportieren"
 msgid "Import mappings"
 msgstr "Zuordnungen importieren"
 
-#: src/Admin/Diagnostics.php:875
-#: src/Admin/Diagnostics.php:876
+#: src/Admin/Diagnostics.php:880
 #: src/Admin/Diagnostics.php:881
+#: src/Admin/Diagnostics.php:886
 msgid "License diagnostics"
 msgstr "Lizenzdiagnose"
 
-#: src/Admin/Diagnostics.php:820
-#: src/Admin/Diagnostics.php:1368
+#: src/Admin/Diagnostics.php:825
+#: src/Admin/Diagnostics.php:1374
 msgid "You do not have permission to view diagnostics."
 msgstr "Sie sind nicht berechtigt, die Diagnose anzuzeigen."
 
 #. translators: 1: running PHP version, 2: minimum PHP version.
-#: src/Admin/Diagnostics.php:927
+#: src/Admin/Diagnostics.php:932
 msgid "PHP"
 msgstr "PHP"
 
-#: src/Admin/Diagnostics.php:931
+#: src/Admin/Diagnostics.php:936
 msgid "WordPress"
 msgstr "WordPress"
 
-#: src/Admin/Diagnostics.php:941
-#: src/Admin/Diagnostics.php:949
+#: src/Admin/Diagnostics.php:946
+#: src/Admin/Diagnostics.php:954
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
-#: src/Admin/Diagnostics.php:949
-#: src/Admin/Diagnostics.php:1040
-#: src/Admin/Diagnostics.php:1094
+#: src/Admin/Diagnostics.php:954
+#: src/Admin/Diagnostics.php:1045
+#: src/Admin/Diagnostics.php:1099
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
 #: src/Admin/AuditLogAdmin.php:204
-#: src/Admin/Diagnostics.php:906
-#: src/Admin/Diagnostics.php:956
-#: src/Admin/Diagnostics.php:1034
+#: src/Admin/Diagnostics.php:911
+#: src/Admin/Diagnostics.php:961
+#: src/Admin/Diagnostics.php:1039
 msgid "Unknown"
 msgstr "Unbekannt"
 
 #. translators: 1: MySQL or MariaDB, 2: version of the database server, 3: minimum version.
-#: src/Admin/Diagnostics.php:954
-#: src/Admin/Diagnostics.php:956
+#: src/Admin/Diagnostics.php:959
+#: src/Admin/Diagnostics.php:961
 msgid "Database"
 msgstr "Datenbank"
 
-#: src/Admin/Diagnostics.php:1039
+#: src/Admin/Diagnostics.php:1044
 msgid "HTTPS"
 msgstr "HTTPS"
 
-#: src/Admin/Diagnostics.php:1039
+#: src/Admin/Diagnostics.php:1044
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: src/Admin/Diagnostics.php:1039
+#: src/Admin/Diagnostics.php:1044
 msgid "Not detected"
 msgstr "Nicht erkannt"
 
-#: src/Admin/Diagnostics.php:1040
+#: src/Admin/Diagnostics.php:1045
 msgid "OpenSSL"
 msgstr "OpenSSL"
 
-#: src/Admin/CatalogFileAdmin.php:109
-#: src/Admin/Diagnostics.php:1040
-#: src/Admin/Diagnostics.php:1094
-#: src/Admin/Diagnostics.php:1106
+#: src/Admin/CatalogFileAdmin.php:244
+#: src/Admin/Diagnostics.php:1045
+#: src/Admin/Diagnostics.php:1099
+#: src/Admin/Diagnostics.php:1111
 #: src/Admin/Settings.php:1199
 msgid "Available"
 msgstr "Verfügbar"
 
-#: src/Admin/Diagnostics.php:1093
+#: src/Admin/Diagnostics.php:1098
 #: src/Admin/Settings.php:1198
 msgid "Action Scheduler"
 msgstr "Action Scheduler"
 
-#: src/Admin/Diagnostics.php:1126
+#: src/Admin/Diagnostics.php:1131
 msgid "Not loaded"
 msgstr "Nicht geladen"
 
-#: src/Admin/Diagnostics.php:1145
+#: src/Admin/Diagnostics.php:1150
 #: src/Settings/Texts.php:417
 msgid "Pending Stripe events"
 msgstr "Ausstehende Stripe-Ereignisse"
 
-#: src/Admin/Diagnostics.php:1152
+#: src/Admin/Diagnostics.php:1157
 msgid "Unused expired download grants"
 msgstr "Ungenutzte abgelaufene Download-Freigaben"
 
-#: src/Admin/Diagnostics.php:1370
+#: src/Admin/Diagnostics.php:1376
 msgid "WP License Captain diagnostics"
 msgstr "WP License Captain – Diagnose"
 
-#: src/Admin/Diagnostics.php:1371
+#: src/Admin/Diagnostics.php:1377
 msgid "Read-only environment details for support. No license key, installation secret, token, or payment credential is displayed."
 msgstr "Schreibgeschützte Angaben zur Umgebung für den Support. Es werden keine Lizenzschlüssel, Installationsgeheimnisse, Token oder Zahlungszugangsdaten angezeigt."
 
@@ -734,7 +734,7 @@ msgstr "Produkt"
 msgid "Plan"
 msgstr "Tarif"
 
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 #: src/Admin/LicenseBulkActions.php:559
 #: src/Admin/LicenseDetail.php:202
 #: src/Admin/LicenseDetail.php:547
@@ -785,13 +785,13 @@ msgstr "Bezahlt bis"
 msgid "Access right now"
 msgstr "Zugriff zum jetzigen Zeitpunkt"
 
-#: src/Admin/Diagnostics.php:842
+#: src/Admin/Diagnostics.php:847
 #: src/Admin/LicenseDetail.php:206
 #: src/Privacy/PersonalData.php:355
 msgid "Yes"
 msgstr "Ja"
 
-#: src/Admin/Diagnostics.php:842
+#: src/Admin/Diagnostics.php:847
 #: src/Admin/LicenseDetail.php:206
 #: src/Privacy/PersonalData.php:356
 msgid "No"
@@ -997,9 +997,9 @@ msgstr "Nächster Versuch"
 msgid "Grace ends"
 msgstr "Kulanzfrist endet"
 
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 #: src/Admin/LicenseDetail.php:674
-#: src/Catalog/ProductEditor.php:596
+#: src/Catalog/ProductEditor.php:597
 msgid "Entitlements"
 msgstr "Berechtigungen"
 
@@ -1396,7 +1396,7 @@ msgstr "Version des Datenbankschemas"
 msgid "%1$s (expected: %2$s)"
 msgstr "%1$s (erwartet: %2$s)"
 
-#: src/Admin/Diagnostics.php:1128
+#: src/Admin/Diagnostics.php:1133
 #: src/Admin/Settings.php:1138
 msgid "Stripe webhook secret"
 msgstr "Stripe-Webhook-Geheimnis"
@@ -1617,11 +1617,11 @@ msgstr "Standard"
 msgid "Priority"
 msgstr "Priorität"
 
-#: src/Catalog/ProductEditor.php:433
+#: src/Catalog/ProductEditor.php:434
 msgid "Advanced: additional entitlements (JSON)"
 msgstr "Erweitert: zusätzliche Berechtigungen (JSON)"
 
-#: src/Catalog/ProductEditor.php:437
+#: src/Catalog/ProductEditor.php:438
 msgid "Optional JSON object for numeric limits and entitlement keys that are not in the list above. The live-site limit and support level are added automatically."
 msgstr "Optionales JSON-Objekt für numerische Limits und Berechtigungsschlüssel, die in der Liste oben nicht enthalten sind. Das Limit für Live-Websites und die Support-Stufe werden automatisch ergänzt."
 
@@ -1778,7 +1778,7 @@ msgstr "Ihre Lizenz für {product} verlängert sich am {charge_date}"
 msgid "Please activate WooCommerce before activating WP License Captain."
 msgstr "Bitte aktivieren Sie WooCommerce, bevor Sie WP License Captain aktivieren."
 
-#: src/Plugin.php:469
+#: src/Plugin.php:471
 msgid "WP License Captain requires WooCommerce to be installed and active."
 msgstr "WP License Captain setzt voraus, dass WooCommerce installiert und aktiviert ist."
 
@@ -2261,61 +2261,61 @@ msgstr "Die Zahlungsart Stripe ist in WooCommerce nicht aktiviert."
 msgid "Saved payment methods are switched off in the Stripe settings, so there is no card to renew with."
 msgstr "Gespeicherte Zahlungsarten sind in den Stripe-Einstellungen abgeschaltet; es gibt daher keine Karte für die Verlängerung."
 
-#: src/Admin/Diagnostics.php:835
+#: src/Admin/Diagnostics.php:840
 msgid "WPLC_PACKAGE_STORAGE_DIR constant"
 msgstr "Konstante WPLC_PACKAGE_STORAGE_DIR"
 
-#: src/Admin/Diagnostics.php:836
+#: src/Admin/Diagnostics.php:841
 msgid "wplc_package_storage_dir filter"
 msgstr "Filter wplc_package_storage_dir"
 
-#: src/Admin/Diagnostics.php:837
+#: src/Admin/Diagnostics.php:842
 msgid "Default (uploads directory)"
 msgstr "Standard (Upload-Verzeichnis)"
 
-#: src/Admin/Diagnostics.php:840
+#: src/Admin/Diagnostics.php:845
 msgid "Directory"
 msgstr "Verzeichnis"
 
-#: src/Admin/Diagnostics.php:841
+#: src/Admin/Diagnostics.php:846
 msgid "Configured by"
 msgstr "Festgelegt durch"
 
-#: src/Admin/Diagnostics.php:842
+#: src/Admin/Diagnostics.php:847
 msgid "Writable"
 msgstr "Beschreibbar"
 
-#: src/Admin/Diagnostics.php:843
+#: src/Admin/Diagnostics.php:848
 msgid "Public access"
 msgstr "Öffentlicher Zugriff"
 
-#: src/Admin/Diagnostics.php:846
+#: src/Admin/Diagnostics.php:851
 msgid "Last checked (UTC)"
 msgstr "Zuletzt geprüft (UTC)"
 
-#: src/Admin/Diagnostics.php:849
+#: src/Admin/Diagnostics.php:854
 msgid "Package storage"
 msgstr "Paketablage"
 
-#: src/Admin/Diagnostics.php:851
+#: src/Admin/Diagnostics.php:856
 #: src/Admin/ReleaseAdmin.php:641
 msgid "The constant is ignored and the default directory is used."
 msgstr "Die Konstante wird ignoriert, und das Standardverzeichnis wird verwendet."
 
-#: src/Admin/Diagnostics.php:860
+#: src/Admin/Diagnostics.php:865
 msgid "The directory lies inside the web root. Apache and IIS honour the generated .htaccess and web.config; nginx does not. Recommended: set WPLC_PACKAGE_STORAGE_DIR in wp-config.php to a directory outside the web root, or add this rule to the nginx server block:"
 msgstr "Das Verzeichnis liegt innerhalb des Webroots. Apache und IIS beachten die erzeugten Dateien .htaccess und web.config, nginx nicht. Empfohlen: Setzen Sie WPLC_PACKAGE_STORAGE_DIR in der wp-config.php auf ein Verzeichnis außerhalb des Webroots, oder fügen Sie diese Regel in den server-Block von nginx ein:"
 
-#: src/Admin/Diagnostics.php:867
+#: src/Admin/Diagnostics.php:872
 #: src/Admin/ReleaseAdmin.php:321
 msgid "Check again"
 msgstr "Erneut prüfen"
 
-#: src/Admin/Diagnostics.php:1194
+#: src/Admin/Diagnostics.php:1200
 msgid "Response signing key (Ed25519, public)"
 msgstr "Signaturschlüssel für Antworten (Ed25519, öffentlich)"
 
-#: src/Admin/Diagnostics.php:1147
+#: src/Admin/Diagnostics.php:1152
 #: src/Settings/Texts.php:419
 msgid "Stuck renewals (job not run, grace period over)"
 msgstr "Hängende Verlängerungen (Auftrag nicht gelaufen, Kulanzfrist vorbei)"
@@ -2648,12 +2648,12 @@ msgstr "Die Lizenz ist gesperrt oder widerrufen und kann nicht verlängert werde
 msgid "The renewal could not be booked. Check the license status and try again."
 msgstr "Die Verlängerung konnte nicht gebucht werden. Prüfen Sie den Lizenzstatus und versuchen Sie es erneut."
 
-#: src/Admin/Diagnostics.php:1149
-#: src/Settings/Texts.php:424
+#: src/Admin/Diagnostics.php:1154
+#: src/Settings/Texts.php:425
 msgid "Renewals needing review (unknown payment result, payment not applied)"
 msgstr "Zu prüfende Verlängerungen (unklares Zahlungsergebnis, Zahlung nicht angewendet)"
 
-#: src/Admin/Diagnostics.php:1389
+#: src/Admin/Diagnostics.php:1395
 msgid "Open \"Renewals to review\""
 msgstr "„Zu prüfende Verlängerungen“ öffnen"
 
@@ -3126,7 +3126,7 @@ msgstr "Erledigt:"
 msgid "Skipped because"
 msgstr "Übersprungen, weil"
 
-#: src/Admin/Format.php:293
+#: src/Admin/Format.php:294
 #: src/Admin/LicenseListTable.php:348
 msgid "Renewal needs review"
 msgstr "Verlängerung muss geprüft werden"
@@ -3135,7 +3135,7 @@ msgstr "Verlängerung muss geprüft werden"
 msgid "Renewal result being checked"
 msgstr "Ergebnis der Verlängerung wird geprüft"
 
-#: src/Admin/Format.php:292
+#: src/Admin/Format.php:293
 #: src/Admin/LicenseListTable.php:350
 msgid "Renewal payment failed"
 msgstr "Verlängerungszahlung fehlgeschlagen"
@@ -3603,7 +3603,7 @@ msgid "You do not have permission to do this."
 msgstr "Sie sind nicht berechtigt, dies zu tun."
 
 #: src/Admin/CatalogCsv.php:102
-#: src/Admin/CatalogFileAdmin.php:147
+#: src/Admin/CatalogFileAdmin.php:277
 msgid "Export"
 msgstr "Exportieren"
 
@@ -3701,475 +3701,475 @@ msgstr "Bis er wieder läuft, laufen keine Lizenzen ab, fehlgeschlagene Zahlunge
 msgid "Open diagnostics"
 msgstr "Diagnose öffnen"
 
-#: src/Admin/Diagnostics.php:906
+#: src/Admin/Diagnostics.php:911
 msgid "Plugin version"
 msgstr "Plugin-Version"
 
-#: src/Admin/Diagnostics.php:963
+#: src/Admin/Diagnostics.php:968
 msgid "The database migration did not finish. Deactivate and reactivate the plugin, then check the PHP error log."
 msgstr "Die Datenbankmigration wurde nicht abgeschlossen. Deaktivieren und reaktivieren Sie das Plugin und prüfen Sie dann das PHP-Fehlerprotokoll."
 
-#: src/Admin/Diagnostics.php:966
+#: src/Admin/Diagnostics.php:971
 msgid "The database was already updated by a newer plugin version. This older version may not handle the data correctly; install the newer version again."
 msgstr "Die Datenbank wurde bereits von einer neueren Plugin-Version aktualisiert. Diese ältere Version verarbeitet die Daten möglicherweise nicht korrekt; installieren Sie die neuere Version erneut."
 
-#: src/Admin/Diagnostics.php:968
+#: src/Admin/Diagnostics.php:973
 msgid "License schema (installed / expected)"
 msgstr "Lizenzschema (installiert / erwartet)"
 
-#: src/Admin/Diagnostics.php:972
+#: src/Admin/Diagnostics.php:977
 msgid "Last migration error"
 msgstr "Letzter Migrationsfehler"
 
-#: src/Admin/Diagnostics.php:976
+#: src/Admin/Diagnostics.php:981
 msgid "License tables"
 msgstr "Lizenztabellen"
 
-#: src/Admin/Diagnostics.php:977
+#: src/Admin/Diagnostics.php:982
 msgid "All present"
 msgstr "Alle vorhanden"
 
-#: src/Admin/Diagnostics.php:979
+#: src/Admin/Diagnostics.php:984
 msgid "These tables are missing. Deactivate and reactivate the plugin."
 msgstr "Diese Tabellen fehlen. Deaktivieren und reaktivieren Sie das Plugin."
 
-#: src/Admin/Diagnostics.php:987
+#: src/Admin/Diagnostics.php:992
 msgid "Table structure"
 msgstr "Tabellenstruktur"
 
-#: src/Admin/Diagnostics.php:988
+#: src/Admin/Diagnostics.php:993
 msgid "Matches this plugin version"
 msgstr "Passt zu dieser Plugin-Version"
 
-#: src/Admin/Diagnostics.php:990
+#: src/Admin/Diagnostics.php:995
 msgid "Columns are missing or have another type than this version expects. The plugin repairs this in the next admin or cron request; if the row stays, check the database user's ALTER privilege."
 msgstr "Spalten fehlen oder haben einen anderen Typ, als diese Version erwartet. Das Plugin repariert dies bei der nächsten Admin- oder Cron-Anfrage; bleibt die Zeile bestehen, prüfen Sie das ALTER-Recht des Datenbankbenutzers."
 
-#: src/Admin/Diagnostics.php:995
+#: src/Admin/Diagnostics.php:1000
 msgid "WPLC_PAUSE_BILLING is set in wp-config.php"
 msgstr "WPLC_PAUSE_BILLING ist in der wp-config.php gesetzt"
 
-#: src/Admin/Diagnostics.php:996
+#: src/Admin/Diagnostics.php:1001
 msgid "the database belongs to a newer plugin version"
 msgstr "die Datenbank gehört zu einer neueren Plugin-Version"
 
-#: src/Admin/Diagnostics.php:997
+#: src/Admin/Diagnostics.php:1002
 msgid "the site address or database changed (copy or restore); confirm the notice at the top of the admin pages"
 msgstr "die Website-Adresse oder die Datenbank hat sich geändert (Kopie oder Wiederherstellung); bestätigen Sie den Hinweis oben auf den Admin-Seiten"
 
-#: src/Admin/Diagnostics.php:998
+#: src/Admin/Diagnostics.php:1003
 msgid "the environment type is not \"production\""
 msgstr "der Umgebungstyp ist nicht „production“"
 
-#: src/Admin/Diagnostics.php:1002
-#: src/Admin/Diagnostics.php:1055
+#: src/Admin/Diagnostics.php:1007
+#: src/Admin/Diagnostics.php:1060
 msgid "Running"
 msgstr "Läuft"
 
 #. translators: %s: reason.
-#: src/Admin/Diagnostics.php:1005
+#: src/Admin/Diagnostics.php:1010
 #, php-format
 msgid "Paused: %s"
 msgstr "Pausiert: %s"
 
 #. translators: %s: reason.
-#: src/Admin/Diagnostics.php:1005
+#: src/Admin/Diagnostics.php:1010
 msgid "the filter wplc_billing_paused"
 msgstr "der Filter wplc_billing_paused"
 
-#: src/Admin/Diagnostics.php:1007
+#: src/Admin/Diagnostics.php:1012
 msgid "Running (the pause was lifted by the filter wplc_billing_paused)"
 msgstr "Läuft (die Pause wurde durch den Filter wplc_billing_paused aufgehoben)"
 
-#: src/Admin/Diagnostics.php:1010
+#: src/Admin/Diagnostics.php:1015
 msgid "Charges, expiry and customer emails"
 msgstr "Abbuchungen, Ablauf und Kunden-E-Mails"
 
-#: src/Admin/Diagnostics.php:1013
+#: src/Admin/Diagnostics.php:1018
 msgid "While paused nothing is charged, no license expires and no reminder or status email is sent. The API keeps answering."
 msgstr "Während der Pause wird nichts abgebucht, keine Lizenz läuft ab und es werden keine Erinnerungs- oder Status-E-Mails gesendet. Die API antwortet weiterhin."
 
-#: src/Admin/Diagnostics.php:1018
+#: src/Admin/Diagnostics.php:1023
 msgid "Processing gap"
 msgstr "Verarbeitungslücke"
 
 #. translators: %s: date and time.
-#: src/Admin/Diagnostics.php:1020
+#: src/Admin/Diagnostics.php:1025
 #, php-format
 msgid "Licenses that became due during the gap are not expired before %s"
 msgstr "Lizenzen, die während der Lücke fällig wurden, laufen nicht vor %s ab"
 
-#: src/Admin/Diagnostics.php:1022
+#: src/Admin/Diagnostics.php:1027
 msgid "The plugin was inactive, billing was paused or the daily run stood still. Renewals and orders of that time are caught up first."
 msgstr "Das Plugin war inaktiv, die Abrechnung war pausiert oder der tägliche Lauf stand still. Verlängerungen und Bestellungen aus dieser Zeit werden zuerst nachgeholt."
 
-#: src/Admin/Diagnostics.php:1027
+#: src/Admin/Diagnostics.php:1032
 msgid "Server time (UTC) / site time"
 msgstr "Serverzeit (UTC) / Website-Zeit"
 
-#: src/Admin/Diagnostics.php:1033
+#: src/Admin/Diagnostics.php:1038
 msgid "Database time (UTC)"
 msgstr "Datenbankzeit (UTC)"
 
-#: src/Admin/Diagnostics.php:1036
+#: src/Admin/Diagnostics.php:1041
 msgid "The clocks of the web server and the database differ by more than two minutes. Signed API requests and expiry dates depend on them."
 msgstr "Die Uhren des Webservers und der Datenbank weichen um mehr als zwei Minuten voneinander ab. Signierte API-Anfragen und Ablaufdaten hängen davon ab."
 
-#: src/Admin/Diagnostics.php:1056
+#: src/Admin/Diagnostics.php:1061
 msgid "Not run yet"
 msgstr "Noch nicht gelaufen"
 
-#: src/Admin/Diagnostics.php:1057
+#: src/Admin/Diagnostics.php:1062
 msgid "Not run for more than 26 hours"
 msgstr "Seit mehr als 26 Stunden nicht gelaufen"
 
-#: src/Admin/Diagnostics.php:1058
+#: src/Admin/Diagnostics.php:1063
 msgid "Started, but did not finish"
 msgstr "Gestartet, aber nicht beendet"
 
-#: src/Admin/Diagnostics.php:1061
+#: src/Admin/Diagnostics.php:1066
 msgid "Last daily run"
 msgstr "Letzter täglicher Lauf"
 
-#: src/Admin/Diagnostics.php:1064
+#: src/Admin/Diagnostics.php:1069
 msgid "Licenses do not expire, failed payments are not retried and reminders are not sent. Check WP-Cron or the server cron job and the PHP error log."
 msgstr "Lizenzen laufen nicht ab, fehlgeschlagene Zahlungen werden nicht wiederholt und Erinnerungen werden nicht gesendet. Prüfen Sie WP-Cron oder den Cronjob des Servers und das PHP-Fehlerprotokoll."
 
-#: src/Admin/Diagnostics.php:1068
+#: src/Admin/Diagnostics.php:1073
 msgid "Next daily run"
 msgstr "Nächster täglicher Lauf"
 
-#: src/Admin/Diagnostics.php:1069
+#: src/Admin/Diagnostics.php:1074
 msgid "Not scheduled"
 msgstr "Nicht geplant"
 
-#: src/Admin/Diagnostics.php:1071
+#: src/Admin/Diagnostics.php:1076
 msgid "Deactivate and reactivate the plugin to schedule it again."
 msgstr "Deaktivieren und reaktivieren Sie das Plugin, um ihn erneut zu planen."
 
 #. translators: %s: internal job name.
-#: src/Admin/Diagnostics.php:1078
+#: src/Admin/Diagnostics.php:1083
 #, php-format
 msgid "Last run: %s"
 msgstr "Letzter Lauf: %s"
 
 #. translators: %s: internal job name.
-#: src/Admin/Diagnostics.php:1084
+#: src/Admin/Diagnostics.php:1089
 #, php-format
 msgid "Last failure: %s"
 msgstr "Letzter Fehler: %s"
 
-#: src/Admin/Diagnostics.php:1087
+#: src/Admin/Diagnostics.php:1092
 msgid "The job threw an error and was skipped; the jobs after it still ran. The full message is in the WooCommerce log (source wp-license)."
 msgstr "Der Job hat einen Fehler ausgelöst und wurde übersprungen; die Jobs danach liefen trotzdem. Die vollständige Meldung steht im WooCommerce-Protokoll (Quelle wp-license)."
 
-#: src/Admin/Diagnostics.php:1096
+#: src/Admin/Diagnostics.php:1101
 msgid "Scheduled work falls back to WP-Cron, which is less reliable."
 msgstr "Geplante Aufgaben greifen auf WP-Cron zurück, was weniger zuverlässig ist."
 
-#: src/Admin/Diagnostics.php:1099
+#: src/Admin/Diagnostics.php:1104
 #: src/Settings/Texts.php:422
 msgid "Failed scheduled actions (group wplc)"
 msgstr "Fehlgeschlagene geplante Aktionen (Gruppe wplc)"
 
-#: src/Admin/Diagnostics.php:1099
+#: src/Admin/Diagnostics.php:1104
 msgid "Open WooCommerce → Status → Scheduled Actions, filter by \"Failed\" and search for \"wplc\" to see the error of each action."
 msgstr "Öffnen Sie WooCommerce → Status → Geplante Aktionen, filtern Sie nach „Fehlgeschlagen“ und suchen Sie nach „wplc“, um den Fehler jeder Aktion zu sehen."
 
-#: src/Admin/Diagnostics.php:1105
+#: src/Admin/Diagnostics.php:1110
 #: src/Admin/Settings.php:1188
 msgid "Automatic renewal (Stripe)"
 msgstr "Automatische Verlängerung (Stripe)"
 
-#: src/Admin/Diagnostics.php:1126
+#: src/Admin/Diagnostics.php:1131
 msgid "Stripe gateway version"
 msgstr "Version des Stripe-Gateways"
 
-#: src/Admin/Diagnostics.php:1128
+#: src/Admin/Diagnostics.php:1133
 msgid "Set"
 msgstr "Gesetzt"
 
-#: src/Admin/Diagnostics.php:1128
+#: src/Admin/Diagnostics.php:1133
 msgid "Not set. Stripe events are rejected."
 msgstr "Nicht gesetzt. Stripe-Ereignisse werden abgelehnt."
 
-#: src/Admin/Diagnostics.php:1129
+#: src/Admin/Diagnostics.php:1134
 msgid "Last valid Stripe event"
 msgstr "Letztes gültiges Stripe-Ereignis"
 
-#: src/Admin/Diagnostics.php:1131
+#: src/Admin/Diagnostics.php:1136
 msgid "Last Stripe event in live mode"
 msgstr "Letztes Stripe-Ereignis im Live-Modus"
 
-#: src/Admin/Diagnostics.php:1131
+#: src/Admin/Diagnostics.php:1136
 msgid "Last Stripe event in test mode"
 msgstr "Letztes Stripe-Ereignis im Testmodus"
 
-#: src/Admin/Diagnostics.php:1138
+#: src/Admin/Diagnostics.php:1143
 msgid "Last rejected Stripe webhook request"
 msgstr "Letzte abgelehnte Stripe-Webhook-Anfrage"
 
-#: src/Admin/Diagnostics.php:1141
+#: src/Admin/Diagnostics.php:1146
 msgid "A request to the webhook URL had no valid signature. If this repeats, the signing secret in wp-config.php does not match the endpoint in the Stripe dashboard (live and test mode have different secrets)."
 msgstr "Eine Anfrage an die Webhook-URL hatte keine gültige Signatur. Wenn dies wiederholt auftritt, stimmt das Signaturgeheimnis in der wp-config.php nicht mit dem Endpunkt im Stripe-Dashboard überein (Live- und Testmodus haben unterschiedliche Geheimnisse)."
 
-#: src/Admin/Diagnostics.php:1145
+#: src/Admin/Diagnostics.php:1150
 msgid "Events that were received but not processed yet. They are retried by the background queue."
 msgstr "Ereignisse, die empfangen, aber noch nicht verarbeitet wurden. Sie werden von der Hintergrundwarteschlange erneut versucht."
 
-#: src/Admin/Diagnostics.php:1146
+#: src/Admin/Diagnostics.php:1151
 #: src/Settings/Texts.php:418
 msgid "Stripe events needing review (24 hours)"
 msgstr "Stripe-Ereignisse, die geprüft werden müssen (24 Stunden)"
 
-#: src/Admin/Diagnostics.php:1146
+#: src/Admin/Diagnostics.php:1151
 msgid "The event could not be matched to a renewal. Compare the payment in the Stripe dashboard with the renewal order."
 msgstr "Das Ereignis konnte keiner Verlängerung zugeordnet werden. Vergleichen Sie die Zahlung im Stripe-Dashboard mit der Verlängerungsbestellung."
 
-#: src/Admin/Diagnostics.php:1147
+#: src/Admin/Diagnostics.php:1152
 msgid "Renewals whose queued attempt or check should have run more than an hour ago, or whose grace period ended without the license being expired. Renewals waiting for their next retry are not counted."
 msgstr "Verlängerungen, deren eingeplanter Versuch oder Prüfung vor mehr als einer Stunde hätte laufen sollen oder deren Kulanzfrist endete, ohne dass die Lizenz abgelaufen ist. Verlängerungen, die auf ihre nächste Wiederholung warten, werden nicht gezählt."
 
-#: src/Admin/Diagnostics.php:1148
+#: src/Admin/Diagnostics.php:1153
 #: src/Settings/Texts.php:420
 msgid "Renewals stuck in processing (over 1 hour)"
 msgstr "In der Verarbeitung hängende Verlängerungen (über 1 Stunde)"
 
-#: src/Admin/Diagnostics.php:1148
+#: src/Admin/Diagnostics.php:1153
 msgid "A payment attempt started and never reported back. Check the renewal order and the payment in Stripe before anything is retried."
 msgstr "Ein Zahlungsversuch wurde gestartet und hat sich nie zurückgemeldet. Prüfen Sie die Verlängerungsbestellung und die Zahlung in Stripe, bevor etwas wiederholt wird."
 
-#: src/Admin/Diagnostics.php:1149
+#: src/Admin/Diagnostics.php:1154
 msgid "The payment provider did not give a final answer and the automatic check could not resolve it. Compare the renewal order with the payment in the provider's dashboard, then extend the license by hand or cancel the order. Nothing is charged again automatically."
 msgstr "Der Zahlungsanbieter hat keine endgültige Antwort gegeben, und die automatische Prüfung konnte dies nicht klären. Vergleichen Sie die Verlängerungsbestellung mit der Zahlung im Dashboard des Anbieters und verlängern Sie dann die Lizenz von Hand oder stornieren Sie die Bestellung. Es wird nicht automatisch erneut abgebucht."
 
-#: src/Admin/Diagnostics.php:1150
+#: src/Admin/Diagnostics.php:1155
 msgid "Licenses with automatic renewal but no open renewal"
 msgstr "Lizenzen mit automatischer Verlängerung, aber ohne offene Verlängerung"
 
-#: src/Admin/Diagnostics.php:1150
+#: src/Admin/Diagnostics.php:1155
 msgid "These licenses would not be charged at the end of their term. The daily run schedules missing renewals."
 msgstr "Diese Lizenzen würden am Ende ihrer Laufzeit nicht belastet. Der tägliche Lauf plant fehlende Verlängerungen ein."
 
-#: src/Admin/Diagnostics.php:1151
+#: src/Admin/Diagnostics.php:1156
 #: src/Settings/Texts.php:421
 msgid "Paid renewals without extension"
 msgstr "Bezahlte Verlängerungen ohne Verlängerung der Laufzeit"
 
-#: src/Admin/Diagnostics.php:1151
+#: src/Admin/Diagnostics.php:1156
 msgid "The latest renewal of these licenses is paid, but the license does not run until the end of the paid period. Extend the term by hand or refund the order."
 msgstr "Die letzte Verlängerung dieser Lizenzen ist bezahlt, aber die Lizenz läuft nicht bis zum Ende des bezahlten Zeitraums. Verlängern Sie die Laufzeit von Hand oder erstatten Sie die Bestellung."
 
-#: src/Admin/Diagnostics.php:1155
+#: src/Admin/Diagnostics.php:1160
 #: src/Settings/Texts.php:423
 msgid "License products without a plan"
 msgstr "Lizenzprodukte ohne Tarif"
 
-#: src/Admin/Diagnostics.php:1155
+#: src/Admin/Diagnostics.php:1160
 msgid "These products are ticked as license product but have no product key and plan. They are sold without a license. Open the product and complete the license fields."
 msgstr "Diese Produkte sind als Lizenzprodukt markiert, haben aber keinen Produktschlüssel und keinen Tarif. Sie werden ohne Lizenz verkauft. Öffnen Sie das Produkt und füllen Sie die Lizenzfelder aus."
 
-#: src/Admin/Diagnostics.php:1157
-#: src/Settings/Texts.php:425
+#: src/Admin/Diagnostics.php:1163
+#: src/Settings/Texts.php:426
 msgid "Paid orders without their licenses"
 msgstr "Bezahlte Bestellungen ohne ihre Lizenzen"
 
-#: src/Admin/Diagnostics.php:1157
+#: src/Admin/Diagnostics.php:1163
 msgid "A license could not be created for these orders; the reason is in the order notes. Issuing is retried daily."
 msgstr "Für diese Bestellungen konnte keine Lizenz erstellt werden; der Grund steht in den Bestellnotizen. Die Ausstellung wird täglich erneut versucht."
 
-#: src/Admin/Diagnostics.php:1161
+#: src/Admin/Diagnostics.php:1167
 msgid "Update packages"
 msgstr "Update-Pakete"
 
-#: src/Admin/Diagnostics.php:1168
+#: src/Admin/Diagnostics.php:1174
 #: src/Admin/Settings.php:1177
 msgid "License keys verifiable with the current secret"
 msgstr "Mit dem aktuellen Geheimnis überprüfbare Lizenzschlüssel"
 
-#: src/Admin/Diagnostics.php:1172
+#: src/Admin/Diagnostics.php:1178
 msgid "The secret or the salts were changed. Customers with these keys see \"not available\" and their sites cannot be activated again. Restore the previous secret as an additional entry in WPLC_LICENSE_KEY_SECRETS."
 msgstr "Das Geheimnis oder die Salts wurden geändert. Kunden mit diesen Schlüsseln sehen „nicht verfügbar“, und ihre Websites können nicht erneut aktiviert werden. Stellen Sie das vorherige Geheimnis als zusätzlichen Eintrag in WPLC_LICENSE_KEY_SECRETS wieder her."
 
-#: src/Admin/Diagnostics.php:1176
+#: src/Admin/Diagnostics.php:1182
 msgid "Secrets in wp-config.php"
 msgstr "Geheimnisse in der wp-config.php"
 
-#: src/Admin/Diagnostics.php:1177
+#: src/Admin/Diagnostics.php:1183
 msgid "Not configured; the WordPress salts are used"
 msgstr "Nicht konfiguriert; die WordPress-Salts werden verwendet"
 
-#: src/Admin/Diagnostics.php:1177
+#: src/Admin/Diagnostics.php:1183
 msgid "Configured"
 msgstr "Konfiguriert"
 
-#: src/Admin/Diagnostics.php:1182
+#: src/Admin/Diagnostics.php:1188
 msgid "the PHP extension sodium is missing"
 msgstr "die PHP-Erweiterung sodium fehlt"
 
-#: src/Admin/Diagnostics.php:1183
+#: src/Admin/Diagnostics.php:1189
 msgid "WPLC_RESPONSE_SIGNING_KEY is not a valid key"
 msgstr "WPLC_RESPONSE_SIGNING_KEY ist kein gültiger Schlüssel"
 
-#: src/Admin/Diagnostics.php:1184
+#: src/Admin/Diagnostics.php:1190
 msgid "the stored key cannot be decrypted with the configured secrets"
 msgstr "der gespeicherte Schlüssel kann mit den konfigurierten Geheimnissen nicht entschlüsselt werden"
 
-#: src/Admin/Diagnostics.php:1185
+#: src/Admin/Diagnostics.php:1191
 msgid "the stored key is damaged"
 msgstr "der gespeicherte Schlüssel ist beschädigt"
 
-#: src/Admin/Diagnostics.php:1186
+#: src/Admin/Diagnostics.php:1192
 msgid "the stored key is gone"
 msgstr "der gespeicherte Schlüssel ist nicht mehr vorhanden"
 
-#: src/Admin/Diagnostics.php:1187
+#: src/Admin/Diagnostics.php:1193
 msgid "the key could not be encrypted for storage"
 msgstr "der Schlüssel konnte für die Speicherung nicht verschlüsselt werden"
 
-#: src/Admin/Diagnostics.php:1188
+#: src/Admin/Diagnostics.php:1194
 msgid "the key could not be stored"
 msgstr "der Schlüssel konnte nicht gespeichert werden"
 
-#: src/Admin/Diagnostics.php:1189
+#: src/Admin/Diagnostics.php:1195
 msgid "another request is creating the key"
 msgstr "eine andere Anfrage erstellt gerade den Schlüssel"
 
-#: src/Admin/Diagnostics.php:1190
+#: src/Admin/Diagnostics.php:1196
 msgid "no key available"
 msgstr "kein Schlüssel verfügbar"
 
-#: src/Admin/Diagnostics.php:1196
+#: src/Admin/Diagnostics.php:1202
 msgid "stored in the database"
 msgstr "in der Datenbank gespeichert"
 
 #. translators: %s: reason.
-#: src/Admin/Diagnostics.php:1198
+#: src/Admin/Diagnostics.php:1204
 #, php-format
 msgid "Unavailable: %s"
 msgstr "Nicht verfügbar: %s"
 
-#: src/Admin/Diagnostics.php:1201
+#: src/Admin/Diagnostics.php:1207
 msgid "The key is stored encrypted in the database. For a production server, keep it in wp-config.php as WPLC_RESPONSE_SIGNING_KEY (\"wp wplc signing-key\"), so a restored or copied database cannot change it."
 msgstr "Der Schlüssel ist verschlüsselt in der Datenbank gespeichert. Bewahren Sie ihn auf einem Produktivserver als WPLC_RESPONSE_SIGNING_KEY in der wp-config.php auf („wp wplc signing-key“), damit eine wiederhergestellte oder kopierte Datenbank ihn nicht ändern kann."
 
-#: src/Admin/Diagnostics.php:1202
+#: src/Admin/Diagnostics.php:1208
 msgid "API responses are sent without the Ed25519 signature. Add-ons that require it treat the license server as unreachable."
 msgstr "API-Antworten werden ohne die Ed25519-Signatur gesendet. Add-ons, die sie voraussetzen, behandeln den Lizenzserver als nicht erreichbar."
 
-#: src/Admin/Diagnostics.php:1226
+#: src/Admin/Diagnostics.php:1232
 msgid "Installation secrets encrypted with an old key"
 msgstr "Mit einem alten Schlüssel verschlüsselte Installationsgeheimnisse"
 
-#: src/Admin/Diagnostics.php:1229
+#: src/Admin/Diagnostics.php:1235
 msgid "Run \"wp wplc rotate-installation-secrets\" before you remove the previous encryption key from wp-config.php."
 msgstr "Führen Sie „wp wplc rotate-installation-secrets“ aus, bevor Sie den vorherigen Verschlüsselungsschlüssel aus der wp-config.php entfernen."
 
-#: src/Admin/Diagnostics.php:1231
+#: src/Admin/Diagnostics.php:1237
 msgid "Rejected API requests today (UTC)"
 msgstr "Abgelehnte API-Anfragen heute (UTC)"
 
-#: src/Admin/Diagnostics.php:1231
+#: src/Admin/Diagnostics.php:1237
 msgid "Rejected API requests yesterday (UTC)"
 msgstr "Abgelehnte API-Anfragen gestern (UTC)"
 
-#: src/Admin/Diagnostics.php:1113
-#: src/Admin/Diagnostics.php:1237
+#: src/Admin/Diagnostics.php:1118
+#: src/Admin/Diagnostics.php:1243
 msgid "None"
 msgstr "Keine"
 
-#: src/Admin/Diagnostics.php:1250
+#: src/Admin/Diagnostics.php:1256
 msgid "Database locks (GET_LOCK)"
 msgstr "Datenbanksperren (GET_LOCK)"
 
-#: src/Admin/Diagnostics.php:1251
+#: src/Admin/Diagnostics.php:1257
 msgid "Working"
 msgstr "Funktioniert"
 
-#: src/Admin/Diagnostics.php:1251
+#: src/Admin/Diagnostics.php:1257
 msgid "Not working"
 msgstr "Funktioniert nicht"
 
-#: src/Admin/Diagnostics.php:1253
+#: src/Admin/Diagnostics.php:1259
 msgid "Activations and renewals rely on named database locks. They fail behind database proxies that spread a request over several connections and on clusters with several writing nodes."
 msgstr "Aktivierungen und Verlängerungen sind auf benannte Datenbanksperren angewiesen. Sie schlagen hinter Datenbank-Proxys fehl, die eine Anfrage auf mehrere Verbindungen verteilen, sowie in Clustern mit mehreren schreibenden Knoten."
 
-#: src/Admin/Diagnostics.php:1270
+#: src/Admin/Diagnostics.php:1276
 msgid "Client address of this request"
 msgstr "Client-Adresse dieser Anfrage"
 
 #. translators: 1: address used for rate limits, 2: address of the direct peer.
-#: src/Admin/Diagnostics.php:1272
+#: src/Admin/Diagnostics.php:1278
 #, php-format
 msgid "%1$s (direct peer: %2$s)"
 msgstr "%1$s (direkter Gegenpartner: %2$s)"
 
-#: src/Admin/Diagnostics.php:1274
+#: src/Admin/Diagnostics.php:1280
 msgid "The direct peer is a private address, so a proxy or load balancer sits in front of this server, but WPLC_TRUSTED_PROXY_HEADER and WPLC_TRUSTED_PROXIES are not both defined. All customers then share one rate limit."
 msgstr "Der direkte Gegenpartner ist eine private Adresse, also steht ein Proxy oder Load Balancer vor diesem Server, aber WPLC_TRUSTED_PROXY_HEADER und WPLC_TRUSTED_PROXIES sind nicht beide definiert. Alle Kunden teilen sich dann ein Anfragelimit."
 
-#: src/Admin/Diagnostics.php:1277
+#: src/Admin/Diagnostics.php:1283
 msgid "Proxy constants"
 msgstr "Proxy-Konstanten"
 
 #. translators: 1: header name or "not set", 2: "set" or "not set".
-#: src/Admin/Diagnostics.php:1280
+#: src/Admin/Diagnostics.php:1286
 #, php-format
 msgid "WPLC_TRUSTED_PROXY_HEADER: %1$s; WPLC_TRUSTED_PROXIES: %2$s"
 msgstr "WPLC_TRUSTED_PROXY_HEADER: %1$s; WPLC_TRUSTED_PROXIES: %2$s"
 
-#: src/Admin/Diagnostics.php:1281
-#: src/Admin/Diagnostics.php:1282
+#: src/Admin/Diagnostics.php:1287
+#: src/Admin/Diagnostics.php:1288
 msgid "not set"
 msgstr "nicht gesetzt"
 
-#: src/Admin/Diagnostics.php:1282
+#: src/Admin/Diagnostics.php:1288
 msgid "set"
 msgstr "gesetzt"
 
-#: src/Admin/Diagnostics.php:1316
+#: src/Admin/Diagnostics.php:1322
 msgid "None received yet"
 msgstr "Noch keines empfangen"
 
 #. translators: State of a row of the status table: everything is fine.
-#: src/Admin/Diagnostics.php:1376
+#: src/Admin/Diagnostics.php:1382
 #: src/Admin/Settings.php:947
 msgid "OK:"
 msgstr "In Ordnung:"
 
-#: src/Admin/Diagnostics.php:1378
+#: src/Admin/Diagnostics.php:1384
 msgid "Warning:"
 msgstr "Warnung:"
 
-#: src/Admin/Diagnostics.php:1415
+#: src/Admin/Diagnostics.php:1421
 msgid "Stripe events that need attention"
 msgstr "Stripe-Ereignisse, die Aufmerksamkeit erfordern"
 
-#: src/Admin/Diagnostics.php:1417
+#: src/Admin/Diagnostics.php:1423
 msgid "None."
 msgstr "Keine."
 
-#: src/Admin/Diagnostics.php:1420
+#: src/Admin/Diagnostics.php:1426
 msgid "Look the event up in the Stripe dashboard by its ID and compare the payment with the renewal order of the license. The latest 50 are shown."
 msgstr "Suchen Sie das Ereignis im Stripe-Dashboard anhand seiner ID und vergleichen Sie die Zahlung mit der Verlängerungsbestellung der Lizenz. Die neuesten 50 werden angezeigt."
 
-#: src/Admin/Diagnostics.php:1422
+#: src/Admin/Diagnostics.php:1428
 msgid "Received"
 msgstr "Empfangen"
 
-#: src/Admin/Diagnostics.php:1422
+#: src/Admin/Diagnostics.php:1428
 msgid "Stripe event ID"
 msgstr "Stripe-Ereignis-ID"
 
-#: src/Admin/Diagnostics.php:1422
+#: src/Admin/Diagnostics.php:1428
 msgid "Type"
 msgstr "Typ"
 
-#: src/Admin/Diagnostics.php:1422
+#: src/Admin/Diagnostics.php:1428
 msgid "Outcome"
 msgstr "Ergebnis"
 
-#: src/Admin/Diagnostics.php:1422
+#: src/Admin/Diagnostics.php:1428
 msgid "Processed"
 msgstr "Verarbeitet"
 
@@ -4824,26 +4824,26 @@ msgstr "Name des Lizenzprodukts"
 msgid "Name of the license product as customers see it in their account and in emails. It is shared by all plans with the same license product key. Leave empty to keep the current name."
 msgstr "Name des Lizenzprodukts, wie Kunden ihn in ihrem Konto und in E-Mails sehen. Er gilt für alle Tarife mit demselben Produktschlüssel der Lizenz. Leer lassen, um den aktuellen Namen beizubehalten."
 
-#: src/Catalog/ProductEditor.php:679
+#: src/Catalog/ProductEditor.php:701
 msgid "WP License Captain: the license fields (product key, plan, entitlements) are only available in the classic product editor. The new block-based product editor is switched on in this shop and does not show them. Switch it off under WooCommerce → Settings → Advanced → Features, or maintain the plans with the license catalog CSV."
 msgstr "WP License Captain: Die Lizenzfelder (Produktschlüssel, Tarif, Berechtigungen) sind nur im klassischen Produkteditor verfügbar. In diesem Shop ist der neue blockbasierte Produkteditor eingeschaltet, der sie nicht anzeigt. Schalten Sie ihn unter WooCommerce → Einstellungen → Erweitert → Funktionen aus oder pflegen Sie die Tarife über die CSV-Datei des Lizenzkatalogs."
 
 #. translators: %d: variation ID.
-#: src/Catalog/ProductEditor.php:860
+#: src/Catalog/ProductEditor.php:882
 #, php-format
 msgid "Variation #%d"
 msgstr "Variante #%d"
 
-#: src/Catalog/ProductEditor.php:865
+#: src/Catalog/ProductEditor.php:887
 msgid "The advanced entitlements field must contain a valid JSON object. The license settings were not saved."
 msgstr "Das Feld für erweiterte Berechtigungen muss ein gültiges JSON-Objekt enthalten. Die Lizenzeinstellungen wurden nicht gespeichert."
 
-#: src/Catalog/ProductEditor.php:908
+#: src/Catalog/ProductEditor.php:930
 msgid "The license settings were not saved."
 msgstr "Die Lizenzeinstellungen wurden nicht gespeichert."
 
 #. translators: 1: product name or variation, 2: error message.
-#: src/Catalog/ProductEditor.php:1101
+#: src/Catalog/ProductEditor.php:1123
 #, php-format
 msgid "License settings of \"%1$s\": %2$s"
 msgstr "Lizenzeinstellungen von „%1$s“: %2$s"
@@ -4879,7 +4879,7 @@ msgstr "Bitte beachten Sie"
 msgid "You already have a license for this product. This purchase adds another license with a new key. To extend the existing license, use \"Renew\" in your account instead."
 msgstr "Sie haben bereits eine Lizenz für dieses Produkt. Mit diesem Kauf erhalten Sie eine weitere Lizenz mit einem neuen Schlüssel. Um die vorhandene Lizenz zu verlängern, verwenden Sie stattdessen „Verlängern“ in Ihrem Konto."
 
-#: src/Admin/Format.php:302
+#: src/Admin/Format.php:303
 #: src/Client/Messages.php:235
 msgid "Site address changed"
 msgstr "Website-Adresse geändert"
@@ -5307,7 +5307,7 @@ msgid "You can cancel the automatic renewal at any time before the renewal date 
 msgstr "Sie können die automatische Verlängerung jederzeit vor dem Verlängerungsdatum in Ihrem Konto unter „Lizenzen“ kündigen. Die Lizenz bleibt dann bis zum Ende des bezahlten Zeitraums gültig und wird nicht erneut berechnet."
 
 #. translators: %s: minimum WooCommerce version.
-#: src/Admin/Diagnostics.php:946
+#: src/Admin/Diagnostics.php:951
 #: src/Plugin.php:150
 #, php-format
 msgid "WP License Captain requires WooCommerce %s or later."
@@ -5860,7 +5860,7 @@ msgstr[0] "Ihr letzter Lizenzexport endete nach %s Lizenz. Schränken Sie die Fi
 msgstr[1] "Ihr letzter Lizenzexport endete nach %s Lizenzen. Schränken Sie die Filter ein, um den Rest zu exportieren."
 
 #. translators: 1: number of verifiable keys, 2: number of checked keys.
-#: src/Admin/Diagnostics.php:1170
+#: src/Admin/Diagnostics.php:1176
 #: src/Admin/Settings.php:1179
 #, php-format
 msgid "%1$s of the %2$s most recent key"
@@ -5868,11 +5868,11 @@ msgid_plural "%1$s of the %2$s most recent keys"
 msgstr[0] "%1$s des %2$s neuesten Schlüssels"
 msgstr[1] "%1$s der %2$s neuesten Schlüssel"
 
-#: src/Admin/Diagnostics.php:1287
+#: src/Admin/Diagnostics.php:1293
 msgid "Proxy header ignored"
 msgstr "Proxy-Header ignoriert"
 
-#: src/Admin/Diagnostics.php:1287
+#: src/Admin/Diagnostics.php:1293
 msgid "Not used"
 msgstr "Nicht verwendet"
 
@@ -6447,7 +6447,7 @@ msgid "Release notes of the published versions of a product."
 msgstr "Versionshinweise der veröffentlichten Versionen eines Produkts."
 
 #: src/Account/Blocks.php:146
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 #: src/Admin/PriceChangeAdmin.php:166
 #: src/Admin/PriceChangeAdmin.php:182
 msgid "Product key"
@@ -6506,72 +6506,72 @@ msgid "The renewal amount was not changed. It can be changed for active and past
 msgstr "Der Verlängerungsbetrag wurde nicht geändert. Er kann nur bei aktiven und überfälligen Lizenzen geändert werden."
 
 #. translators: 1: version number, 2: address of the release page.
-#: src/Admin/Diagnostics.php:910
-#: src/Admin/Diagnostics.php:912
 #: src/Admin/Diagnostics.php:915
 #: src/Admin/Diagnostics.php:917
+#: src/Admin/Diagnostics.php:920
+#: src/Admin/Diagnostics.php:922
 msgid "Newest release"
 msgstr "Neuestes Release"
 
-#: src/Admin/Diagnostics.php:910
+#: src/Admin/Diagnostics.php:915
 msgid "Check switched off (WPLC_DISABLE_UPDATE_CHECK)"
 msgstr "Prüfung ausgeschaltet (WPLC_DISABLE_UPDATE_CHECK)"
 
-#: src/Admin/Diagnostics.php:912
+#: src/Admin/Diagnostics.php:917
 msgid "Not known yet. WordPress checks for updates twice a day."
 msgstr "Noch nicht bekannt. WordPress sucht zweimal täglich nach Updates."
 
 #. translators: 1: version number, 2: address of the release page.
-#: src/Admin/Diagnostics.php:915
+#: src/Admin/Diagnostics.php:920
 #, php-format
 msgid "%1$s is available: %2$s"
 msgstr "%1$s ist verfügbar: %2$s"
 
 #. translators: 1: version number, 2: address of the release page.
-#: src/Admin/Diagnostics.php:915
+#: src/Admin/Diagnostics.php:920
 msgid "Download the ZIP and its .sha256 from the release page, compare the checksum and install the ZIP by upload (docs/manual/12-upgrading.md)."
 msgstr "Laden Sie die ZIP-Datei und die zugehörige .sha256-Datei von der Release-Seite herunter, vergleichen Sie die Prüfsumme und installieren Sie die ZIP-Datei per Upload (docs/manual/12-upgrading.md)."
 
-#: src/Admin/Diagnostics.php:1112
+#: src/Admin/Diagnostics.php:1117
 msgid "License emails switched off"
 msgstr "Lizenz-E-Mails ausgeschaltet"
 
-#: src/Admin/Diagnostics.php:1115
+#: src/Admin/Diagnostics.php:1120
 msgid "These emails are switched off under WooCommerce → Settings → Emails and are not sent to customers (each skipped email is logged under the source wp-license)."
 msgstr "Diese E-Mails sind unter WooCommerce → Einstellungen → E-Mails ausgeschaltet und werden nicht an Kunden gesendet (jede übersprungene E-Mail wird unter der Quelle wp-license protokolliert)."
 
-#: src/Admin/Diagnostics.php:1144
-#: src/Settings/Texts.php:428
+#: src/Admin/Diagnostics.php:1149
+#: src/Settings/Texts.php:429
 msgid "Minutes with rejected Stripe webhook requests (24 hours)"
 msgstr "Minuten mit abgelehnten Stripe-Webhook-Anfragen (24 Stunden)"
 
-#: src/Admin/Diagnostics.php:1144
+#: src/Admin/Diagnostics.php:1149
 msgid "Requests to the webhook URL without a valid signature, counted at most once a minute. A few can be scans of the URL; many mean that the signing secret does not match the endpoint in the Stripe dashboard."
 msgstr "Anfragen an die Webhook-URL ohne gültige Signatur, höchstens einmal pro Minute gezählt. Einige wenige können Scans der URL sein; viele bedeuten, dass das Signatur-Geheimnis nicht zum Endpunkt im Stripe-Dashboard passt."
 
-#: src/Admin/Diagnostics.php:1258
+#: src/Admin/Diagnostics.php:1264
 msgid "This database layer sends reads to replicas. The plugin routes the activation lock and the site-limit counts to the primary with send_reads_to_master(), but this has not been tested with replicas. Route the wplc_activations and wplc_licenses tables and all GET_LOCK calls to the primary, or the site limit may be exceeded (see docs/manual/09-operations.md)."
 msgstr "Diese Datenbankschicht leitet Lesezugriffe an Replikate. Das Plugin leitet die Aktivierungssperre und die Zählungen für das Website-Limit mit send_reads_to_master() an den Primärserver, dies wurde jedoch nicht mit Replikaten getestet. Leiten Sie die Tabellen wplc_activations und wplc_licenses sowie alle GET_LOCK-Aufrufe an den Primärserver, sonst kann das Website-Limit überschritten werden (siehe docs/manual/09-operations.md)."
 
-#: src/Admin/Diagnostics.php:1259
+#: src/Admin/Diagnostics.php:1265
 msgid "This database layer sends reads to replicas and offers no send_reads_to_master() switch. The activation lock and the site-limit counts may run on a replica, so the site limit can be exceeded. Route the wplc_activations and wplc_licenses tables and all GET_LOCK calls to the primary (see docs/manual/09-operations.md)."
 msgstr "Diese Datenbankschicht leitet Lesezugriffe an Replikate und bietet keinen send_reads_to_master()-Schalter. Die Aktivierungssperre und die Zählungen für das Website-Limit können auf einem Replikat laufen, sodass das Website-Limit überschritten werden kann. Leiten Sie die Tabellen wplc_activations und wplc_licenses sowie alle GET_LOCK-Aufrufe an den Primärserver (siehe docs/manual/09-operations.md)."
 
 #. translators: %s: PHP class name of the database layer.
-#: src/Admin/Diagnostics.php:1261
-#: src/Admin/Diagnostics.php:1264
-#: src/Admin/Diagnostics.php:1266
+#: src/Admin/Diagnostics.php:1267
+#: src/Admin/Diagnostics.php:1270
+#: src/Admin/Diagnostics.php:1272
 msgid "Database layer"
 msgstr "Datenbankschicht"
 
 #. translators: %s: PHP class name of the database layer.
-#: src/Admin/Diagnostics.php:1261
+#: src/Admin/Diagnostics.php:1267
 #, php-format
 msgid "%s (read/write splitting)"
 msgstr "%s (Lese-/Schreibtrennung)"
 
 #. translators: %s: PHP class name of the database layer.
-#: src/Admin/Diagnostics.php:1264
+#: src/Admin/Diagnostics.php:1270
 #, php-format
 msgid "%s (db.php drop-in)"
 msgstr "%s (db.php-Drop-in)"
@@ -6612,112 +6612,112 @@ msgstr "Tarif vom Support geändert"
 msgid "Renewal amount changed by support"
 msgstr "Verlängerungsbetrag vom Support geändert"
 
-#: src/Admin/Format.php:282
+#: src/Admin/Format.php:283
 msgid "Plan change scheduled"
 msgstr "Tarifwechsel geplant"
 
-#: src/Admin/Format.php:283
+#: src/Admin/Format.php:284
 msgid "Plan change withdrawn"
 msgstr "Tarifwechsel zurückgenommen"
 
-#: src/Admin/Format.php:284
+#: src/Admin/Format.php:285
 msgid "New key issued"
 msgstr "Neuer Schlüssel ausgestellt"
 
-#: src/Admin/Format.php:285
+#: src/Admin/Format.php:286
 msgid "Key email sent again"
 msgstr "Schlüssel-E-Mail erneut gesendet"
 
-#: src/Admin/Format.php:286
+#: src/Admin/Format.php:287
 msgid "Owner changed"
 msgstr "Inhaber geändert"
 
-#: src/Admin/Format.php:287
+#: src/Admin/Format.php:288
 msgid "Cancelled for the end of the term"
 msgstr "Zum Ende der Laufzeit gekündigt"
 
-#: src/Admin/Format.php:288
+#: src/Admin/Format.php:289
 msgid "Cancellation withdrawn"
 msgstr "Kündigung zurückgenommen"
 
-#: src/Admin/Format.php:289
+#: src/Admin/Format.php:290
 msgid "Automatic renewal switched on"
 msgstr "Automatische Verlängerung eingeschaltet"
 
-#: src/Admin/Format.php:290
+#: src/Admin/Format.php:291
 msgid "Automatic renewal switched off"
 msgstr "Automatische Verlängerung ausgeschaltet"
 
-#: src/Admin/Format.php:291
+#: src/Admin/Format.php:292
 msgid "Renewal paid"
 msgstr "Verlängerung bezahlt"
 
-#: src/Admin/Format.php:294
+#: src/Admin/Format.php:295
 msgid "Reviewed renewal booked"
 msgstr "Geprüfte Verlängerung verbucht"
 
-#: src/Admin/Format.php:295
+#: src/Admin/Format.php:296
 msgid "Renewal review closed"
 msgstr "Prüffall zur Verlängerung abgeschlossen"
 
-#: src/Admin/Format.php:296
+#: src/Admin/Format.php:297
 msgid "Renewal refunded"
 msgstr "Verlängerung erstattet"
 
-#: src/Admin/Format.php:297
+#: src/Admin/Format.php:298
 msgid "Renewal cancelled"
 msgstr "Verlängerung storniert"
 
-#: src/Admin/Format.php:298
+#: src/Admin/Format.php:299
 msgid "Manual renewal started"
 msgstr "Manuelle Verlängerung gestartet"
 
-#: src/Admin/Format.php:299
+#: src/Admin/Format.php:300
 msgid "Manual renewal paid"
 msgstr "Manuelle Verlängerung bezahlt"
 
-#: src/Admin/Format.php:300
+#: src/Admin/Format.php:301
 msgid "Site activated"
 msgstr "Website aktiviert"
 
-#: src/Admin/Format.php:301
+#: src/Admin/Format.php:302
 msgid "Site deactivated"
 msgstr "Website deaktiviert"
 
-#: src/Admin/Format.php:306
+#: src/Admin/Format.php:307
 msgid "Chargeback received"
 msgstr "Rückbuchung eingegangen"
 
-#: src/Admin/Format.php:308
+#: src/Admin/Format.php:309
 msgid "Payment method changed"
 msgstr "Zahlungsart geändert"
 
-#: src/Admin/Format.php:309
+#: src/Admin/Format.php:310
 msgid "Package downloaded"
 msgstr "Paket heruntergeladen"
 
-#: src/Admin/Format.php:310
+#: src/Admin/Format.php:311
 msgid "Settings changed"
 msgstr "Einstellungen geändert"
 
-#: src/Admin/Format.php:311
+#: src/Admin/Format.php:312
 msgid "Licenses exported"
 msgstr "Lizenzen exportiert"
 
-#: src/Admin/Format.php:312
+#: src/Admin/Format.php:313
 msgid "Audit log exported"
 msgstr "Audit-Protokoll exportiert"
 
-#: src/Admin/Format.php:313
+#: src/Admin/Format.php:314
 msgid "Personal data erased"
 msgstr "Personenbezogene Daten gelöscht"
 
-#: src/Admin/Format.php:314
+#: src/Admin/Format.php:315
 msgid "License anonymized"
 msgstr "Lizenz anonymisiert"
 
 #. translators: %s: site timezone, for example Europe/Berlin or +02:00.
-#: src/Admin/Format.php:354
+#: src/Admin/Format.php:355
 #, php-format
 msgid "Date (%s)"
 msgstr "Datum (%s)"
@@ -7116,46 +7116,46 @@ msgstr "Alle Quellen"
 msgid "Unknown (older entries)"
 msgstr "Unbekannt (ältere Einträge)"
 
-#: src/Admin/Diagnostics.php:1326
+#: src/Admin/Diagnostics.php:1332
 msgid "Site cleanup helper (must-use)"
 msgstr "Hilfsdatei zur Website-Bereinigung (Must-Use)"
 
-#: src/Admin/Diagnostics.php:1329
+#: src/Admin/Diagnostics.php:1335
 msgid "Installed"
 msgstr "Installiert"
 
-#: src/Admin/Diagnostics.php:1333
+#: src/Admin/Diagnostics.php:1339
 msgid "Older copy installed"
 msgstr "Ältere Version installiert"
 
-#: src/Admin/Diagnostics.php:1333
+#: src/Admin/Diagnostics.php:1339
 msgid "Run wp wplc schema install-mu-helper to replace it with the version shipped with this plugin."
 msgstr "Führen Sie wp wplc schema install-mu-helper aus, um sie durch die mit diesem Plugin ausgelieferte Version zu ersetzen."
 
 #. translators: %s: file name.
-#: src/Admin/Diagnostics.php:1338
+#: src/Admin/Diagnostics.php:1344
 #, php-format
 msgid "Another file named %s is in the must-use directory"
 msgstr "Im Must-Use-Verzeichnis befindet sich eine andere Datei namens %s"
 
-#: src/Admin/Diagnostics.php:1342
+#: src/Admin/Diagnostics.php:1348
 msgid "Not installed (not needed while the plugin is network-activated)"
 msgstr "Nicht installiert (nicht erforderlich, solange das Plugin netzwerkweit aktiviert ist)"
 
-#: src/Admin/Diagnostics.php:1345
+#: src/Admin/Diagnostics.php:1351
 msgid "Not installed"
 msgstr "Nicht installiert"
 
-#: src/Admin/Diagnostics.php:1345
+#: src/Admin/Diagnostics.php:1351
 msgid "If this site is deleted from the network admin while the plugin is not active on the main site, its wplc_* tables stay behind. Install the optional helper with wp wplc schema install-mu-helper (docs/manual/09-operations.md)."
 msgstr "Wenn diese Website in der Netzwerkverwaltung gelöscht wird, während das Plugin auf der Hauptwebsite nicht aktiv ist, bleiben ihre wplc_*-Tabellen zurück. Installieren Sie die optionale Hilfsdatei mit wp wplc schema install-mu-helper (docs/manual/09-operations.md)."
 
-#: src/Admin/Format.php:303
 #: src/Admin/Format.php:304
+#: src/Admin/Format.php:305
 msgid "Site moved to another license"
 msgstr "Website zu einer anderen Lizenz verschoben"
 
-#: src/Admin/Format.php:305
+#: src/Admin/Format.php:306
 msgid "Site taken over from another license"
 msgstr "Website von einer anderen Lizenz übernommen"
 
@@ -7283,186 +7283,186 @@ msgstr "Der Verlängerungsbetrag wurde geändert. Er gilt für die nächsten Ver
 msgid "The amount of the next renewals, automatic and manual, in the same form as the product price in the shop (taxes are added as at purchase). It is the price agreed at purchase; a price change in the shop does not change it. It can only be lowered: the customer agreed to the current amount. Renewal orders that already exist keep their amount; change those on the order screen."
 msgstr "Der Betrag der nächsten Verlängerungen, automatisch und manuell, in derselben Form wie der Produktpreis im Shop (Steuern werden wie beim Kauf hinzugerechnet). Es ist der beim Kauf vereinbarte Preis; eine Preisänderung im Shop ändert ihn nicht. Er kann nur gesenkt werden: Der Kunde hat dem aktuellen Betrag zugestimmt. Bereits vorhandene Verlängerungsbestellungen behalten ihren Betrag; ändern Sie diese in der Bestellansicht."
 
-#: src/Admin/CatalogFileAdmin.php:52
-#: src/Admin/CatalogFileAdmin.php:53
-#: src/Admin/CatalogFileAdmin.php:58
-#: src/Admin/CatalogFileAdmin.php:71
+#: src/Admin/CatalogFileAdmin.php:54
+#: src/Admin/CatalogFileAdmin.php:55
+#: src/Admin/CatalogFileAdmin.php:60
+#: src/Admin/CatalogFileAdmin.php:73
 msgid "License catalog files"
 msgstr "Lizenzkatalog: Dateien"
 
-#: src/Admin/CatalogFileAdmin.php:73
+#: src/Admin/CatalogFileAdmin.php:75
 msgid "A catalog file (wplc-catalog.json) describes one license product: its product key, the prefix of its entitlement keys, and every entitlement with its labels. The add-on of the product ships the file. The product editor offers the entitlements listed here as tick boxes; planned products and planned entitlements are not offered."
 msgstr "Eine Katalogdatei (wplc-catalog.json) beschreibt ein Lizenzprodukt: seinen Produktschlüssel, das Präfix seiner Berechtigungsschlüssel und jede Berechtigung mit ihren Bezeichnungen. Das Add-on des Produkts liefert die Datei mit. Der Produkteditor bietet die hier aufgeführten Berechtigungen als Kontrollkästchen an; vorgemerkte Produkte und vorgemerkte Berechtigungen werden nicht angeboten."
 
-#: src/Admin/CatalogFileAdmin.php:77
+#: src/Admin/CatalogFileAdmin.php:81
 msgid "No catalog file has been imported yet. The product editor offers no entitlements until one is imported; entitlements can still be entered as JSON."
 msgstr "Es wurde noch keine Katalogdatei importiert. Der Produkteditor bietet keine Berechtigungen an, bis eine importiert ist; Berechtigungen können weiterhin als JSON eingegeben werden."
 
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 #: src/Webhooks/Admin.php:180
 #: src/Webhooks/Admin.php:303
 msgid "Name"
 msgstr "Name"
 
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 msgid "Prefix"
 msgstr "Präfix"
 
-#: src/Admin/CatalogFileAdmin.php:80
+#: src/Admin/CatalogFileAdmin.php:84
 msgid "Imported"
 msgstr "Importiert"
 
-#: src/Admin/CatalogFileAdmin.php:90
+#: src/Admin/CatalogFileAdmin.php:94
 msgid "Import a catalog file"
 msgstr "Katalogdatei importieren"
 
-#: src/Admin/CatalogFileAdmin.php:94
+#: src/Admin/CatalogFileAdmin.php:98
 msgid "Catalog file (JSON)"
 msgstr "Katalogdatei (JSON)"
 
-#: src/Admin/CatalogFileAdmin.php:96
+#: src/Admin/CatalogFileAdmin.php:100
 msgid "Import catalog file"
 msgstr "Katalogdatei importieren"
 
-#: src/Admin/CatalogFileAdmin.php:97
+#: src/Admin/CatalogFileAdmin.php:101
 msgid "The import replaces the whole definition of the product named in the file. An entitlement that is no longer in the file leaves the list; plans and licenses that store it keep it. Importing the same file again changes nothing. Every import is recorded in the audit log."
 msgstr "Der Import ersetzt die gesamte Definition des in der Datei genannten Produkts. Eine Berechtigung, die nicht mehr in der Datei steht, verschwindet aus der Liste; Tarife und Lizenzen, die sie gespeichert haben, behalten sie. Derselbe Import ein zweites Mal ändert nichts. Jeder Import wird im Audit-Protokoll gespeichert."
 
-#: src/Admin/CatalogFileAdmin.php:110
+#: src/Admin/CatalogFileAdmin.php:245
 msgid "Planned"
 msgstr "Vorgemerkt"
 
-#: src/Admin/CatalogFileAdmin.php:113
+#: src/Admin/CatalogFileAdmin.php:210
 msgid "shipped with the plugin"
 msgstr "mit dem Plugin ausgeliefert"
 
-#: src/Admin/CatalogFileAdmin.php:114
+#: src/Admin/CatalogFileAdmin.php:211
 msgid "uploaded"
 msgstr "hochgeladen"
 
-#: src/Admin/CatalogFileAdmin.php:115
+#: src/Admin/CatalogFileAdmin.php:212
 msgid "command line"
 msgstr "Kommandozeile"
 
-#: src/Admin/CatalogFileAdmin.php:134
+#: src/Admin/CatalogFileAdmin.php:264
 msgid "planned, not offered"
 msgstr "vorgemerkt, nicht angeboten"
 
 #: src/Account/LicenseSharing.php:315
-#: src/Admin/CatalogFileAdmin.php:158
+#: src/Admin/CatalogFileAdmin.php:288
 #: src/Admin/LicenseDetail.php:628
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: 1: product key, 2: number of entitlements.
-#: src/Admin/CatalogFileAdmin.php:199
+#: src/Admin/CatalogFileAdmin.php:336
 #, php-format
 msgid "Product %1$s was added to the catalog with %2$d entitlements."
 msgstr "Das Produkt %1$s wurde mit %2$d Berechtigungen in den Katalog aufgenommen."
 
 #. translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements.
-#: src/Admin/CatalogFileAdmin.php:202
+#: src/Admin/CatalogFileAdmin.php:339
 #, php-format
 msgid "Product %1$s was updated: %2$d entitlements added, %3$d removed, %4$d changed."
 msgstr "Das Produkt %1$s wurde aktualisiert: %2$d Berechtigungen hinzugefügt, %3$d entfernt, %4$d geändert."
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:205
+#: src/Admin/CatalogFileAdmin.php:342
 #, php-format
 msgid "Product %s is already in the catalog exactly as in this file. Nothing was changed."
 msgstr "Das Produkt %s steht bereits genau so im Katalog wie in dieser Datei. Es wurde nichts geändert."
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:208
+#: src/Admin/CatalogFileAdmin.php:345
 #, php-format
 msgid "Product %s was removed from the catalog."
 msgstr "Das Produkt %s wurde aus dem Katalog entfernt."
 
-#: src/Admin/CatalogFileAdmin.php:211
+#: src/Admin/CatalogFileAdmin.php:350
 msgid "The catalog file was not imported."
 msgstr "Die Katalogdatei wurde nicht importiert."
 
-#: src/Admin/CatalogFileAdmin.php:222
+#: src/Admin/CatalogFileAdmin.php:401
 msgid "The file could not be uploaded."
 msgstr "Die Datei konnte nicht hochgeladen werden."
 
-#: src/Admin/CatalogFileAdmin.php:223
+#: src/Admin/CatalogFileAdmin.php:402
 msgid "The file is larger than 256 KB."
 msgstr "Die Datei ist größer als 256 KB."
 
-#: src/Admin/CatalogFileAdmin.php:224
+#: src/Admin/CatalogFileAdmin.php:403
 msgid "The file is not a JSON object."
 msgstr "Die Datei ist kein JSON-Objekt."
 
-#: src/Admin/CatalogFileAdmin.php:225
+#: src/Admin/CatalogFileAdmin.php:404
 msgid "The field \"format\" is missing or not a whole number."
 msgstr "Das Feld „format“ fehlt oder ist keine ganze Zahl."
 
-#: src/Admin/CatalogFileAdmin.php:226
+#: src/Admin/CatalogFileAdmin.php:405
 msgid "This version reads catalog files of format 1 only."
 msgstr "Diese Version liest nur Katalogdateien im Format 1."
 
-#: src/Admin/CatalogFileAdmin.php:227
+#: src/Admin/CatalogFileAdmin.php:406
 msgid "The product key must consist of lowercase letters, digits and hyphens (2 to 100 characters)."
 msgstr "Der Produktschlüssel muss aus Kleinbuchstaben, Ziffern und Bindestrichen bestehen (2 bis 100 Zeichen)."
 
-#: src/Admin/CatalogFileAdmin.php:228
+#: src/Admin/CatalogFileAdmin.php:407
 msgid "The field \"prefix\" is required when the file lists no entitlement."
 msgstr "Das Feld „prefix“ ist erforderlich, wenn die Datei keine Berechtigung aufführt."
 
-#: src/Admin/CatalogFileAdmin.php:229
+#: src/Admin/CatalogFileAdmin.php:408
 msgid "The prefix must start with a lowercase letter and contain lowercase letters, digits, hyphens or underscores only."
 msgstr "Das Präfix muss mit einem Kleinbuchstaben beginnen und darf nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten."
 
-#: src/Admin/CatalogFileAdmin.php:230
+#: src/Admin/CatalogFileAdmin.php:409
 msgid "Another product in the catalog already uses this prefix."
 msgstr "Ein anderes Produkt im Katalog verwendet dieses Präfix bereits."
 
-#: src/Admin/CatalogFileAdmin.php:231
+#: src/Admin/CatalogFileAdmin.php:410
 msgid "The status must be \"available\" or \"planned\"."
 msgstr "Der Status muss „available“ oder „planned“ sein."
 
-#: src/Admin/CatalogFileAdmin.php:232
+#: src/Admin/CatalogFileAdmin.php:411
 msgid "The field \"entitlements\" must be a list (it may be empty)."
 msgstr "Das Feld „entitlements“ muss eine Liste sein (sie darf leer sein)."
 
-#: src/Admin/CatalogFileAdmin.php:233
+#: src/Admin/CatalogFileAdmin.php:412
 msgid "The file lists more than 500 entitlements."
 msgstr "Die Datei führt mehr als 500 Berechtigungen auf."
 
-#: src/Admin/CatalogFileAdmin.php:234
+#: src/Admin/CatalogFileAdmin.php:413
 msgid "An entitlement must be an object."
 msgstr "Eine Berechtigung muss ein Objekt sein."
 
-#: src/Admin/CatalogFileAdmin.php:235
+#: src/Admin/CatalogFileAdmin.php:414
 msgid "The entitlement key is missing or contains characters other than letters, digits, dots, hyphens and underscores."
 msgstr "Der Berechtigungsschlüssel fehlt oder enthält andere Zeichen als Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche."
 
-#: src/Admin/CatalogFileAdmin.php:236
+#: src/Admin/CatalogFileAdmin.php:415
 msgid "The entitlement key does not start with the prefix of the product and a dot."
 msgstr "Der Berechtigungsschlüssel beginnt nicht mit dem Präfix des Produkts und einem Punkt."
 
-#: src/Admin/CatalogFileAdmin.php:237
+#: src/Admin/CatalogFileAdmin.php:416
 msgid "The entitlement key is listed twice."
 msgstr "Der Berechtigungsschlüssel ist doppelt aufgeführt."
 
-#: src/Admin/CatalogFileAdmin.php:238
+#: src/Admin/CatalogFileAdmin.php:417
 msgid "A name or label needs at least the English text (\"en\")."
 msgstr "Ein Name oder eine Bezeichnung braucht mindestens den englischen Text („en“)."
 
-#: src/Admin/CatalogFileAdmin.php:239
+#: src/Admin/CatalogFileAdmin.php:418
 msgid "A text is empty, not a string, or contains markup or control characters."
 msgstr "Ein Text ist leer, keine Zeichenkette oder enthält Markup oder Steuerzeichen."
 
-#: src/Admin/CatalogFileAdmin.php:240
+#: src/Admin/CatalogFileAdmin.php:419
 msgid "A text is too long (name and label: 190 characters, description: 1000)."
 msgstr "Ein Text ist zu lang (Name und Bezeichnung: 190 Zeichen, Beschreibung: 1000)."
 
-#: src/Admin/CatalogFileAdmin.php:241
+#: src/Admin/CatalogFileAdmin.php:420
 msgid "A locale must be \"en\" or a WordPress locale such as \"de_DE\" or \"de_DE_formal\"."
 msgstr "Eine Sprache muss „en“ oder ein WordPress-Sprachcode wie „de_DE“ oder „de_DE_formal“ sein."
 
-#: src/Admin/CatalogFileAdmin.php:242
+#: src/Admin/CatalogFileAdmin.php:421
 msgid "This product is not in the catalog."
 msgstr "Dieses Produkt steht nicht im Katalog."
 
@@ -7470,43 +7470,44 @@ msgstr "Dieses Produkt steht nicht im Katalog."
 msgid "Catalog file imported"
 msgstr "Katalogdatei importiert"
 
-#: src/Admin/Format.php:281
+#: src/Admin/Format.php:282
 msgid "Product removed from the catalog"
 msgstr "Produkt aus dem Katalog entfernt"
 
-#: src/CLI/CatalogCommand.php:62
+#: src/CLI/CatalogCommand.php:68
+#: src/CLI/CatalogCommand.php:102
 msgid "At least one catalog file was not imported."
 msgstr "Mindestens eine Katalogdatei wurde nicht importiert."
 
-#: src/CLI/CatalogCommand.php:64
+#: src/CLI/CatalogCommand.php:70
 msgid "Every file is valid. Nothing was written."
 msgstr "Jede Datei ist gültig. Es wurde nichts geschrieben."
 
-#: src/CLI/CatalogCommand.php:64
+#: src/CLI/CatalogCommand.php:70
 msgid "Catalog files imported."
 msgstr "Katalogdateien importiert."
 
 #. translators: %s: product key.
-#: src/CLI/CatalogCommand.php:163
+#: src/CLI/CatalogCommand.php:203
 #, php-format
 msgid "Remove product %s from the catalog?"
 msgstr "Das Produkt %s aus dem Katalog entfernen?"
 
 #. translators: 1: product key, 2: result (created, updated, unchanged), 3: number of added keys, 4: number of removed keys, 5: number of changed keys.
-#: src/CLI/CatalogCommand.php:204
+#: src/CLI/CatalogCommand.php:247
 #, php-format
 msgid "valid; product %1$s would be %2$s (%3$d added, %4$d removed, %5$d changed)."
 msgstr "gültig; das Produkt %1$s wäre danach „%2$s“ (%3$d hinzugefügt, %4$d entfernt, %5$d geändert)."
 
-#: src/Admin/CatalogFileAdmin.php:157
+#: src/Admin/CatalogFileAdmin.php:287
 msgid "Remove from the catalog (plans and licenses keep their entitlements)"
 msgstr "Aus dem Katalog entfernen (Tarife und Lizenzen behalten ihre Berechtigungen)"
 
-#: src/Admin/CatalogFileAdmin.php:211
+#: src/Admin/CatalogFileAdmin.php:350
 msgid "The catalog was not changed."
 msgstr "Der Katalog wurde nicht geändert."
 
-#: src/Admin/CatalogFileAdmin.php:243
+#: src/Admin/CatalogFileAdmin.php:422
 msgid "Nothing was removed: tick the box next to \"Remove\" to confirm."
 msgstr "Es wurde nichts entfernt: Setzen Sie zur Bestätigung das Häkchen neben „Entfernen“."
 
@@ -7862,7 +7863,7 @@ msgstr "Preisänderung angekündigt"
 msgid "Price change notice sent"
 msgstr "Ankündigung der Preisänderung gesendet"
 
-#: src/Admin/CatalogFileAdmin.php:116
+#: src/Admin/CatalogFileAdmin.php:213
 msgid "release package"
 msgstr "Release-Paket"
 
@@ -7888,44 +7889,44 @@ msgid "When a release is created from a ZIP, the file wplc-catalog.json in the p
 msgstr "Wird ein Release aus einer ZIP-Datei angelegt, wird die Datei wplc-catalog.json im Plugin-Ordner des Pakets geprüft und in den Lizenzkatalog importiert. Das Release wird in jedem Fall angelegt; eine Datei, die ungültig ist oder ein anderes Produkt beschreibt, wird nicht importiert und gemeldet. Tarife und Lizenzen werden nie geändert."
 
 #. translators: 1: number of added entitlements, 2: number of removed entitlements, 3: number of changed entitlements.
-#: src/Catalog/ReleaseCatalog.php:208
+#: src/Catalog/ReleaseCatalog.php:218
 #, php-format
 msgid "The catalog file of the package was imported: %1$d entitlements added, %2$d removed, %3$d changed."
 msgstr "Die Katalogdatei des Pakets wurde importiert: %1$d Berechtigungen hinzugefügt, %2$d entfernt, %3$d geändert."
 
 #. translators: %s: comma-separated entitlement keys.
-#: src/Catalog/ReleaseCatalog.php:215
+#: src/Admin/CatalogFileAdmin.php:375
 #, php-format
 msgid "Active plans still grant entitlements that left the catalog: %s. Plans and licenses keep them; the product editor shows them in the JSON field."
 msgstr "Aktive Tarife vergeben noch Berechtigungen, die nicht mehr im Katalog stehen: %s. Tarife und Lizenzen behalten sie; der Produkteditor zeigt sie im JSON-Feld."
 
-#: src/Catalog/ReleaseCatalog.php:220
+#: src/Catalog/ReleaseCatalog.php:228
 msgid "it describes another product"
 msgstr "sie beschreibt ein anderes Produkt"
 
-#: src/Catalog/ReleaseCatalog.php:221
+#: src/Catalog/ReleaseCatalog.php:229
 msgid "it is larger than 256 KB"
 msgstr "sie ist größer als 256 KB"
 
-#: src/Catalog/ReleaseCatalog.php:222
+#: src/Catalog/ReleaseCatalog.php:230
 msgid "it could not be read"
 msgstr "sie konnte nicht gelesen werden"
 
-#: src/Catalog/ReleaseCatalog.php:223
+#: src/Catalog/ReleaseCatalog.php:231
 msgid "it is not a valid catalog file"
 msgstr "sie ist keine gültige Katalogdatei"
 
 #. translators: 1: reason, 2: detail in brackets or empty.
-#: src/Catalog/ReleaseCatalog.php:231
+#: src/Catalog/ReleaseCatalog.php:239
 #, php-format
 msgid "The catalog file of the package was NOT imported: %1$s%2$s. The release was created; the license catalog is unchanged."
 msgstr "Die Katalogdatei des Pakets wurde NICHT importiert: %1$s%2$s. Das Release wurde angelegt; der Lizenzkatalog ist unverändert."
 
-#: src/Catalog/ReleaseCatalog.php:233
+#: src/Catalog/ReleaseCatalog.php:241
 msgid "The catalog file of the package was not imported, because a release with a higher version exists for this product."
 msgstr "Die Katalogdatei des Pakets wurde nicht importiert, weil es für dieses Produkt ein Release mit höherer Version gibt."
 
-#: src/Catalog/ProductEditor.php:619
+#: src/Catalog/ProductEditor.php:620
 msgid "The catalog offers no entitlements for this license product key. They come from the catalog file of the product: upload a release whose package contains it, or import it under License catalog files."
 msgstr "Der Katalog bietet für diesen Produktschlüssel der Lizenz keine Berechtigungen. Sie kommen aus der Katalogdatei des Produkts: Laden Sie ein Release hoch, dessen Paket sie enthält, oder importieren Sie sie unter „Lizenzkatalog: Dateien“."
 
@@ -8299,23 +8300,23 @@ msgid "The co-user was not found. They may have left or been removed already."
 msgstr "Der Mitbenutzer wurde nicht gefunden. Möglicherweise hat er die Mitbenutzung bereits beendet oder wurde bereits entfernt."
 
 #. translators: 1: bucket name, 2: host name of the storage endpoint.
-#: src/Admin/Diagnostics.php:1045
-#: src/Admin/Diagnostics.php:1047
-#: src/Admin/Diagnostics.php:1049
+#: src/Admin/Diagnostics.php:1050
+#: src/Admin/Diagnostics.php:1052
+#: src/Admin/Diagnostics.php:1054
 msgid "Object storage (S3-compatible)"
 msgstr "Objektspeicher (S3-kompatibel)"
 
 #. translators: 1: bucket name, 2: host name of the storage endpoint.
-#: src/Admin/Diagnostics.php:1045
+#: src/Admin/Diagnostics.php:1050
 #, php-format
 msgid "Bucket %1$s on %2$s"
 msgstr "Bucket %1$s auf %2$s"
 
-#: src/Admin/Diagnostics.php:1047
+#: src/Admin/Diagnostics.php:1052
 msgid "Invalid configuration"
 msgstr "Ungültige Konfiguration"
 
-#: src/Admin/Diagnostics.php:1049
+#: src/Admin/Diagnostics.php:1054
 #: src/Client/Messages.php:237
 msgid "Not configured"
 msgstr "Nicht konfiguriert"
@@ -8730,7 +8731,7 @@ msgid "Offer valid until"
 msgstr "Angebot gültig bis"
 
 #. translators: %s: minimum PHP version.
-#: src/Admin/Diagnostics.php:924
+#: src/Admin/Diagnostics.php:929
 #: src/Compatibility/Requirements.php:233
 #: src/Plugin.php:134
 #, php-format
@@ -8739,15 +8740,15 @@ msgstr "WP License Captain benötigt PHP %s oder neuer."
 
 #. translators: 1: running PHP version, 2: minimum PHP version.
 #. translators: 1: running version, 2: minimum version.
-#: src/Admin/Diagnostics.php:927
-#: src/Admin/Diagnostics.php:933
-#: src/Admin/Diagnostics.php:943
+#: src/Admin/Diagnostics.php:932
+#: src/Admin/Diagnostics.php:938
+#: src/Admin/Diagnostics.php:948
 #, php-format
 msgid "%1$s (minimum %2$s)"
 msgstr "%1$s (mindestens %2$s)"
 
 #. translators: 1: MySQL or MariaDB, 2: version of the database server, 3: minimum version.
-#: src/Admin/Diagnostics.php:954
+#: src/Admin/Diagnostics.php:959
 #: src/Compatibility/Requirements.php:221
 #, php-format
 msgid "%1$s %2$s (minimum %3$s)"
@@ -8790,7 +8791,7 @@ msgid "WP License Captain requires PHP %1$s or later; this site runs PHP %2$s. T
 msgstr "WP License Captain benötigt PHP %1$s oder neuer; diese Website läuft mit PHP %2$s. Das Plugin wird erst geladen, wenn PHP aktualisiert ist."
 
 #. translators: %s: minimum WordPress version.
-#: src/Admin/Diagnostics.php:936
+#: src/Admin/Diagnostics.php:941
 #, php-format
 msgid "WP License Captain requires WordPress %s or later."
 msgstr "WP License Captain benötigt WordPress %s oder neuer."
@@ -9563,7 +9564,7 @@ msgstr "Letzte erfolgreiche Prüfung: %1$s. Updates bleiben bis %2$s verfügbar,
 msgid "Rules of this shop"
 msgstr "Regeln dieses Shops"
 
-#: src/Catalog/ProductEditor.php:452
+#: src/Catalog/ProductEditor.php:453
 #: src/Settings/Texts.php:174
 msgid "Largest quantity per order line"
 msgstr "Höchstmenge je Bestellposition"
@@ -9652,49 +9653,49 @@ msgid "One host name per line, for example downloads.example.com. Update package
 msgstr "Ein Hostname pro Zeile, zum Beispiel downloads.example.com. Update-Pakete werden nur von HTTPS-Adressen auf diesen Hosts ausgeliefert. Diese Website gilt immer als vertrauenswürdig."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:502
+#: src/Settings/Texts.php:503
 #, php-format
 msgid "\"%s\" was not changed: enter a whole number."
 msgstr "„%s“ wurde nicht geändert: Geben Sie eine ganze Zahl ein."
 
 #. translators: 1: name of a setting, 2: smallest value, 3: largest value.
-#: src/Settings/Texts.php:505
+#: src/Settings/Texts.php:506
 #, php-format
 msgid "\"%1$s\" was not changed: enter whole numbers from %2$s to %3$s."
 msgstr "„%1$s“ wurde nicht geändert: Geben Sie ganze Zahlen von %2$s bis %3$s ein."
 
 #. translators: 1: name of a setting, 2: largest number of entries.
-#: src/Settings/Texts.php:508
+#: src/Settings/Texts.php:509
 #, php-format
 msgid "\"%1$s\" was not changed: at most %2$s entries are possible."
 msgstr "„%1$s“ wurde nicht geändert: Höchstens %2$s Einträge sind möglich."
 
 #. translators: 1: name of a setting, 2: largest number of characters.
-#: src/Settings/Texts.php:511
+#: src/Settings/Texts.php:512
 #, php-format
 msgid "\"%1$s\" was not changed: the text is longer than %2$s characters."
 msgstr "„%1$s“ wurde nicht geändert: Der Text ist länger als %2$s Zeichen."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:514
+#: src/Settings/Texts.php:515
 #, php-format
 msgid "\"%s\" was not changed: enter valid email addresses."
 msgstr "„%s“ wurde nicht geändert: Geben Sie gültige E-Mail-Adressen ein."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:517
+#: src/Settings/Texts.php:518
 #, php-format
 msgid "\"%s\" was not changed: enter an address that starts with https://."
 msgstr "„%s“ wurde nicht geändert: Geben Sie eine Adresse ein, die mit https:// beginnt."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:527
+#: src/Settings/Texts.php:528
 #, php-format
 msgid "\"%s\" was not changed: at least one entry is not valid. Enter one entry per line, lowercase letters, digits, dots and hyphens only."
 msgstr "„%s“ wurde nicht geändert: Mindestens ein Eintrag ist ungültig. Geben Sie einen Eintrag pro Zeile ein, nur Kleinbuchstaben, Ziffern, Punkte und Bindestriche."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:531
+#: src/Settings/Texts.php:532
 #, php-format
 msgid "\"%s\" was not changed: the value is not valid."
 msgstr "„%s“ wurde nicht geändert: Der Wert ist ungültig."
@@ -9829,15 +9830,15 @@ msgstr "Beendete Lizenzen vom Kunden lösen nach"
 msgid "Days after the end of a license at which the owner, the payment token reference and the installations are removed. Counted from the end of the calendar year in which the license ended. Default: 3650 (ten years, the technical default so far). 0 = never."
 msgstr "Tage nach dem Ende einer Lizenz, nach denen der Inhaber, der Verweis auf das Zahlungsmittel und die Installationen entfernt werden. Gezählt ab dem Ende des Kalenderjahres, in dem die Lizenz endete. Vorgabe: 3650 (zehn Jahre, die bisherige technische Vorgabe). 0 = nie."
 
-#: src/Settings/Texts.php:469
+#: src/Settings/Texts.php:470
 msgid "Automatic: ask, unless Germanized or German Market is active"
 msgstr "Automatisch: fragen, außer Germanized oder German Market ist aktiv"
 
-#: src/Settings/Texts.php:470
+#: src/Settings/Texts.php:471
 msgid "Always ask"
 msgstr "Immer fragen"
 
-#: src/Settings/Texts.php:471
+#: src/Settings/Texts.php:472
 msgid "Never ask"
 msgstr "Nie fragen"
 
@@ -10129,49 +10130,49 @@ msgstr "Wenn das Plugin gelöscht wird"
 msgid "Keep (default): licenses, activations, renewals, the audit log and the settings stay in the database when the plugin is deleted, because they are business records. Delete: the tables and options of the plugin are removed for good when it is deleted; uploaded packages and order data are never removed. The constant WPLC_REMOVE_ALL_DATA in wp-config.php also deletes. Deleting cannot be undone; make a backup first."
 msgstr "Behalten (Vorgabe): Lizenzen, Aktivierungen, Verlängerungen, das Audit-Protokoll und die Einstellungen bleiben in der Datenbank, wenn das Plugin gelöscht wird, weil sie Geschäftsunterlagen sind. Löschen: Die Tabellen und Optionen des Plugins werden beim Löschen endgültig entfernt; hochgeladene Pakete und Bestelldaten werden nie entfernt. Auch die Konstante WPLC_REMOVE_ALL_DATA in der wp-config.php löscht. Das Löschen lässt sich nicht rückgängig machen; erstellen Sie vorher eine Sicherung."
 
-#: src/Settings/Texts.php:479
+#: src/Settings/Texts.php:480
 msgid "Keep all data"
 msgstr "Alle Daten behalten"
 
-#: src/Settings/Texts.php:480
+#: src/Settings/Texts.php:481
 msgid "Delete tables and options"
 msgstr "Tabellen und Optionen löschen"
 
 #. translators: %s: number.
-#: src/Admin/Diagnostics.php:673
+#: src/Admin/Diagnostics.php:678
 #, php-format
 msgid "%s requests per installation and minute"
 msgstr "%s Anfragen je Installation und Minute"
 
 #. translators: %s: number.
-#: src/Admin/Diagnostics.php:675
+#: src/Admin/Diagnostics.php:680
 #, php-format
 msgid "%s failed sign-ins per address and minute"
 msgstr "%s fehlgeschlagene Anmeldungen je Adresse und Minute"
 
 #. translators: %s: number.
-#: src/Admin/Diagnostics.php:677
+#: src/Admin/Diagnostics.php:682
 #, php-format
 msgid "%s failed activations per address and minute"
 msgstr "%s fehlgeschlagene Aktivierungen je Adresse und Minute"
 
 #. translators: %s: number.
-#: src/Admin/Diagnostics.php:679
+#: src/Admin/Diagnostics.php:684
 #, php-format
 msgid "%s failed activations per key reference, address and minute"
 msgstr "%s fehlgeschlagene Aktivierungen je Schlüssel-Referenz, Adresse und Minute"
 
 #. translators: %s: number of seconds.
-#: src/Admin/Diagnostics.php:681
+#: src/Admin/Diagnostics.php:686
 #, php-format
 msgid "signed requests are accepted %s seconds before or after the server time"
 msgstr "signierte Anfragen werden bis %s Sekunden vor oder nach der Serverzeit angenommen"
 
-#: src/Admin/Diagnostics.php:1241
+#: src/Admin/Diagnostics.php:1247
 msgid "Technical limits of the license API"
 msgstr "Technische Grenzen der Lizenz-API"
 
-#: src/Admin/Diagnostics.php:1244
+#: src/Admin/Diagnostics.php:1250
 msgid "Fixed protection against overload and guessing; not a setting. The number of new sites per license and hour is a setting under License settings → Customer sites."
 msgstr "Fester Schutz gegen Überlastung und Raten; keine Einstellung. Die Zahl neuer Websites je Lizenz und Stunde ist eine Einstellung unter Lizenzeinstellungen → Kunden-Websites."
 
@@ -10295,37 +10296,37 @@ msgstr "Ausführliches Protokoll"
 msgid "Writes additional lines of the level debug to the WooCommerce log (source wp-license) to trace a problem. It switches itself off after the chosen time. Off (default). The constant WPLC_DEBUG in wp-config.php switches it on permanently."
 msgstr "Schreibt zusätzliche Zeilen der Stufe debug in das WooCommerce-Protokoll (Quelle wp-license), um einem Fehler nachzugehen. Es schaltet sich nach der gewählten Zeit selbst aus. Aus (Vorgabe). Die Konstante WPLC_DEBUG in wp-config.php schaltet es dauerhaft ein."
 
-#: src/Settings/Texts.php:426
+#: src/Settings/Texts.php:427
 msgid "Failed background jobs (24 hours)"
 msgstr "Fehlgeschlagene Hintergrundaufgaben (24 Stunden)"
 
-#: src/Settings/Texts.php:427
+#: src/Settings/Texts.php:428
 msgid "Problems with update packages"
 msgstr "Probleme mit Update-Paketen"
 
 #. translators: %s: name of a figure of the diagnostics page.
-#: src/Settings/Texts.php:443
+#: src/Settings/Texts.php:444
 #, php-format
 msgid "Alert from: %s"
 msgstr "Meldung ab: %s"
 
 #. translators: %s: default threshold.
-#: src/Settings/Texts.php:446
+#: src/Settings/Texts.php:447
 #, php-format
 msgid "A health alert is raised when this figure of the diagnostics page reaches this number: the action wplc/health_alert fires and, with recipients above, the collected email is sent. Default: %s. 0 = never alert for this figure."
 msgstr "Eine Meldung zum Zustand entsteht, wenn diese Kennzahl der Diagnoseseite diese Zahl erreicht: Die Aktion wplc/health_alert wird ausgelöst und, mit Empfängern oben, die gesammelte E-Mail versandt. Vorgabe: %s. 0 = für diese Kennzahl nie melden."
 
 #: src/Admin/Settings.php:1310
-#: src/Settings/Texts.php:474
+#: src/Settings/Texts.php:475
 #: src/Webhooks/Admin.php:195
 msgid "Off"
 msgstr "Aus"
 
-#: src/Settings/Texts.php:475
+#: src/Settings/Texts.php:476
 msgid "On for 24 hours"
 msgstr "Ein für 24 Stunden"
 
-#: src/Settings/Texts.php:476
+#: src/Settings/Texts.php:477
 msgid "On for 7 days"
 msgstr "Ein für 7 Tage"
 
@@ -10495,50 +10496,50 @@ msgstr "Einstellungen, die %1$s brauchen: %2$s."
 msgid "Reset this list to the default when saving"
 msgstr "Diese Liste beim Speichern auf die Vorgabe zurücksetzen"
 
-#: src/Catalog/ProductEditor.php:449
+#: src/Catalog/ProductEditor.php:450
 #: src/Settings/Texts.php:239
 msgid "Staging sites per live site"
 msgstr "Staging-Websites je Live-Website"
 
-#: src/Catalog/ProductEditor.php:449
+#: src/Catalog/ProductEditor.php:450
 msgid "Staging copies each live site of this plan may activate (0 to 10; 0 = none)."
 msgstr "Staging-Kopien, die jede Live-Website dieses Tarifs aktivieren darf (0 bis 10; 0 = keine)."
 
-#: src/Catalog/ProductEditor.php:450
+#: src/Catalog/ProductEditor.php:451
 msgid "Development sites"
 msgstr "Entwicklungs-Websites"
 
-#: src/Catalog/ProductEditor.php:450
+#: src/Catalog/ProductEditor.php:451
 msgid "Development installations on local addresses a license of this plan may hold at the same time, exactly this number (0 to 100; 0 = none)."
 msgstr "Entwicklungsinstallationen auf lokalen Adressen, die eine Lizenz dieses Tarifs gleichzeitig haben darf, genau diese Zahl (0 bis 100; 0 = keine)."
 
-#: src/Catalog/ProductEditor.php:451
+#: src/Catalog/ProductEditor.php:452
 msgid "Offline period (days)"
 msgstr "Offline-Frist (Tage)"
 
-#: src/Catalog/ProductEditor.php:452
+#: src/Catalog/ProductEditor.php:453
 msgid "Largest quantity of this plan in one cart line (0 to 100000; 0 = no limit)."
 msgstr "Höchstmenge dieses Tarifs in einer Warenkorbposition (0 bis 100000; 0 = keine Grenze)."
 
-#: src/Catalog/ProductEditor.php:453
+#: src/Catalog/ProductEditor.php:454
 #: src/Settings/Texts.php:271
 msgid "Co-users per license"
 msgstr "Mitbenutzer je Lizenz"
 
-#: src/Catalog/ProductEditor.php:453
+#: src/Catalog/ProductEditor.php:454
 msgid "Co-users the owner of a license of this plan can invite (0 to 100; 0 = none)."
 msgstr "Mitbenutzer, die der Inhaber einer Lizenz dieses Tarifs einladen kann (0 bis 100; 0 = keine)."
 
-#: src/Catalog/ProductEditor.php:470
+#: src/Catalog/ProductEditor.php:471
 msgid "Rules of this plan"
 msgstr "Regeln dieses Tarifs"
 
-#: src/Catalog/ProductEditor.php:470
+#: src/Catalog/ProductEditor.php:471
 msgid "Leave a field empty to use the global setting (License settings). The filters of the global values still decide last."
 msgstr "Lassen Sie ein Feld leer, um die globale Einstellung zu verwenden (Lizenzeinstellungen). Die Filter der globalen Werte entscheiden weiterhin zuletzt."
 
 #. translators: %s: value of the global setting.
-#: src/Catalog/ProductEditor.php:515
+#: src/Catalog/ProductEditor.php:516
 #, php-format
 msgid "Global: %s"
 msgstr "Global: %s"
@@ -10698,13 +10699,13 @@ msgid "How many cancellation requests the public cancellation page (shortcode [w
 msgstr "Wie viele Kündigungsanfragen die öffentliche Kündigungsseite (Shortcode [wplc_cancel]) je Stunde annimmt, gezählt je Besucheradresse, je Lizenzreferenz und bei Bestellnummern je E-Mail-Adresse. Vorgabe: 5. Die Seite selbst erscheint dort, wo Sie den Shortcode einfügen. Ob sie eine rechtliche Vorgabe für einen Kündigungsbutton in Ihrem Land erfüllt, müssen Sie prüfen."
 
 #. translators: %s: name of a kind of key.
-#: src/Admin/Diagnostics.php:1209
+#: src/Admin/Diagnostics.php:1215
 #, php-format
 msgid "Age: %s"
 msgstr "Alter: %s"
 
 #. translators: 1: key ID, 2: date, 3: number of months.
-#: src/Admin/Diagnostics.php:1212
+#: src/Admin/Diagnostics.php:1218
 #, php-format
 msgid "Key %1$s, first seen on %2$s (%3$s month)"
 msgid_plural "Key %1$s, first seen on %2$s (%3$s months)"
@@ -10712,12 +10713,12 @@ msgstr[0] "Schlüssel %1$s, zuerst gesehen am %2$s (%3$s Monat)"
 msgstr[1] "Schlüssel %1$s, zuerst gesehen am %2$s (%3$s Monate)"
 
 #. translators: 1: number of months, 2: how to rotate the key.
-#: src/Admin/Diagnostics.php:1220
+#: src/Admin/Diagnostics.php:1226
 #, php-format
 msgid "Older than %1$s months (setting \"Remind to rotate keys after\"). %2$s"
 msgstr "Älter als %1$s Monate (Einstellung „An Schlüsselwechsel erinnern nach“). %2$s"
 
-#: src/Admin/Diagnostics.php:1221
+#: src/Admin/Diagnostics.php:1227
 msgid "Keys carry no date: the age counts from the day this server first saw the key."
 msgstr "Schlüssel tragen kein Datum: Das Alter zählt ab dem Tag, an dem dieser Server den Schlüssel zuerst gesehen hat."
 
@@ -11001,7 +11002,7 @@ msgstr "An Schlüsselwechsel erinnern nach"
 msgid "Months after which the license key secret, the installation secret encryption key and the response signing key should be replaced. A key that is older is shown on the diagnostics page, raises the health figure \"Keys due for rotation\" and a notice for administrators. Default: 0 = no reminder. The age counts from the day this server first saw the key (keys carry no date of their own; for keys that existed before, from the first day after the update that added this setting). Replacing a key stays a task for wp-config.php and WP-CLI."
 msgstr "Monate, nach denen das Geheimnis für Lizenzschlüssel, der Verschlüsselungsschlüssel für Installationsgeheimnisse und der Signaturschlüssel für Antworten ersetzt werden sollten. Ein älterer Schlüssel wird auf der Diagnoseseite gezeigt, erhöht die Kennzahl „Fällige Schlüsselwechsel“ und löst einen Hinweis für Administratoren aus. Vorgabe: 0 = keine Erinnerung. Das Alter zählt ab dem Tag, an dem dieser Server den Schlüssel zuerst gesehen hat (Schlüssel tragen kein eigenes Datum; bei schon vorhandenen Schlüsseln ab dem ersten Tag nach dem Update, das diese Einstellung gebracht hat). Der Wechsel selbst bleibt Aufgabe der wp-config.php und von WP-CLI."
 
-#: src/Settings/Texts.php:429
+#: src/Settings/Texts.php:430
 msgid "Keys due for rotation"
 msgstr "Fällige Schlüsselwechsel"
 
@@ -11404,7 +11405,7 @@ msgstr "Zugestellt"
 msgid "Not sent (endpoint off)"
 msgstr "Nicht gesendet (Endpunkt aus)"
 
-#: src/Admin/Format.php:307
+#: src/Admin/Format.php:308
 msgid "Partial refund: please review"
 msgstr "Teilerstattung: bitte prüfen"
 
@@ -11416,37 +11417,37 @@ msgstr "Festgelegt: Mit diesem Wert wurden schon Lizenzen ausgestellt, und ihre 
 msgid "fixed: licenses were already issued with this value"
 msgstr "festgelegt: mit diesem Wert wurden schon Lizenzen ausgestellt"
 
-#: src/Catalog/ProductEditor.php:454
+#: src/Catalog/ProductEditor.php:455
 msgid "Beta versions"
 msgstr "Beta-Versionen"
 
-#: src/Catalog/ProductEditor.php:454
+#: src/Catalog/ProductEditor.php:455
 msgid "Whether customer sites of this plan may receive beta versions when the customer turns them on in the add-on. Without the right they get stable versions only."
 msgstr "Ob Kunden-Websites dieses Tarifs Beta-Versionen erhalten dürfen, wenn der Kunde sie im Add-on einschaltet. Ohne das Recht erhalten sie nur stabile Versionen."
 
-#: src/Catalog/ProductEditor.php:478
+#: src/Catalog/ProductEditor.php:479
 msgid "allowed"
 msgstr "erlaubt"
 
-#: src/Catalog/ProductEditor.php:478
+#: src/Catalog/ProductEditor.php:479
 msgid "not allowed"
 msgstr "nicht erlaubt"
 
 #. translators: %s: value of the global setting, "allowed" or "not allowed".
 #. translators: %s: value of the global setting.
-#: src/Catalog/ProductEditor.php:503
-#: src/Catalog/ProductEditor.php:552
+#: src/Catalog/ProductEditor.php:504
+#: src/Catalog/ProductEditor.php:553
 #, php-format
 msgid "Global setting (%s)"
 msgstr "Globale Einstellung (%s)"
 
-#: src/Catalog/ProductEditor.php:504
-#: src/Catalog/ProductEditor.php:554
+#: src/Catalog/ProductEditor.php:505
+#: src/Catalog/ProductEditor.php:555
 msgid "Allowed"
 msgstr "Erlaubt"
 
-#: src/Catalog/ProductEditor.php:505
-#: src/Catalog/ProductEditor.php:554
+#: src/Catalog/ProductEditor.php:506
+#: src/Catalog/ProductEditor.php:555
 msgid "Not allowed"
 msgstr "Nicht erlaubt"
 
@@ -11535,13 +11536,13 @@ msgid "The first four characters of every license key and license reference, for
 msgstr "Die ersten vier Zeichen jedes Lizenzschlüssels und jeder Lizenzreferenz, zum Beispiel ACME für ACME-1A2B3C4D. Ein Buchstabe, gefolgt von drei Buchstaben oder Ziffern. Vorgabe: WPLC. Kann nur geändert werden, bevor die erste Lizenz ausgestellt ist, weil jeder Schlüssel es enthält; die Länge der Schlüssel bleibt gleich."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:520
+#: src/Settings/Texts.php:521
 #, php-format
 msgid "\"%s\" was not changed: enter four characters, a letter followed by letters or digits, for example ACME."
 msgstr "„%s“ wurde nicht geändert: Geben Sie vier Zeichen ein, einen Buchstaben gefolgt von Buchstaben oder Ziffern, zum Beispiel ACME."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:523
+#: src/Settings/Texts.php:524
 #, php-format
 msgid "\"%s\" was not changed: licenses were already issued with the current value, and their keys would stop working."
 msgstr "„%s“ wurde nicht geändert: Mit dem aktuellen Wert wurden schon Lizenzen ausgestellt, und ihre Schlüssel würden nicht mehr funktionieren."
@@ -11564,7 +11565,7 @@ msgstr "Regeln dieser Tarife wurden nicht geändert: Sie ersetzen Hersteller-Reg
 msgid "Rules kept"
 msgstr "Beibehaltene Regeln"
 
-#: src/Admin/Diagnostics.php:1120
+#: src/Admin/Diagnostics.php:1125
 msgid "Automatic renewals blocked"
 msgstr "Automatische Verlängerungen blockiert"
 
@@ -11640,24 +11641,24 @@ msgstr "Wie oft eine Lizenz dieses Tarifs verlängert und abgerechnet wird: jede
 msgid "Live (production) sites one license of this plan may activate at the same time, 1 to 1000. Staging and development sites have their own limits below."
 msgstr "Live-Websites (Produktivbetrieb), die eine Lizenz dieses Tarifs gleichzeitig aktivieren darf, 1 bis 1000. Staging- und Entwicklungs-Websites haben unten eigene Grenzen."
 
-#: src/Catalog/ProductEditor.php:451
+#: src/Catalog/ProductEditor.php:452
 msgid "Days a customer site of this plan may rely on the last signed answer (2 to 90). Never beyond the end of access."
 msgstr "Tage, die sich eine Kunden-Website dieses Tarifs auf die letzte signierte Antwort verlassen darf (2 bis 90). Nie über das Ende des Zugangs hinaus."
 
 #. translators: %s: capability name, for example wplc_manage_policy.
-#: src/Catalog/ProductEditor.php:562
+#: src/Catalog/ProductEditor.php:563
 #, php-format
 msgid "Read only: this rule replaces a manufacturer rule of the license settings, so only users with the capability %s can change it."
 msgstr "Nur lesbar: Diese Regel ersetzt eine Hersteller-Regel der Lizenzeinstellungen, daher können nur Benutzer mit der Berechtigung %s sie ändern."
 
 #. translators: %s: the number that was saved.
-#: src/Catalog/ProductEditor.php:920
+#: src/Catalog/ProductEditor.php:942
 #, php-format
 msgid "The live site limit must be a whole number from 1 to 1000; %s was saved."
 msgstr "Das Limit für Live-Websites muss eine ganze Zahl von 1 bis 1000 sein; gespeichert wurde %s."
 
 #. translators: 1: capability name, 2: list of rule names.
-#: src/Catalog/ProductEditor.php:932
+#: src/Catalog/ProductEditor.php:954
 #, php-format
 msgid "These rules of the plan were not changed, because only users with the capability %1$s may change them: %2$s."
 msgstr "Diese Regeln des Tarifs wurden nicht geändert, weil nur Benutzer mit der Berechtigung %1$s sie ändern dürfen: %2$s."
@@ -11875,3 +11876,104 @@ msgstr "Aus (Vorgabe): Die Lizenzseite im Kundenkonto zeigt jeden Lizenzschlüss
 #: templates/myaccount/wplc-license.php:69
 msgid "Hidden. Press the button to show it."
 msgstr "Ausgeblendet. Mit der Schaltfläche lässt er sich anzeigen."
+
+#: src/Admin/CatalogFileAdmin.php:117
+#: src/Admin/Diagnostics.php:1161
+#: src/Settings/Texts.php:424
+msgid "Plans that sell entitlements which are held back"
+msgstr "Tarife, die zurückgehaltene Berechtigungen verkaufen"
+
+#: src/Admin/CatalogFileAdmin.php:118
+msgid "These active plans grant entitlements that their catalog file marks as planned: the add-on does not deliver the function yet. Nothing is blocked: the plans keep selling these entitlements and licenses that were issued keep them. To stop selling one, open the product and delete the key from the field \"Advanced: additional entitlements (JSON)\"."
+msgstr "Diese aktiven Tarife vergeben Berechtigungen, die ihre Katalogdatei als vorgemerkt führt: Das Add-on liefert die Funktion noch nicht aus. Gesperrt wird nichts: Die Tarife verkaufen diese Berechtigungen weiter, und ausgestellte Lizenzen behalten sie. Um eine nicht mehr zu verkaufen, öffnen Sie das Produkt und löschen Sie den Schlüssel aus dem Feld „Erweitert: zusätzliche Berechtigungen (JSON)“."
+
+#: src/Admin/CatalogFileAdmin.php:143
+msgid "Catalog files shipped with the plugin"
+msgstr "Mit dem Plugin ausgelieferte Katalogdateien"
+
+#: src/Admin/CatalogFileAdmin.php:144
+msgid "This package ships catalog files. An update of the plugin imports them again for every product marked \"shipped with the plugin\" in the list above. A product whose catalog came from a release package, an upload or the command line is never replaced by a shipped file, and a product that was removed here stays removed. Plans and licenses are never changed."
+msgstr "Dieses Paket liefert Katalogdateien mit. Ein Update des Plugins spielt sie erneut ein, für jedes Produkt, das in der Liste oben mit „mit dem Plugin ausgeliefert“ gekennzeichnet ist. Ein Produkt, dessen Katalog aus einem Release-Paket, einem Upload oder von der Kommandozeile stammt, wird nie durch eine mitgelieferte Datei ersetzt, und ein hier entferntes Produkt bleibt entfernt. Tarife und Lizenzen werden nie geändert."
+
+#. translators: 1: date and time, 2: plugin version.
+#: src/Admin/CatalogFileAdmin.php:147
+#, php-format
+msgid "Last compared: %1$s (plugin version %2$s)."
+msgstr "Zuletzt verglichen: %1$s (Plugin-Version %2$s)."
+
+#. translators: 1: date and time, 2: comma-separated product keys.
+#: src/Admin/CatalogFileAdmin.php:150
+#, php-format
+msgid "Last change: %1$s, products: %2$s."
+msgstr "Letzte Änderung: %1$s, Produkte: %2$s."
+
+#: src/Admin/CatalogFileAdmin.php:157
+msgid "Read the shipped catalog files now"
+msgstr "Mitgelieferte Katalogdateien jetzt einlesen"
+
+#: src/Admin/CatalogFileAdmin.php:170
+msgid "This package ships no catalog files. Nothing was imported."
+msgstr "Dieses Paket liefert keine Katalogdateien mit. Es wurde nichts importiert."
+
+#: src/Admin/CatalogFileAdmin.php:172
+msgid "The shipped catalog files were last read by a newer version of the plugin. Nothing was imported."
+msgstr "Die mitgelieferten Katalogdateien wurden zuletzt von einer neueren Version des Plugins eingelesen. Es wurde nichts importiert."
+
+#: src/Admin/CatalogFileAdmin.php:174
+msgid "Another request is importing the shipped catalog files right now. Nothing was imported."
+msgstr "Ein anderer Aufruf spielt die mitgelieferten Katalogdateien gerade ein. Es wurde nichts importiert."
+
+#. translators: %s: product key.
+#: src/Admin/CatalogFileAdmin.php:186
+#, php-format
+msgid "Product %s was not imported: it was removed from the catalog on this site."
+msgstr "Das Produkt %s wurde nicht importiert: Es wurde auf dieser Website aus dem Katalog entfernt."
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:189
+#, php-format
+msgid "Product %1$s was not touched: its catalog came from another source (%2$s)."
+msgstr "Das Produkt %1$s wurde nicht angefasst: Sein Katalog stammt aus einer anderen Quelle (%2$s)."
+
+#. translators: %s: file name.
+#: src/Admin/CatalogFileAdmin.php:194
+#, php-format
+msgid "The shipped file %s is not a valid catalog file and was not imported."
+msgstr "Die mitgelieferte Datei %s ist keine gültige Katalogdatei und wurde nicht importiert."
+
+#: src/Admin/CatalogFileAdmin.php:197
+msgid "The catalog already matches the shipped files. Nothing was changed."
+msgstr "Der Katalog entspricht bereits den mitgelieferten Dateien. Es wurde nichts geändert."
+
+#: src/Admin/CatalogFileAdmin.php:347
+msgid "The catalog files shipped with the plugin were read."
+msgstr "Die mit dem Plugin ausgelieferten Katalogdateien wurden eingelesen."
+
+#. translators: %s: comma-separated plans, each as "plan key (product key, #ID of the shop product)".
+#: src/Admin/CatalogFileAdmin.php:378
+#: src/Admin/CatalogFileAdmin.php:386
+#, php-format
+msgid "Plans: %s."
+msgstr "Tarife: %s."
+
+#. translators: %s: comma-separated entitlement keys.
+#: src/Admin/CatalogFileAdmin.php:383
+#, php-format
+msgid "Warning: active plans grant entitlements that are held back (planned, not available yet): %s. The plans keep selling them and licenses keep them, but the add-on does not deliver the function yet. To stop selling one, delete it from the JSON field of the plan in the product editor."
+msgstr "Warnung: Aktive Tarife vergeben Berechtigungen, die zurückgehalten werden (vorgemerkt, noch nicht verfügbar): %s. Die Tarife verkaufen sie weiter und Lizenzen behalten sie, aber das Add-on liefert die Funktion noch nicht aus. Um eine nicht mehr zu verkaufen, löschen Sie sie im Produkteditor aus dem JSON-Feld des Tarifs."
+
+#: src/Admin/Diagnostics.php:1161
+msgid "These active plans grant entitlements that their catalog file marks as planned: the add-on does not deliver the function yet. Nothing is blocked. The plans and keys are listed under License catalog files; to stop selling one, delete the key from the JSON field of the plan in the product editor."
+msgstr "Diese aktiven Tarife vergeben Berechtigungen, die ihre Katalogdatei als vorgemerkt führt: Das Add-on liefert die Funktion noch nicht aus. Gesperrt wird nichts. Tarife und Schlüssel stehen unter „Lizenzkatalog: Dateien“; um eine nicht mehr zu verkaufen, löschen Sie den Schlüssel im Produkteditor aus dem JSON-Feld des Tarifs."
+
+#: src/Admin/Format.php:281
+msgid "Catalog import holds back entitlements that plans still grant"
+msgstr "Katalogimport hält Berechtigungen zurück, die Tarife noch vergeben"
+
+#: src/Catalog/ProductEditor.php:638
+msgid "Held back, not available yet:"
+msgstr "Zurückgehalten, noch nicht verfügbar:"
+
+#: src/Catalog/ProductEditor.php:642
+msgid "The catalog marks these entitlements as planned: the add-on does not deliver the function yet. This plan still grants them and keeps selling them; licenses that were issued keep them. To stop selling one, delete its key from the JSON field below."
+msgstr "Der Katalog führt diese Berechtigungen als vorgemerkt: Das Add-on liefert die Funktion noch nicht aus. Dieser Tarif vergibt sie weiterhin und verkauft sie weiter; ausgestellte Lizenzen behalten sie. Um eine nicht mehr zu verkaufen, löschen Sie ihren Schlüssel aus dem JSON-Feld darunter."

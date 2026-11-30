@@ -421,6 +421,7 @@ final class Texts {
 			'paid_without_extension'       => __( 'Paid renewals without extension', 'wp-license' ),
 			'failed_scheduled_actions'     => __( 'Failed scheduled actions (group wplc)', 'wp-license' ),
 			'unmapped_license_products'    => __( 'License products without a plan', 'wp-license' ),
+			'plans_with_held_back_entitlements' => __( 'Plans that sell entitlements which are held back', 'wp-license' ),
 			'review_required_renewals'     => __( 'Renewals needing review (unknown payment result, payment not applied)', 'wp-license' ),
 			'orders_with_issuance_problem' => __( 'Paid orders without their licenses', 'wp-license' ),
 			'failed_jobs'                  => __( 'Failed background jobs (24 hours)', 'wp-license' ),
