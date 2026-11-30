@@ -110,6 +110,7 @@ The tables are generated from the register (`php bin/settings-doc.php --write`).
 | Sites per page | `account_sites_per_page` | whole number, 1 to 200 | `25` | – | How many sites the page "Sites" of the customer account shows at a time. Default: 25. |
 | Site counts as not seen after | `account_stale_days` | whole number, 1 to 365 | `14` | – | Days without contact after which the page "Sites" marks a site with "No contact for more than … days". Default: 14. |
 | License counts as ending soon | `account_expiry_days` | whole number, 1 to 365 | `30` | – | Days before the end of the paid period from which the page "Sites" marks a license that does not renew automatically as ending soon. Default: 30. |
+| Show the license key only on request | `account_key_on_request` | on or off | `off` | – | Off (default): the license page of the customer account shows every license key in full. On: the page shows the button "Show license key" instead, and the key of one license is sent to the browser only after the customer pressed it; the license reference stays visible. A theme that replaces the template myaccount/wplc-license.php needs the button from the current template. |
 
 ### Legal and privacy
 
