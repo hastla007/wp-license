@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/Messages.php
- * (source sha256 941d4a5ac369b6f6a7d61cd67bc010b36d3f882419e7b1d623598693059a3268). Do not edit: change the server copy and re-vendor.
+ * (source sha256 36c546303e7713be51fd9798ab465a80404cab1cae62942543fb7e0f92c01961). Do not edit: change the server copy and re-vendor.
  *
  * Texts of the license client, by code.
  *
@@ -101,7 +101,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		 *
 		 * @since 2.5.0
 		 *
-		 * @param string|callable $address Address, or a callable that returns it.
+		 * @param mixed $address Address (string), or a callable that returns it; anything else clears it.
 		 * @return void
 		 */
 		public function set_server_address( $address ): void {

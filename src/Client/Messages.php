@@ -98,7 +98,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		 *
 		 * @since 2.5.0
 		 *
-		 * @param string|callable $address Address, or a callable that returns it.
+		 * @param mixed $address Address (string), or a callable that returns it; anything else clears it.
 		 * @return void
 		 */
 		public function set_server_address( $address ): void {
