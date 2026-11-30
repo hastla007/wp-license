@@ -217,7 +217,13 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$result = CatalogCommand::run_import( $path, false );
 		$this->assertSame( CatalogStore::RESULT_CREATED, $result['result'] );
 		$this->assertSame( CatalogStore::SOURCE_CLI, CatalogStore::get( 'acme-forms-pro' )['source'] );
-		$this->assertFalse( CatalogCommand::run_import( '/nonexistent/wplc-catalog.json', false )['ok'] );
+		// A file that is not there: said as that (a real WP-CLI session of 30 Nov 2026 read "could not be uploaded").
+		$missing = CatalogCommand::run_import( '/nonexistent/wplc-catalog.json', false );
+		$this->assertFalse( $missing['ok'] );
+		$this->assertSame( 'file_not_found', $missing['errors'][0]['code'] );
+		$this->assertSame( 'The file does not exist or cannot be read.', CatalogFileAdmin::error_message( $missing['errors'][0]['code'] ) );
+		$this->assertSame( 'file_not_found', CatalogCommand::run_import( sys_get_temp_dir(), true )['errors'][0]['code'], 'A folder is not a file.' );
+		$this->assertSame( 'The file could not be uploaded.', CatalogFileAdmin::error_message( 'upload_failed' ), 'The upload in the admin keeps its sentence.' );
 
 		// A shipped file never replaces what the vendor imported.
 		$own                 = CatalogStore::get( 'pass-captain-pro' );
@@ -713,7 +719,9 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, CatalogStore::get( 'form-captain-pro' )['source'] );
 		$this->assertNull( CatalogStore::get( 'review-captain-pro' ) );
 		$lines = implode( "\n", CatalogFileAdmin::bundled_lines( $sync ) );
-		$this->assertStringContainsString( 'Product pass-captain-pro was not touched: its catalog came from another source (command line).', $lines );
+		$this->assertSame( array( 'pass-captain-pro' ), $sync['differs'] );
+		$this->assertStringContainsString( 'Product pass-captain-pro was kept as it is although its shipped file differs: its catalog came from another source (command line), and a shipped file never replaces such a product. To follow the shipped file again: wp wplc catalog sync --adopt=pass-captain-pro', $lines );
+		$this->assertStringContainsString( 'Product form-captain-pro was not touched: its catalog came from another source (release package).', $lines, 'The same content as the shipped file: as before.' );
 		$this->assertStringContainsString( 'Product review-captain-pro was not imported: it was removed from the catalog on this site.', $lines );
 		$this->assertStringContainsString( 'Product voucher-captain-pro was updated', $lines );
 
@@ -742,6 +750,139 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( $before, get_option( CatalogStore::OPTION ) );
 		$this->assertSame( array( WPLC_VERSION, BundledCatalogs::NO_FILES ), array( BundledCatalogs::state()['version'], BundledCatalogs::state()['hash'] ) );
 		$this->assertSame( array( 'This package ships no catalog files. Nothing was imported.' ), CatalogFileAdmin::bundled_lines( $sync ) );
+	}
+
+	/**
+	 * Everything `wp wplc catalog sync` could change, as one value.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function sync_fingerprint(): array {
+		global $wpdb;
+		$tables = Schema::table_names();
+		$raw    = static function ( string $option ) use ( $wpdb ) {
+			return $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $option ) );
+		};
+
+		return array(
+			'catalog' => $raw( CatalogStore::OPTION ),
+			'record'  => $raw( BundledCatalogs::OPTION ),
+			'audit'   => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $tables['audit_log'] ) ),
+			'plans'   => $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', $tables['plans'] ), ARRAY_A ),
+		);
+	}
+
+	/**
+	 * Proposal 1 of the check of 30 Nov 2026: `wp wplc catalog sync --dry-run` says per product what
+	 * would happen and changes nothing, also with `--adopt`.
+	 */
+	public function test_the_dry_run_of_sync_says_per_product_what_would_happen_and_changes_nothing(): void {
+		$file = static function ( string $product_key ): string {
+			return (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/' . $product_key . '.json' );
+		};
+		// Pass: imported by hand with fewer keys. Form: from a release package, same content. Review: removed.
+		// Voucher: an older shipped copy. Affiliate: an older shipped copy, and a plan grants a key the new file holds back.
+		$own                 = CatalogFile::parse( $file( 'pass-captain-pro' ) )['catalog'];
+		$own['entitlements'] = array_slice( $own['entitlements'], 0, 2 );
+		CatalogStore::import( $own, CatalogStore::SOURCE_CLI, 1 );
+		CatalogStore::import_json( $file( 'form-captain-pro' ), CatalogStore::SOURCE_RELEASE );
+		$this->assertTrue( CatalogStore::remove( 'review-captain-pro', 1 ) );
+		$this->import_older_shipped_file( 'voucher-captain-pro', array( 'voucher.white_label' => 'available' ) );
+		$this->import_older_shipped_file( 'affiliate-captain-pro', array( 'affiliate.automated_payouts' => 'available' ) );
+		$product = $this->create_license_product(
+			array(
+				'product_key'  => 'affiliate-captain-pro',
+				'plan_key'     => 'business',
+				'entitlements' => array( 'affiliate.automated_payouts' => true ),
+			)
+		);
+		$this->shipped_files_read_by_an_earlier_version( array( 'review-captain-pro' => 'read-before' ) );
+		CatalogStore::reset_cache();
+		$before = $this->sync_fingerprint();
+
+		$report = CatalogCommand::sync_report( array(), true, 1 );
+		$this->assertSame( $before, $this->sync_fingerprint(), 'Nothing is written: not the catalog, not the record, not the audit log, no plan.' );
+		$this->assertSame( array( 'success', 'Dry run: nothing was changed.' ), array( $report['ending'], $report['message'] ) );
+		$lines = $report['lines'];
+		$this->assertCount( 7, $lines, 'One line per shipped product.' );
+		$text = implode( "\n", $lines );
+		$this->assertStringContainsString( 'Product voucher-captain-pro: would be imported (0 entitlements added, 0 removed, 1 changed).', $text );
+		$this->assertStringContainsString( 'Product affiliate-captain-pro: would be imported (0 entitlements added, 0 removed, 1 changed). Warning: active plans grant entitlements that are held back (planned, not available yet): affiliate.automated_payouts.', $text );
+		$this->assertStringContainsString( 'Plans: business (affiliate-captain-pro, #' . $product->get_id() . ').', $text, 'The held key in use, with its plan.' );
+		$this->assertStringContainsString( 'Product workflow-captain-pro: unchanged. The catalog already has the content of the shipped file.', $text );
+		$this->assertStringContainsString( 'Product pass-captain-pro: would be skipped because of its origin (command line), although the shipped file differs from it.', $text );
+		$this->assertStringContainsString( 'Product form-captain-pro: would be skipped because of its origin (release package). The shipped file has the same content.', $text );
+		$this->assertStringContainsString( 'Product review-captain-pro: would be skipped. It was removed from the catalog on this site.', $text );
+
+		// The preview says what the real run then does.
+		$preview = BundledCatalogs::preview();
+		$this->assertSame( BundledCatalogs::STATUS_PREVIEW, $preview['status'] );
+		$this->assertSame( array( 'affiliate-captain-pro', 'voucher-captain-pro' ), $preview['imported'] );
+		$this->assertSame( array( 'form-captain-pro' => 'release', 'pass-captain-pro' => 'cli', 'review-captain-pro' => 'removed' ), $preview['kept'] );
+		$this->assertSame( array( 'pass-captain-pro' ), $preview['differs'] );
+
+		// With --adopt: the named products would be handed back; still nothing is written.
+		$report = CatalogCommand::sync_report( array( 'pass-captain-pro', 'review-captain-pro' ), true, 1 );
+		$this->assertSame( $before, $this->sync_fingerprint() );
+		$text = implode( "\n", $report['lines'] );
+		$this->assertMatchesRegularExpression( '/Product pass-captain-pro: would be imported \(\d+ entitlements added, 0 removed, \d+ changed\)\./', $text );
+		$this->assertMatchesRegularExpression( '/Product review-captain-pro: would be imported \(new in the catalog, \d+ entitlements\)\./', $text );
+		$this->assertStringContainsString( 'Product form-captain-pro: would be skipped because of its origin (release package).', $text );
+		$this->assertSame( 'success', $report['ending'] );
+
+		// A key of --adopt that no shipped file defines is an error in a dry run, too.
+		$report = CatalogCommand::sync_report( array( 'pass-captian-pro' ), true, 1 );
+		$this->assertSame( array( 'error', 'No shipped catalog file defines: pass-captian-pro. Nothing was changed.' ), array( $report['ending'], $report['message'] ) );
+		$this->assertSame( $before, $this->sync_fingerprint() );
+
+		// Then the real run does exactly that.
+		$real = CatalogCommand::sync_report( array(), false, 1 );
+		$this->assertSame( array( 'success', 'The catalog files shipped with the plugin were read.' ), array( $real['ending'], $real['message'] ) );
+		$this->assertNotSame( $before['catalog'], $this->sync_fingerprint()['catalog'] );
+		$this->assertStringContainsString( 'Product voucher-captain-pro was updated', implode( "\n", $real['lines'] ) );
+		$this->assertSame( array(), BundledCatalogs::notice(), 'The command line shows its result itself: no notice in the admin.' );
+
+		// A second look: nothing left to import, but the catalog does not match the files, and the message says so.
+		$again = CatalogCommand::sync_report( array(), false, 1 );
+		$text  = implode( "\n", $again['lines'] );
+		$this->assertStringNotContainsString( 'already matches', $text );
+		$this->assertStringContainsString( 'No shipped file was imported. Nothing was changed.', $text );
+		$this->assertStringContainsString( 'Product pass-captain-pro was kept as it is although its shipped file differs', $text );
+		$dry = CatalogCommand::sync_report( array(), true, 1 );
+		$this->assertStringContainsString( 'Product affiliate-captain-pro: unchanged. The catalog already has the content of the shipped file. Warning: active plans grant entitlements that are held back', implode( "\n", $dry['lines'] ), 'Held keys in use are named for an unchanged product, too.' );
+
+		// Everything handed back: now it matches, and only then the message says so.
+		CatalogCommand::sync_report( array( 'pass-captain-pro', 'review-captain-pro', 'form-captain-pro' ), false, 1 );
+		$this->assertSame( array( 'The catalog already matches the shipped files. Nothing was changed.' ), CatalogCommand::sync_report( array(), false, 1 )['lines'] );
+	}
+
+	/**
+	 * After a rollback (the folder was last read by a newer version) `wp wplc catalog sync` ended with
+	 * "Success: The catalog files shipped with the plugin were read." although nothing was read.
+	 */
+	public function test_sync_after_a_rollback_ends_with_a_warning_that_names_the_reason(): void {
+		update_option( BundledCatalogs::OPTION, array( 'version' => '99.0.0', 'hash' => 'other' ) + BundledCatalogs::state() );
+		$before = $this->sync_fingerprint();
+		$reason = 'The shipped catalog files were last read by a newer version of the plugin. Nothing was imported.';
+
+		$dry = CatalogCommand::sync_report( array(), true, 1 );
+		$this->assertSame( array( array(), 'warning', $reason ), array( $dry['lines'], $dry['ending'], $dry['message'] ) );
+		$this->assertSame( $before, $this->sync_fingerprint() );
+		$dry = CatalogCommand::sync_report( array( 'pass-captain-pro' ), true, 1 );
+		$this->assertSame( array( 'warning', $reason ), array( $dry['ending'], $dry['message'] ), 'Not with --adopt either.' );
+
+		$real = CatalogCommand::sync_report( array( 'pass-captain-pro' ), false, 1 );
+		$this->assertSame( array( array(), 'warning', $reason ), array( $real['lines'], $real['ending'], $real['message'] ) );
+		$this->assertSame( $before['catalog'], $this->sync_fingerprint()['catalog'] );
+		$this->assertSame( '99.0.0', BundledCatalogs::state()['version'] );
+
+		// A package without the folder: nothing was read either, and the preview writes no record.
+		$this->shipped_files_read_by_an_earlier_version();
+		$record  = get_option( BundledCatalogs::OPTION );
+		$preview = BundledCatalogs::preview( sys_get_temp_dir() . '/wplc-no-catalogs-' . bin2hex( random_bytes( 4 ) ) );
+		$this->assertSame( BundledCatalogs::STATUS_NO_FILES, $preview['status'] );
+		$this->assertSame( array( 'This package ships no catalog files. Nothing was imported.' ), CatalogFileAdmin::preview_lines( $preview ) );
+		$this->assertSame( $record, get_option( BundledCatalogs::OPTION ) );
 	}
 
 	/**

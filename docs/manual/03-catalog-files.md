@@ -112,6 +112,7 @@ The plugin ZIP can contain catalog files under `catalogs/`. They are imported wh
 - Plans and licenses are never changed. If an update holds back a key that one of your active plans grants, you are warned as described above.
 - The update does this in the first admin, cron or WP-CLI request after the new files are in place (and compares the folder once a day after that). It writes `catalog_file_imported` with the source `bundled` to the audit log for every product it changed. To read the files at once, use the button "Read the shipped catalog files now" on the catalog files screen or `wp wplc catalog sync`; both say per product what happened.
 - `wp wplc catalog sync --adopt=<product-key>` hands a product back to the shipped files, whatever its source is and also when it was removed. A key that no shipped file defines is an error; nothing is changed then.
+- `wp wplc catalog sync --dry-run` (also with `--adopt`) shows per product what the command would do and changes nothing: "would be imported", "unchanged", "would be skipped because of its origin" (with a note when the shipped file differs from your product), "would be skipped" for a removed product, and the held-back keys your plans grant. Use it before `--adopt`.
 - A package built without the folder (`bin/build-zip.sh --without-catalogs`) imports nothing and shows no such section.
 
 If a shipped product is not yours, remove it with `wp wplc catalog remove <product-key>` or on the catalog files screen; nothing that was sold depends on it.

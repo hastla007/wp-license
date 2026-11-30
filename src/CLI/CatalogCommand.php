@@ -83,36 +83,87 @@ final class CatalogCommand {
 	 * [--adopt=<product-keys>]
 	 * : Comma-separated product keys to hand back to the shipped files, whatever their source is and also when they were removed.
 	 *
+	 * [--dry-run]
+	 * : Show per product what would happen (import, unchanged, skipped because of its origin, held-back keys that plans grant) and change nothing.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp wplc catalog sync
+	 *     wp wplc catalog sync --dry-run
 	 *     wp wplc catalog sync --adopt=my-plugin-pro
+	 *     wp wplc catalog sync --adopt=my-plugin-pro --dry-run
 	 *
 	 * @param array<int,string>   $args       Unused.
 	 * @param array<string,mixed> $assoc_args Options.
 	 * @return void
 	 */
 	public function sync( array $args, array $assoc_args ): void {
-		$adopt = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['adopt'] ?? '' ) ) ) ) );
+		$adopt  = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['adopt'] ?? '' ) ) ) ) );
+		$report = self::sync_report( $adopt, ! empty( $assoc_args['dry-run'] ), (int) get_current_user_id() );
+		foreach ( $report['lines'] as $line ) {
+			\WP_CLI::log( $line );
+		}
+		if ( 'error' === $report['ending'] ) {
+			\WP_CLI::error( $report['message'] );
+		}
+		if ( 'warning' === $report['ending'] ) {
+			// Nothing was read or imported: not a success message. The exit code stays 0, nothing went wrong.
+			\WP_CLI::warning( $report['message'] );
+			return;
+		}
+		\WP_CLI::success( $report['message'] );
+	}
+
+	/**
+	 * What `wp wplc catalog sync` prints and how it ends (also used by tests).
+	 *
+	 * @param string[] $adopt   Product keys of `--adopt`.
+	 * @param bool     $dry_run `--dry-run`: compare only, nothing is written.
+	 * @param int      $actor   Acting user.
+	 * @return array{lines:string[],ending:string,message:string} `ending`: `success`, `warning` (exit code 0) or `error` (exit code 1).
+	 */
+	public static function sync_report( array $adopt, bool $dry_run, int $actor = 0 ): array {
 		// A key that no shipped file defines would be ignored without a word: stop before anything is read.
 		$unknown = BundledCatalogs::NO_FILES === BundledCatalogs::hash() ? array() : BundledCatalogs::without_shipped_file( $adopt );
 		if ( $unknown ) {
-			/* translators: %s: comma-separated product keys. */
-			\WP_CLI::error( sprintf( __( 'No shipped catalog file defines: %s. Nothing was changed.', 'wp-license' ), implode( ', ', $unknown ) ) );
+			return array(
+				'lines'   => array(),
+				'ending'  => 'error',
+				/* translators: %s: comma-separated product keys. */
+				'message' => sprintf( __( 'No shipped catalog file defines: %s. Nothing was changed.', 'wp-license' ), implode( ', ', $unknown ) ),
+			);
 		}
-		$sync = BundledCatalogs::sync( null, $adopt, (int) get_current_user_id(), true );
-		if ( BundledCatalogs::STATUS_BUSY === $sync['status'] ) {
-			// Nothing was read: not a success message.
-			\WP_CLI::warning( implode( ' ', CatalogFileAdmin::bundled_lines( $sync ) ) );
-			return;
+		$sync  = $dry_run ? BundledCatalogs::preview( null, $adopt ) : BundledCatalogs::sync( null, $adopt, $actor, true );
+		$lines = $dry_run ? CatalogFileAdmin::preview_lines( $sync ) : CatalogFileAdmin::bundled_lines( $sync );
+		if ( in_array( $sync['status'], array( BundledCatalogs::STATUS_BUSY, BundledCatalogs::STATUS_DOWNGRADED, BundledCatalogs::STATUS_NO_FILES ), true ) ) {
+			// Nothing was read: another request imports right now, the folder was last read by a newer
+			// version of the plugin (a rollback), or this package ships no files. The reason is the message.
+			return array(
+				'lines'   => array(),
+				'ending'  => 'warning',
+				'message' => implode( ' ', $lines ),
+			);
 		}
-		foreach ( CatalogFileAdmin::bundled_lines( $sync ) as $line ) {
-			\WP_CLI::log( $line );
+		if ( $dry_run ) {
+			return array(
+				'lines'   => $lines,
+				'ending'  => 'success',
+				'message' => __( 'Dry run: nothing was changed.', 'wp-license' ),
+			);
 		}
 		if ( $sync['failed'] ) {
-			\WP_CLI::error( __( 'At least one catalog file was not imported.', 'wp-license' ) );
+			return array(
+				'lines'   => $lines,
+				'ending'  => 'error',
+				'message' => __( 'At least one catalog file was not imported.', 'wp-license' ),
+			);
 		}
-		\WP_CLI::success( CatalogFileAdmin::result_message( array( 'result' => 'bundled_synced' ) ) );
+
+		return array(
+			'lines'   => $lines,
+			'ending'  => 'success',
+			'message' => CatalogFileAdmin::result_message( array( 'result' => 'bundled_synced' ) ),
+		);
 	}
 
 	/**
@@ -229,7 +280,8 @@ final class CatalogCommand {
 				'ok'          => false,
 				'errors'      => array(
 					array(
-						'code' => 'upload_failed',
+						// Not "could not be uploaded": nothing is uploaded on the command line.
+						'code' => 'file_not_found',
 						'path' => '',
 					),
 				),

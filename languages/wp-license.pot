@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T17:21:51+00:00\n"
+"POT-Creation-Date: 2026-11-30T17:26:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-license\n"
@@ -650,7 +650,7 @@ msgid "Withdraw the invitation to %s? The link in the email stops working."
 msgstr ""
 
 #: src/Account/LicenseSharing.php:315
-#: src/Admin/CatalogFileAdmin.php:288
+#: src/Admin/CatalogFileAdmin.php:350
 #: src/Admin/LicenseDetail.php:628
 msgid "Remove"
 msgstr ""
@@ -1664,7 +1664,7 @@ msgstr ""
 #: src/Admin/CatalogCsv.php:95
 #: src/Admin/CatalogCsv.php:659
 #: src/Admin/CatalogFileAdmin.php:70
-#: src/Admin/CatalogFileAdmin.php:552
+#: src/Admin/CatalogFileAdmin.php:615
 msgid "You do not have permission to manage license mappings."
 msgstr ""
 
@@ -1728,7 +1728,7 @@ msgid "CSV contains product IDs, variation IDs, SKU, plan keys, billing interval
 msgstr ""
 
 #: src/Admin/CatalogCsv.php:102
-#: src/Admin/CatalogFileAdmin.php:277
+#: src/Admin/CatalogFileAdmin.php:339
 msgid "Export"
 msgstr ""
 
@@ -1964,36 +1964,88 @@ msgstr ""
 #. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
 #: src/Admin/CatalogFileAdmin.php:189
 #, php-format
+msgid "Product %1$s was kept as it is although its shipped file differs: its catalog came from another source (%2$s), and a shipped file never replaces such a product. To follow the shipped file again: wp wplc catalog sync --adopt=%1$s"
+msgstr ""
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:192
+#, php-format
 msgid "Product %1$s was not touched: its catalog came from another source (%2$s)."
 msgstr ""
 
 #. translators: %s: file name.
-#: src/Admin/CatalogFileAdmin.php:194
+#: src/Admin/CatalogFileAdmin.php:197
 #, php-format
 msgid "The shipped file %s is not a valid catalog file and was not imported."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:197
+#: src/Admin/CatalogFileAdmin.php:202
 msgid "The catalog already matches the shipped files. Nothing was changed."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:210
+#: src/Admin/CatalogFileAdmin.php:203
+msgid "No shipped file was imported. Nothing was changed."
+msgstr ""
+
+#. translators: %s: product key.
+#: src/Admin/CatalogFileAdmin.php:229
+#, php-format
+msgid "Product %s: unchanged. The catalog already has the content of the shipped file."
+msgstr ""
+
+#. translators: 1: product key, 2: number of entitlements.
+#: src/Admin/CatalogFileAdmin.php:232
+#, php-format
+msgid "Product %1$s: would be imported (new in the catalog, %2$d entitlements)."
+msgstr ""
+
+#. translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements.
+#: src/Admin/CatalogFileAdmin.php:235
+#, php-format
+msgid "Product %1$s: would be imported (%2$d entitlements added, %3$d removed, %4$d changed)."
+msgstr ""
+
+#. translators: %s: product key.
+#: src/Admin/CatalogFileAdmin.php:243
+#, php-format
+msgid "Product %s: would be skipped. It was removed from the catalog on this site."
+msgstr ""
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:250
+#, php-format
+msgid "Product %1$s: would be skipped because of its origin (%2$s), although the shipped file differs from it."
+msgstr ""
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:252
+#, php-format
+msgid "Product %1$s: would be skipped because of its origin (%2$s). The shipped file has the same content."
+msgstr ""
+
+#. translators: %s: file name.
+#: src/Admin/CatalogFileAdmin.php:259
+#, php-format
+msgid "The shipped file %s is not a valid catalog file and would not be imported."
+msgstr ""
+
+#: src/Admin/CatalogFileAdmin.php:272
 msgid "shipped with the plugin"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:211
+#: src/Admin/CatalogFileAdmin.php:273
 msgid "uploaded"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:212
+#: src/Admin/CatalogFileAdmin.php:274
 msgid "command line"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:213
+#: src/Admin/CatalogFileAdmin.php:275
 msgid "release package"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:244
+#: src/Admin/CatalogFileAdmin.php:306
 #: src/Admin/Diagnostics.php:1045
 #: src/Admin/Diagnostics.php:1099
 #: src/Admin/Diagnostics.php:1111
@@ -2001,158 +2053,162 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:245
+#: src/Admin/CatalogFileAdmin.php:307
 msgid "Planned"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:264
+#: src/Admin/CatalogFileAdmin.php:326
 msgid "planned, not offered"
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:287
+#: src/Admin/CatalogFileAdmin.php:349
 msgid "Remove from the catalog (plans and licenses keep their entitlements)"
 msgstr ""
 
 #. translators: 1: product key, 2: number of entitlements.
-#: src/Admin/CatalogFileAdmin.php:336
+#: src/Admin/CatalogFileAdmin.php:398
 #, php-format
 msgid "Product %1$s was added to the catalog with %2$d entitlements."
 msgstr ""
 
 #. translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements.
-#: src/Admin/CatalogFileAdmin.php:339
+#: src/Admin/CatalogFileAdmin.php:401
 #, php-format
 msgid "Product %1$s was updated: %2$d entitlements added, %3$d removed, %4$d changed."
 msgstr ""
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:342
+#: src/Admin/CatalogFileAdmin.php:404
 #, php-format
 msgid "Product %s is already in the catalog exactly as in this file. Nothing was changed."
 msgstr ""
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:345
+#: src/Admin/CatalogFileAdmin.php:407
 #, php-format
 msgid "Product %s was removed from the catalog."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:347
+#: src/Admin/CatalogFileAdmin.php:409
 msgid "The catalog files shipped with the plugin were read."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:350
+#: src/Admin/CatalogFileAdmin.php:412
 msgid "The catalog file was not imported."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:350
+#: src/Admin/CatalogFileAdmin.php:412
 msgid "The catalog was not changed."
 msgstr ""
 
 #. translators: %s: comma-separated entitlement keys.
-#: src/Admin/CatalogFileAdmin.php:375
+#: src/Admin/CatalogFileAdmin.php:437
 #, php-format
 msgid "Active plans still grant entitlements that left the catalog: %s. Plans and licenses keep them; the product editor shows them in the JSON field."
 msgstr ""
 
 #. translators: %s: comma-separated plans, each as "plan key (product key, #ID of the shop product)".
-#: src/Admin/CatalogFileAdmin.php:378
-#: src/Admin/CatalogFileAdmin.php:386
+#: src/Admin/CatalogFileAdmin.php:440
+#: src/Admin/CatalogFileAdmin.php:448
 #, php-format
 msgid "Plans: %s."
 msgstr ""
 
 #. translators: %s: comma-separated entitlement keys.
-#: src/Admin/CatalogFileAdmin.php:383
+#: src/Admin/CatalogFileAdmin.php:445
 #, php-format
 msgid "Warning: active plans grant entitlements that are held back (planned, not available yet): %s. The plans keep selling them and licenses keep them, but the add-on does not deliver the function yet. To stop selling one, delete it from the JSON field of the plan in the product editor."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:401
+#: src/Admin/CatalogFileAdmin.php:463
 msgid "The file could not be uploaded."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:402
+#: src/Admin/CatalogFileAdmin.php:464
+msgid "The file does not exist or cannot be read."
+msgstr ""
+
+#: src/Admin/CatalogFileAdmin.php:465
 msgid "The file is larger than 256 KB."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:403
+#: src/Admin/CatalogFileAdmin.php:466
 msgid "The file is not a JSON object."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:404
+#: src/Admin/CatalogFileAdmin.php:467
 msgid "The field \"format\" is missing or not a whole number."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:405
+#: src/Admin/CatalogFileAdmin.php:468
 msgid "This version reads catalog files of format 1 only."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:406
+#: src/Admin/CatalogFileAdmin.php:469
 msgid "The product key must consist of lowercase letters, digits and hyphens (2 to 100 characters)."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:407
+#: src/Admin/CatalogFileAdmin.php:470
 msgid "The field \"prefix\" is required when the file lists no entitlement."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:408
+#: src/Admin/CatalogFileAdmin.php:471
 msgid "The prefix must start with a lowercase letter and contain lowercase letters, digits, hyphens or underscores only."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:409
+#: src/Admin/CatalogFileAdmin.php:472
 msgid "Another product in the catalog already uses this prefix."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:410
+#: src/Admin/CatalogFileAdmin.php:473
 msgid "The status must be \"available\" or \"planned\"."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:411
+#: src/Admin/CatalogFileAdmin.php:474
 msgid "The field \"entitlements\" must be a list (it may be empty)."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:412
+#: src/Admin/CatalogFileAdmin.php:475
 msgid "The file lists more than 500 entitlements."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:413
+#: src/Admin/CatalogFileAdmin.php:476
 msgid "An entitlement must be an object."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:414
+#: src/Admin/CatalogFileAdmin.php:477
 msgid "The entitlement key is missing or contains characters other than letters, digits, dots, hyphens and underscores."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:415
+#: src/Admin/CatalogFileAdmin.php:478
 msgid "The entitlement key does not start with the prefix of the product and a dot."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:416
+#: src/Admin/CatalogFileAdmin.php:479
 msgid "The entitlement key is listed twice."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:417
+#: src/Admin/CatalogFileAdmin.php:480
 msgid "A name or label needs at least the English text (\"en\")."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:418
+#: src/Admin/CatalogFileAdmin.php:481
 msgid "A text is empty, not a string, or contains markup or control characters."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:419
+#: src/Admin/CatalogFileAdmin.php:482
 msgid "A text is too long (name and label: 190 characters, description: 1000)."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:420
+#: src/Admin/CatalogFileAdmin.php:483
 msgid "A locale must be \"en\" or a WordPress locale such as \"de_DE\" or \"de_DE_formal\"."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:421
+#: src/Admin/CatalogFileAdmin.php:484
 msgid "This product is not in the catalog."
 msgstr ""
 
-#: src/Admin/CatalogFileAdmin.php:422
+#: src/Admin/CatalogFileAdmin.php:485
 msgid "Nothing was removed: tick the box next to \"Remove\" to confirm."
 msgstr ""
 
@@ -6788,7 +6844,7 @@ msgid "--environment must be \"production\", \"staging\" or \"development\"."
 msgstr ""
 
 #: src/CLI/CatalogCommand.php:68
-#: src/CLI/CatalogCommand.php:113
+#: src/CLI/CatalogCommand.php:158
 msgid "At least one catalog file was not imported."
 msgstr ""
 
@@ -6801,19 +6857,23 @@ msgid "Catalog files imported."
 msgstr ""
 
 #. translators: %s: comma-separated product keys.
-#: src/CLI/CatalogCommand.php:101
+#: src/CLI/CatalogCommand.php:133
 #, php-format
 msgid "No shipped catalog file defines: %s. Nothing was changed."
 msgstr ""
 
+#: src/CLI/CatalogCommand.php:151
+msgid "Dry run: nothing was changed."
+msgstr ""
+
 #. translators: %s: product key.
-#: src/CLI/CatalogCommand.php:214
+#: src/CLI/CatalogCommand.php:265
 #, php-format
 msgid "Remove product %s from the catalog?"
 msgstr ""
 
 #. translators: 1: product key, 2: result (created, updated, unchanged), 3: number of added keys, 4: number of removed keys, 5: number of changed keys.
-#: src/CLI/CatalogCommand.php:258
+#: src/CLI/CatalogCommand.php:310
 #, php-format
 msgid "valid; product %1$s would be %2$s (%3$d added, %4$d removed, %5$d changed)."
 msgstr ""

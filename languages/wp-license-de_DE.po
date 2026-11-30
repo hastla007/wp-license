@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T17:21:51+00:00\n"
+"POT-Creation-Date: 2026-11-30T17:26:39+00:00\n"
 "PO-Revision-Date: 2026-11-24 08:35+0000\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -357,7 +357,7 @@ msgstr "Lizenzkatalog (CSV)"
 #: src/Admin/CatalogCsv.php:95
 #: src/Admin/CatalogCsv.php:659
 #: src/Admin/CatalogFileAdmin.php:70
-#: src/Admin/CatalogFileAdmin.php:552
+#: src/Admin/CatalogFileAdmin.php:615
 msgid "You do not have permission to manage license mappings."
 msgstr "Du bist nicht berechtigt, Lizenzzuordnungen zu verwalten."
 
@@ -433,7 +433,7 @@ msgstr "Nicht erkannt"
 msgid "OpenSSL"
 msgstr "OpenSSL"
 
-#: src/Admin/CatalogFileAdmin.php:244
+#: src/Admin/CatalogFileAdmin.php:306
 #: src/Admin/Diagnostics.php:1045
 #: src/Admin/Diagnostics.php:1099
 #: src/Admin/Diagnostics.php:1111
@@ -3604,7 +3604,7 @@ msgid "You do not have permission to do this."
 msgstr "Du bist nicht berechtigt, dies zu tun."
 
 #: src/Admin/CatalogCsv.php:102
-#: src/Admin/CatalogFileAdmin.php:277
+#: src/Admin/CatalogFileAdmin.php:339
 msgid "Export"
 msgstr "Exportieren"
 
@@ -7329,141 +7329,141 @@ msgstr "Katalogdatei importieren"
 msgid "The import replaces the whole definition of the product named in the file. An entitlement that is no longer in the file leaves the list; plans and licenses that store it keep it. Importing the same file again changes nothing. Every import is recorded in the audit log."
 msgstr "Der Import ersetzt die gesamte Definition des in der Datei genannten Produkts. Eine Berechtigung, die nicht mehr in der Datei steht, verschwindet aus der Liste; Tarife und Lizenzen, die sie gespeichert haben, behalten sie. Derselbe Import ein zweites Mal ändert nichts. Jeder Import wird im Audit-Protokoll gespeichert."
 
-#: src/Admin/CatalogFileAdmin.php:245
+#: src/Admin/CatalogFileAdmin.php:307
 msgid "Planned"
 msgstr "Vorgemerkt"
 
-#: src/Admin/CatalogFileAdmin.php:210
+#: src/Admin/CatalogFileAdmin.php:272
 msgid "shipped with the plugin"
 msgstr "mit dem Plugin ausgeliefert"
 
-#: src/Admin/CatalogFileAdmin.php:211
+#: src/Admin/CatalogFileAdmin.php:273
 msgid "uploaded"
 msgstr "hochgeladen"
 
-#: src/Admin/CatalogFileAdmin.php:212
+#: src/Admin/CatalogFileAdmin.php:274
 msgid "command line"
 msgstr "Kommandozeile"
 
-#: src/Admin/CatalogFileAdmin.php:264
+#: src/Admin/CatalogFileAdmin.php:326
 msgid "planned, not offered"
 msgstr "vorgemerkt, nicht angeboten"
 
 #: src/Account/LicenseSharing.php:315
-#: src/Admin/CatalogFileAdmin.php:288
+#: src/Admin/CatalogFileAdmin.php:350
 #: src/Admin/LicenseDetail.php:628
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: 1: product key, 2: number of entitlements.
-#: src/Admin/CatalogFileAdmin.php:336
+#: src/Admin/CatalogFileAdmin.php:398
 #, php-format
 msgid "Product %1$s was added to the catalog with %2$d entitlements."
 msgstr "Das Produkt %1$s wurde mit %2$d Berechtigungen in den Katalog aufgenommen."
 
 #. translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements.
-#: src/Admin/CatalogFileAdmin.php:339
+#: src/Admin/CatalogFileAdmin.php:401
 #, php-format
 msgid "Product %1$s was updated: %2$d entitlements added, %3$d removed, %4$d changed."
 msgstr "Das Produkt %1$s wurde aktualisiert: %2$d Berechtigungen hinzugefügt, %3$d entfernt, %4$d geändert."
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:342
+#: src/Admin/CatalogFileAdmin.php:404
 #, php-format
 msgid "Product %s is already in the catalog exactly as in this file. Nothing was changed."
 msgstr "Das Produkt %s steht bereits genau so im Katalog wie in dieser Datei. Es wurde nichts geändert."
 
 #. translators: %s: product key.
-#: src/Admin/CatalogFileAdmin.php:345
+#: src/Admin/CatalogFileAdmin.php:407
 #, php-format
 msgid "Product %s was removed from the catalog."
 msgstr "Das Produkt %s wurde aus dem Katalog entfernt."
 
-#: src/Admin/CatalogFileAdmin.php:350
+#: src/Admin/CatalogFileAdmin.php:412
 msgid "The catalog file was not imported."
 msgstr "Die Katalogdatei wurde nicht importiert."
 
-#: src/Admin/CatalogFileAdmin.php:401
+#: src/Admin/CatalogFileAdmin.php:463
 msgid "The file could not be uploaded."
 msgstr "Die Datei konnte nicht hochgeladen werden."
 
-#: src/Admin/CatalogFileAdmin.php:402
+#: src/Admin/CatalogFileAdmin.php:465
 msgid "The file is larger than 256 KB."
 msgstr "Die Datei ist größer als 256 KB."
 
-#: src/Admin/CatalogFileAdmin.php:403
+#: src/Admin/CatalogFileAdmin.php:466
 msgid "The file is not a JSON object."
 msgstr "Die Datei ist kein JSON-Objekt."
 
-#: src/Admin/CatalogFileAdmin.php:404
+#: src/Admin/CatalogFileAdmin.php:467
 msgid "The field \"format\" is missing or not a whole number."
 msgstr "Das Feld „format“ fehlt oder ist keine ganze Zahl."
 
-#: src/Admin/CatalogFileAdmin.php:405
+#: src/Admin/CatalogFileAdmin.php:468
 msgid "This version reads catalog files of format 1 only."
 msgstr "Diese Version liest nur Katalogdateien im Format 1."
 
-#: src/Admin/CatalogFileAdmin.php:406
+#: src/Admin/CatalogFileAdmin.php:469
 msgid "The product key must consist of lowercase letters, digits and hyphens (2 to 100 characters)."
 msgstr "Der Produktschlüssel muss aus Kleinbuchstaben, Ziffern und Bindestrichen bestehen (2 bis 100 Zeichen)."
 
-#: src/Admin/CatalogFileAdmin.php:407
+#: src/Admin/CatalogFileAdmin.php:470
 msgid "The field \"prefix\" is required when the file lists no entitlement."
 msgstr "Das Feld „prefix“ ist erforderlich, wenn die Datei keine Berechtigung aufführt."
 
-#: src/Admin/CatalogFileAdmin.php:408
+#: src/Admin/CatalogFileAdmin.php:471
 msgid "The prefix must start with a lowercase letter and contain lowercase letters, digits, hyphens or underscores only."
 msgstr "Das Präfix muss mit einem Kleinbuchstaben beginnen und darf nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten."
 
-#: src/Admin/CatalogFileAdmin.php:409
+#: src/Admin/CatalogFileAdmin.php:472
 msgid "Another product in the catalog already uses this prefix."
 msgstr "Ein anderes Produkt im Katalog verwendet dieses Präfix bereits."
 
-#: src/Admin/CatalogFileAdmin.php:410
+#: src/Admin/CatalogFileAdmin.php:473
 msgid "The status must be \"available\" or \"planned\"."
 msgstr "Der Status muss „available“ oder „planned“ sein."
 
-#: src/Admin/CatalogFileAdmin.php:411
+#: src/Admin/CatalogFileAdmin.php:474
 msgid "The field \"entitlements\" must be a list (it may be empty)."
 msgstr "Das Feld „entitlements“ muss eine Liste sein (sie darf leer sein)."
 
-#: src/Admin/CatalogFileAdmin.php:412
+#: src/Admin/CatalogFileAdmin.php:475
 msgid "The file lists more than 500 entitlements."
 msgstr "Die Datei führt mehr als 500 Berechtigungen auf."
 
-#: src/Admin/CatalogFileAdmin.php:413
+#: src/Admin/CatalogFileAdmin.php:476
 msgid "An entitlement must be an object."
 msgstr "Eine Berechtigung muss ein Objekt sein."
 
-#: src/Admin/CatalogFileAdmin.php:414
+#: src/Admin/CatalogFileAdmin.php:477
 msgid "The entitlement key is missing or contains characters other than letters, digits, dots, hyphens and underscores."
 msgstr "Der Berechtigungsschlüssel fehlt oder enthält andere Zeichen als Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche."
 
-#: src/Admin/CatalogFileAdmin.php:415
+#: src/Admin/CatalogFileAdmin.php:478
 msgid "The entitlement key does not start with the prefix of the product and a dot."
 msgstr "Der Berechtigungsschlüssel beginnt nicht mit dem Präfix des Produkts und einem Punkt."
 
-#: src/Admin/CatalogFileAdmin.php:416
+#: src/Admin/CatalogFileAdmin.php:479
 msgid "The entitlement key is listed twice."
 msgstr "Der Berechtigungsschlüssel ist doppelt aufgeführt."
 
-#: src/Admin/CatalogFileAdmin.php:417
+#: src/Admin/CatalogFileAdmin.php:480
 msgid "A name or label needs at least the English text (\"en\")."
 msgstr "Ein Name oder eine Bezeichnung braucht mindestens den englischen Text („en“)."
 
-#: src/Admin/CatalogFileAdmin.php:418
+#: src/Admin/CatalogFileAdmin.php:481
 msgid "A text is empty, not a string, or contains markup or control characters."
 msgstr "Ein Text ist leer, keine Zeichenkette oder enthält Markup oder Steuerzeichen."
 
-#: src/Admin/CatalogFileAdmin.php:419
+#: src/Admin/CatalogFileAdmin.php:482
 msgid "A text is too long (name and label: 190 characters, description: 1000)."
 msgstr "Ein Text ist zu lang (Name und Bezeichnung: 190 Zeichen, Beschreibung: 1000)."
 
-#: src/Admin/CatalogFileAdmin.php:420
+#: src/Admin/CatalogFileAdmin.php:483
 msgid "A locale must be \"en\" or a WordPress locale such as \"de_DE\" or \"de_DE_formal\"."
 msgstr "Eine Sprache muss „en“ oder ein WordPress-Sprachcode wie „de_DE“ oder „de_DE_formal“ sein."
 
-#: src/Admin/CatalogFileAdmin.php:421
+#: src/Admin/CatalogFileAdmin.php:484
 msgid "This product is not in the catalog."
 msgstr "Dieses Produkt steht nicht im Katalog."
 
@@ -7476,7 +7476,7 @@ msgid "Product removed from the catalog"
 msgstr "Produkt aus dem Katalog entfernt"
 
 #: src/CLI/CatalogCommand.php:68
-#: src/CLI/CatalogCommand.php:113
+#: src/CLI/CatalogCommand.php:158
 msgid "At least one catalog file was not imported."
 msgstr "Mindestens eine Katalogdatei wurde nicht importiert."
 
@@ -7489,26 +7489,26 @@ msgid "Catalog files imported."
 msgstr "Katalogdateien importiert."
 
 #. translators: %s: product key.
-#: src/CLI/CatalogCommand.php:214
+#: src/CLI/CatalogCommand.php:265
 #, php-format
 msgid "Remove product %s from the catalog?"
 msgstr "Das Produkt %s aus dem Katalog entfernen?"
 
 #. translators: 1: product key, 2: result (created, updated, unchanged), 3: number of added keys, 4: number of removed keys, 5: number of changed keys.
-#: src/CLI/CatalogCommand.php:258
+#: src/CLI/CatalogCommand.php:310
 #, php-format
 msgid "valid; product %1$s would be %2$s (%3$d added, %4$d removed, %5$d changed)."
 msgstr "gültig; das Produkt %1$s wäre danach „%2$s“ (%3$d hinzugefügt, %4$d entfernt, %5$d geändert)."
 
-#: src/Admin/CatalogFileAdmin.php:287
+#: src/Admin/CatalogFileAdmin.php:349
 msgid "Remove from the catalog (plans and licenses keep their entitlements)"
 msgstr "Aus dem Katalog entfernen (Tarife und Lizenzen behalten ihre Berechtigungen)"
 
-#: src/Admin/CatalogFileAdmin.php:350
+#: src/Admin/CatalogFileAdmin.php:412
 msgid "The catalog was not changed."
 msgstr "Der Katalog wurde nicht geändert."
 
-#: src/Admin/CatalogFileAdmin.php:422
+#: src/Admin/CatalogFileAdmin.php:485
 msgid "Nothing was removed: tick the box next to \"Remove\" to confirm."
 msgstr "Es wurde nichts entfernt: Setze zur Bestätigung das Häkchen neben „Entfernen“."
 
@@ -7864,7 +7864,7 @@ msgstr "Preisänderung angekündigt"
 msgid "Price change notice sent"
 msgstr "Ankündigung der Preisänderung gesendet"
 
-#: src/Admin/CatalogFileAdmin.php:213
+#: src/Admin/CatalogFileAdmin.php:275
 msgid "release package"
 msgstr "Release-Paket"
 
@@ -7896,7 +7896,7 @@ msgid "The catalog file of the package was imported: %1$d entitlements added, %2
 msgstr "Die Katalogdatei des Pakets wurde importiert: %1$d Berechtigungen hinzugefügt, %2$d entfernt, %3$d geändert."
 
 #. translators: %s: comma-separated entitlement keys.
-#: src/Admin/CatalogFileAdmin.php:375
+#: src/Admin/CatalogFileAdmin.php:437
 #, php-format
 msgid "Active plans still grant entitlements that left the catalog: %s. Plans and licenses keep them; the product editor shows them in the JSON field."
 msgstr "Aktive Tarife vergeben noch Berechtigungen, die nicht mehr im Katalog stehen: %s. Tarife und Lizenzen behalten sie; der Produkteditor zeigt sie im JSON-Feld."
@@ -11931,34 +11931,34 @@ msgid "Product %s was not imported: it was removed from the catalog on this site
 msgstr "Das Produkt %s wurde nicht importiert: Es wurde auf dieser Website aus dem Katalog entfernt."
 
 #. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
-#: src/Admin/CatalogFileAdmin.php:189
+#: src/Admin/CatalogFileAdmin.php:192
 #, php-format
 msgid "Product %1$s was not touched: its catalog came from another source (%2$s)."
 msgstr "Das Produkt %1$s wurde nicht angefasst: Sein Katalog stammt aus einer anderen Quelle (%2$s)."
 
 #. translators: %s: file name.
-#: src/Admin/CatalogFileAdmin.php:194
+#: src/Admin/CatalogFileAdmin.php:197
 #, php-format
 msgid "The shipped file %s is not a valid catalog file and was not imported."
 msgstr "Die mitgelieferte Datei %s ist keine gültige Katalogdatei und wurde nicht importiert."
 
-#: src/Admin/CatalogFileAdmin.php:197
+#: src/Admin/CatalogFileAdmin.php:202
 msgid "The catalog already matches the shipped files. Nothing was changed."
 msgstr "Der Katalog entspricht bereits den mitgelieferten Dateien. Es wurde nichts geändert."
 
-#: src/Admin/CatalogFileAdmin.php:347
+#: src/Admin/CatalogFileAdmin.php:409
 msgid "The catalog files shipped with the plugin were read."
 msgstr "Die mit dem Plugin ausgelieferten Katalogdateien wurden eingelesen."
 
 #. translators: %s: comma-separated plans, each as "plan key (product key, #ID of the shop product)".
-#: src/Admin/CatalogFileAdmin.php:378
-#: src/Admin/CatalogFileAdmin.php:386
+#: src/Admin/CatalogFileAdmin.php:440
+#: src/Admin/CatalogFileAdmin.php:448
 #, php-format
 msgid "Plans: %s."
 msgstr "Tarife: %s."
 
 #. translators: %s: comma-separated entitlement keys.
-#: src/Admin/CatalogFileAdmin.php:383
+#: src/Admin/CatalogFileAdmin.php:445
 #, php-format
 msgid "Warning: active plans grant entitlements that are held back (planned, not available yet): %s. The plans keep selling them and licenses keep them, but the add-on does not deliver the function yet. To stop selling one, delete it from the JSON field of the plan in the product editor."
 msgstr "Warnung: Aktive Tarife vergeben Berechtigungen, die zurückgehalten werden (vorgemerkt, noch nicht verfügbar): %s. Die Tarife verkaufen sie weiter und Lizenzen behalten sie, aber das Add-on liefert die Funktion noch nicht aus. Um eine nicht mehr zu verkaufen, lösche sie im Produkteditor aus dem JSON-Feld des Tarifs."
@@ -11980,7 +11980,7 @@ msgid "The catalog marks these entitlements as planned: the add-on does not deli
 msgstr "Der Katalog führt diese Berechtigungen als vorgemerkt: Das Add-on liefert die Funktion noch nicht aus. Dieser Tarif vergibt sie weiterhin und verkauft sie weiter; ausgestellte Lizenzen behalten sie. Um eine nicht mehr zu verkaufen, lösche ihren Schlüssel aus dem JSON-Feld darunter."
 
 #. translators: %s: comma-separated product keys.
-#: src/CLI/CatalogCommand.php:101
+#: src/CLI/CatalogCommand.php:133
 #, php-format
 msgid "No shipped catalog file defines: %s. Nothing was changed."
 msgstr "Keine mitgelieferte Katalogdatei beschreibt: %s. Es wurde nichts geändert."
@@ -12027,7 +12027,7 @@ msgstr "WP License Captain: Ein Update hält Berechtigungen zurück, die deine T
 #: src/Admin/BundledCatalogNotice.php:116
 #, php-format
 msgid "The catalog files shipped with the plugin were imported automatically on %1$s (plugin version %2$s). They mark entitlements as held back (planned, not available yet) that these active plans grant:"
-msgstr "Die mit dem Plugin gelieferten Katalogdateien wurden am %1$s automatisch eingespielt (Plugin-Version %2$s). Sie kennzeichnen Berechtigungen als zurückgehalten (vorgemerkt, noch nicht verfügbar), die diese aktiven Tarife vergeben:"
+msgstr "Die mit dem Plugin gelieferten Katalogdateien wurden am %1$s automatisch importiert (Plugin-Version %2$s). Sie kennzeichnen Berechtigungen als zurückgehalten (vorgemerkt, noch nicht verfügbar), die diese aktiven Tarife vergeben:"
 
 #: src/Admin/BundledCatalogNotice.php:131
 msgid "Nothing is blocked: the plans keep selling these entitlements and licenses that were issued keep them, but the add-on does not deliver the function yet."
@@ -12035,8 +12035,68 @@ msgstr "Nichts wird gesperrt: Die Tarife verkaufen diese Berechtigungen weiter u
 
 #: src/Admin/BundledCatalogNotice.php:132
 msgid "License catalog files: what was imported and what you can do"
-msgstr "Lizenzkatalog: Dateien – was eingespielt wurde und was du tun kannst"
+msgstr "Lizenzkatalog: Dateien – was importiert wurde und was du tun kannst"
 
 #: src/Admin/BundledCatalogNotice.php:135
 msgid "Dismiss this notice"
 msgstr "Diesen Hinweis schließen"
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:189
+#, php-format
+msgid "Product %1$s was kept as it is although its shipped file differs: its catalog came from another source (%2$s), and a shipped file never replaces such a product. To follow the shipped file again: wp wplc catalog sync --adopt=%1$s"
+msgstr "Das Produkt %1$s wurde so belassen, obwohl die mitgelieferte Datei abweicht: Sein Katalog stammt aus einer anderen Quelle (%2$s), und eine mitgelieferte Datei ersetzt ein solches Produkt nie. Um wieder der mitgelieferten Datei zu folgen: wp wplc catalog sync --adopt=%1$s"
+
+#: src/Admin/CatalogFileAdmin.php:203
+msgid "No shipped file was imported. Nothing was changed."
+msgstr "Keine mitgelieferte Datei wurde importiert. Es wurde nichts geändert."
+
+#. translators: %s: product key.
+#: src/Admin/CatalogFileAdmin.php:229
+#, php-format
+msgid "Product %s: unchanged. The catalog already has the content of the shipped file."
+msgstr "Produkt %s: unverändert. Der Katalog hat bereits den Inhalt der mitgelieferten Datei."
+
+#. translators: 1: product key, 2: number of entitlements.
+#: src/Admin/CatalogFileAdmin.php:232
+#, php-format
+msgid "Product %1$s: would be imported (new in the catalog, %2$d entitlements)."
+msgstr "Produkt %1$s: würde importiert (neu im Katalog, %2$d Berechtigungen)."
+
+#. translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements.
+#: src/Admin/CatalogFileAdmin.php:235
+#, php-format
+msgid "Product %1$s: would be imported (%2$d entitlements added, %3$d removed, %4$d changed)."
+msgstr "Produkt %1$s: würde importiert (%2$d Berechtigungen hinzugefügt, %3$d entfernt, %4$d geändert)."
+
+#. translators: %s: product key.
+#: src/Admin/CatalogFileAdmin.php:243
+#, php-format
+msgid "Product %s: would be skipped. It was removed from the catalog on this site."
+msgstr "Produkt %s: würde übersprungen. Es wurde auf dieser Website aus dem Katalog entfernt."
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:250
+#, php-format
+msgid "Product %1$s: would be skipped because of its origin (%2$s), although the shipped file differs from it."
+msgstr "Produkt %1$s: würde wegen seiner Herkunft übersprungen (%2$s), obwohl die mitgelieferte Datei davon abweicht."
+
+#. translators: 1: product key, 2: where the catalog of the product came from, for example "release package".
+#: src/Admin/CatalogFileAdmin.php:252
+#, php-format
+msgid "Product %1$s: would be skipped because of its origin (%2$s). The shipped file has the same content."
+msgstr "Produkt %1$s: würde wegen seiner Herkunft übersprungen (%2$s). Die mitgelieferte Datei hat denselben Inhalt."
+
+#. translators: %s: file name.
+#: src/Admin/CatalogFileAdmin.php:259
+#, php-format
+msgid "The shipped file %s is not a valid catalog file and would not be imported."
+msgstr "Die mitgelieferte Datei %s ist keine gültige Katalogdatei und würde nicht importiert."
+
+#: src/Admin/CatalogFileAdmin.php:464
+msgid "The file does not exist or cannot be read."
+msgstr "Die Datei existiert nicht oder kann nicht gelesen werden."
+
+#: src/CLI/CatalogCommand.php:151
+msgid "Dry run: nothing was changed."
+msgstr "Probelauf: Es wurde nichts geändert."

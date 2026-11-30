@@ -18,6 +18,14 @@ Evidence per point in `docs/TODO.md` ("Vorschläge der Nachprüfung, gebaut am 3
 
 - **One-time admin notice when an update holds back what a plan sells (PROD-14).** When an update imports the shipped catalog files by itself and such a file holds back an entitlement that an active plan grants, users who can manage the catalog see a warning on the dashboard, the plugin and update screens, the screens of this plugin and the product screens: the plans (linked to their products) with the keys, and a link to "License catalog files". "Dismiss this notice" hides it for that user and that import; a later import with such plans is shown again. No notice when no plan grants a held-back key, and none after the button or `wp wplc catalog sync`. Per site on a network; stored in the existing record `wplc_bundled_catalogs`, no new option.
 
+- **`wp wplc catalog sync --dry-run`.** Prints per shipped product what the command would do and changes nothing (not the catalog, not the record of what was read, not the audit log): would be imported with the numbers of added, removed and changed keys, unchanged, would be skipped because of its origin (and whether the shipped file differs), would be skipped because it was removed, and the held-back keys that active plans grant. Works with `--adopt`; exit code 0.
+
+### Fixed (30 Nov 2026: three small remarks of the check on a real site)
+
+- `wp wplc catalog import <file>` with a path that is not a readable file said "The file could not be uploaded." It now says "The file does not exist or cannot be read."
+- `wp wplc catalog sync` and the button "Read the shipped catalog files now" said "The catalog already matches the shipped files" also when a product from another source differs from its shipped file or a product was removed. Such a product is now named as kept because of its origin although the shipped file differs (with the `--adopt` command that hands it back), and the run says "No shipped file was imported. Nothing was changed."
+- `wp wplc catalog sync` after a rollback (the folder was last read by a newer plugin version) and in a package without catalog files ended with "Success: The catalog files shipped with the plugin were read." It now ends with a warning that names the reason; the exit code stays 0.
+
 ### Fixed (30 Nov 2026: check of the four slices of that day on a real site)
 
 Found by running what the builders of pull requests 62 to 65 could not run: a real site (WordPress 7.1.5, WooCommerce 11.3.0, PHP 8.5.13, MariaDB 12.3.3) updated from the package of `ea395a14`, WP-CLI sessions, parallel requests, Chromium. Evidence per point in `docs/TODO.md` ("Nachprüfung auf einer echten Website").

@@ -69,6 +69,7 @@ final class BundledCatalogs {
 	public const STATUS_DOWNGRADED = 'older_version';
 	public const STATUS_BUSY       = 'busy';
 	public const STATUS_FAILED     = 'failed';
+	public const STATUS_PREVIEW    = 'preview';
 
 	/**
 	 * The folder of the shipped files.
@@ -122,8 +123,9 @@ final class BundledCatalogs {
 	 *                               stored source is and also when they were removed (command line only).
 	 * @param int         $actor     Acting user, 0 for the update itself.
 	 * @param bool        $force     Read the files although the folder did not change (command line, admin button).
-	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,reports:array<string,array<string,mixed>>}
+	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>}
 	 *         `kept`: product key => why its shipped file was not imported (`release`, `admin`, `cli`, `removed`).
+	 *         `differs`: the kept products of another source whose shipped file has another content.
 	 */
 	public static function sync( ?string $directory = null, array $adopt = array(), int $actor = 0, bool $force = false ): array {
 		$state   = self::state();
@@ -136,6 +138,7 @@ final class BundledCatalogs {
 			'skipped'  => array(),
 			'failed'   => array(),
 			'kept'     => array(),
+			'differs'  => array(),
 			'reports'  => array(),
 		);
 		// Rule 4: the folder was last read by a newer server.
@@ -200,6 +203,7 @@ final class BundledCatalogs {
 				'skipped'  => $import['skipped'],
 				'failed'   => $import['failed'],
 				'kept'     => $import['kept'],
+				'differs'  => $import['differs'],
 				'reports'  => $import['reports'],
 			);
 
@@ -242,6 +246,48 @@ final class BundledCatalogs {
 	}
 
 	/**
+	 * What sync() would do with the folder now, without writing anything: not the catalog, not the
+	 * record, not the audit log (`wp wplc catalog sync --dry-run`). Takes no lock, because nothing is
+	 * written; another request may import meanwhile, and the next look says so.
+	 *
+	 * @param string|null $directory Folder; default: `catalogs/` of this plugin.
+	 * @param string[]    $adopt     Product keys that would be handed back to the shipped files.
+	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>}
+	 *         As sync(), with the status STATUS_PREVIEW when the files were compared. `imported`: the products that
+	 *         would be created or updated; `reports` has one entry per product that would be imported or is
+	 *         unchanged, with the keys active plans grant although the file holds them back.
+	 */
+	public static function preview( ?string $directory = null, array $adopt = array() ): array {
+		$state  = self::state( true );
+		$hash   = self::hash( $directory );
+		$result = array(
+			'status'   => self::STATUS_PREVIEW,
+			'hash'     => $hash,
+			'imported' => array(),
+			'skipped'  => array(),
+			'failed'   => array(),
+			'kept'     => array(),
+			'differs'  => array(),
+			'reports'  => array(),
+		);
+		if ( '' !== $state['version'] && version_compare( $state['version'], self::plugin_version(), '>' ) ) {
+			$result['status'] = self::STATUS_DOWNGRADED;
+			return $result;
+		}
+		if ( self::NO_FILES === $hash ) {
+			$result['status'] = self::STATUS_NO_FILES;
+			return $result;
+		}
+		CatalogStore::forget_stored();
+		$import = self::import_files( $directory, $state['products'], $adopt, 0, false, true );
+		foreach ( array( 'imported', 'skipped', 'failed', 'kept', 'differs', 'reports' ) as $field ) {
+			$result[ $field ] = $import[ $field ];
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Import the files of a folder by the rules of this class. Does not look at or write the record;
 	 * schema step 24 and sync() call it.
 	 *
@@ -250,14 +296,16 @@ final class BundledCatalogs {
 	 * @param string[]             $adopt     Product keys handed back to the shipped files.
 	 * @param int                  $actor     Acting user.
 	 * @param bool                 $audit     Record each changed product in the audit log (not for the first import of an installation).
-	 * @return array{imported:string[],skipped:string[],failed:string[],kept:array<string,string>,reports:array<string,array<string,mixed>>,fingerprints:array<string,string>}
+	 * @param bool                 $dry_run   Compare only: nothing is written, and `reports` has the unchanged products, too.
+	 * @return array{imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>,fingerprints:array<string,string>}
 	 */
-	public static function import_files( ?string $directory = null, array $seen = array(), array $adopt = array(), int $actor = 0, bool $audit = false ): array {
+	public static function import_files( ?string $directory = null, array $seen = array(), array $adopt = array(), int $actor = 0, bool $audit = false, bool $dry_run = false ): array {
 		$report = array(
 			'imported'     => array(),
 			'skipped'      => array(),
 			'failed'       => array(),
 			'kept'         => array(),
+			'differs'      => array(),
 			'reports'      => array(),
 			'fingerprints' => array(),
 		);
@@ -276,6 +324,10 @@ final class BundledCatalogs {
 				// Rule 1.
 				$report['skipped'][]            = $product_key;
 				$report['kept'][ $product_key ] = (string) ( $existing['source'] ?? '' );
+				if ( (string) ( $existing['fingerprint'] ?? '' ) !== $report['fingerprints'][ $product_key ] ) {
+					// Said in the result: "the catalog matches the shipped files" would be wrong for this product.
+					$report['differs'][] = $product_key;
+				}
 				continue;
 			}
 			if ( ! $existing && isset( $seen[ $product_key ] ) && ! $adopted ) {
@@ -289,7 +341,7 @@ final class BundledCatalogs {
 				$parsed['catalog'],
 				CatalogStore::SOURCE_BUNDLED,
 				$actor,
-				false,
+				$dry_run,
 				array(
 					'audit_bundled' => $audit,
 					'take_over'     => $adopted,
@@ -300,6 +352,9 @@ final class BundledCatalogs {
 				unset( $report['fingerprints'][ $product_key ] );
 			} elseif ( CatalogStore::RESULT_UNCHANGED === $result['result'] ) {
 				$report['skipped'][] = $result['product_key'];
+				if ( $dry_run ) {
+					$report['reports'][ $product_key ] = $result;
+				}
 			} else {
 				$report['imported'][]              = $result['product_key'];
 				$report['reports'][ $product_key ] = $result;

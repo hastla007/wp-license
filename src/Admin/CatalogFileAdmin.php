@@ -184,6 +184,9 @@ final class CatalogFileAdmin {
 			if ( 'removed' === $reason ) {
 				/* translators: %s: product key. */
 				$lines[] = sprintf( __( 'Product %s was not imported: it was removed from the catalog on this site.', 'wp-license' ), (string) $product_key );
+			} elseif ( in_array( (string) $product_key, (array) ( $sync['differs'] ?? array() ), true ) ) {
+				/* translators: 1: product key, 2: where the catalog of the product came from, for example "release package". */
+				$lines[] = sprintf( __( 'Product %1$s was kept as it is although its shipped file differs: its catalog came from another source (%2$s), and a shipped file never replaces such a product. To follow the shipped file again: wp wplc catalog sync --adopt=%1$s', 'wp-license' ), (string) $product_key, $sources[ (string) $reason ] ?? (string) $reason );
 			} else {
 				/* translators: 1: product key, 2: where the catalog of the product came from, for example "release package". */
 				$lines[] = sprintf( __( 'Product %1$s was not touched: its catalog came from another source (%2$s).', 'wp-license' ), (string) $product_key, $sources[ (string) $reason ] ?? (string) $reason );
@@ -194,7 +197,66 @@ final class CatalogFileAdmin {
 			$lines[] = sprintf( __( 'The shipped file %s is not a valid catalog file and was not imported.', 'wp-license' ), (string) $file );
 		}
 		if ( empty( $sync['reports'] ) && empty( $sync['failed'] ) ) {
-			$lines[] = __( 'The catalog already matches the shipped files. Nothing was changed.', 'wp-license' );
+			// "Matches" only when it does: a product kept for its source with another content, or a removed one, does not.
+			$lines[] = empty( $sync['differs'] ) && ! in_array( 'removed', (array) ( $sync['kept'] ?? array() ), true )
+				? __( 'The catalog already matches the shipped files. Nothing was changed.', 'wp-license' )
+				: __( 'No shipped file was imported. Nothing was changed.', 'wp-license' );
+		}
+
+		return $lines;
+	}
+
+	/**
+	 * Lines that say what reading the shipped catalog files would do, one per product (`wp wplc catalog sync --dry-run`).
+	 *
+	 * @param array<string,mixed> $preview Result of BundledCatalogs::preview().
+	 * @return string[]
+	 */
+	public static function preview_lines( array $preview ): array {
+		if ( BundledCatalogs::STATUS_PREVIEW !== (string) ( $preview['status'] ?? '' ) ) {
+			// No folder, or the folder was last read by a newer version: the same sentence as for the real run.
+			return self::bundled_lines( $preview );
+		}
+		$lines   = array();
+		$sources = self::source_names();
+		$kept    = (array) ( $preview['kept'] ?? array() );
+		foreach ( (array) ( $preview['reports'] ?? array() ) as $product_key => $report ) {
+			if ( ! is_array( $report ) ) {
+				continue;
+			}
+			if ( CatalogStore::RESULT_UNCHANGED === (string) $report['result'] ) {
+				/* translators: %s: product key. */
+				$line = sprintf( __( 'Product %s: unchanged. The catalog already has the content of the shipped file.', 'wp-license' ), (string) $product_key );
+			} elseif ( CatalogStore::RESULT_CREATED === (string) $report['result'] ) {
+				/* translators: 1: product key, 2: number of entitlements. */
+				$line = sprintf( __( 'Product %1$s: would be imported (new in the catalog, %2$d entitlements).', 'wp-license' ), (string) $product_key, count( (array) $report['added'] ) );
+			} else {
+				/* translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements. */
+				$line = sprintf( __( 'Product %1$s: would be imported (%2$d entitlements added, %3$d removed, %4$d changed).', 'wp-license' ), (string) $product_key, count( (array) $report['added'] ), count( (array) $report['removed'] ), count( (array) $report['changed'] ) );
+			}
+			$warning = self::in_use_message( $report );
+			$lines[] = $line . ( '' !== $warning ? ' ' . $warning : '' );
+		}
+		foreach ( $kept as $product_key => $reason ) {
+			if ( 'removed' === $reason ) {
+				/* translators: %s: product key. */
+				$lines[] = sprintf( __( 'Product %s: would be skipped. It was removed from the catalog on this site.', 'wp-license' ), (string) $product_key );
+				continue;
+			}
+			$differs = in_array( (string) $product_key, (array) ( $preview['differs'] ?? array() ), true );
+			$lines[] = sprintf(
+				$differs
+					/* translators: 1: product key, 2: where the catalog of the product came from, for example "release package". */
+					? __( 'Product %1$s: would be skipped because of its origin (%2$s), although the shipped file differs from it.', 'wp-license' )
+					/* translators: 1: product key, 2: where the catalog of the product came from, for example "release package". */
+					: __( 'Product %1$s: would be skipped because of its origin (%2$s). The shipped file has the same content.', 'wp-license' ),
+				(string) $product_key,
+				$sources[ (string) $reason ] ?? (string) $reason
+			);
+		}
+		foreach ( (array) ( $preview['failed'] ?? array() ) as $file ) {
+			/* translators: %s: file name. */
+			$lines[] = sprintf( __( 'The shipped file %s is not a valid catalog file and would not be imported.', 'wp-license' ), (string) $file );
 		}
 
 		return $lines;
@@ -399,6 +461,7 @@ final class CatalogFileAdmin {
 	public static function error_message( string $code ): string {
 		$messages = array(
 			'upload_failed'             => __( 'The file could not be uploaded.', 'wp-license' ),
+			'file_not_found'            => __( 'The file does not exist or cannot be read.', 'wp-license' ),
 			'file_too_large'            => __( 'The file is larger than 256 KB.', 'wp-license' ),
 			'not_a_json_object'         => __( 'The file is not a JSON object.', 'wp-license' ),
 			'format_missing'            => __( 'The field "format" is missing or not a whole number.', 'wp-license' ),
