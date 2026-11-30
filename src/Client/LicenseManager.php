@@ -28,7 +28,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.4.3';
+		const VERSION = '2.5.0';
 
 		/**
 		 * A signed answer ended the activation: rights and credentials are dropped.
@@ -984,6 +984,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 				$this->client()->deactivate();
 			}
 			$this->client()->forget();
+			$this->client()->forget_route();
 			$this->client()->store()->delete( $this->state_option() );
 			$this->client()->store()->delete( $this->prefix . '_update_meta' );
 			$this->client()->store()->delete( $this->channel_option() );
@@ -1568,6 +1569,19 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 					'value' => self::VERSION,
 				),
 			);
+
+			// Since 2.5.0: a further address answers in place of the configured first one.
+			$in_use = $client->server_host_in_use();
+			if ( '' !== $host && $in_use !== $host ) {
+				$position = (int) array_search( 'server', array_keys( $fields ), true ) + 1;
+				$fields   = array_slice( $fields, 0, $position, true ) + array(
+					'server_in_use' => array(
+						'label' => $this->text( 'debug.server_in_use' ),
+						'value' => $in_use,
+						'debug' => $in_use,
+					),
+				) + array_slice( $fields, $position, null, true );
+			}
 
 			$info[ $this->prefix . '_license' ] = array(
 				'label'  => sprintf( '%s – %s', (string) $this->config['name'], $this->text( 'ui.title' ) ),

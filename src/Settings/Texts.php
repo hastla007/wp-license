@@ -319,6 +319,10 @@ final class Texts {
 				__( 'Show the license key only on request', 'wp-license' ),
 				__( 'Off (default): the license page of the customer account shows every license key in full. On: the page shows the button "Show license key" instead, and the key of one license is sent to the browser only after the customer pressed it; the license reference stays visible. A theme that replaces the template myaccount/wplc-license.php needs the button from the current template.', 'wp-license' ),
 			),
+			'account_key_reveals_per_hour' => array(
+				__( 'License keys shown per hour and account', 'wp-license' ),
+				__( 'Only with "Show the license key only on request": how many license keys one customer account may show per hour. Default: 30; 0 = no limit. Over the limit the page answers with a message instead of the key (HTTP 429) until the next full hour. A co-user is counted on their own account. Every key that is shown is written to the audit log with the account, the license and the time, never with the key.', 'wp-license' ),
+			),
 			'withdrawal_consent_mode'   => array(
 				__( 'Consent to the immediate start (right of withdrawal)', 'wp-license' ),
 				__( 'Whether the checkout asks the customer to agree that the license is provided before the withdrawal period ends. "Automatic" (default) asks unless Germanized or German Market is active, because these plugins ask themselves.', 'wp-license' ),

@@ -15,6 +15,13 @@ WP License Captain adds a page **Licenses** to the WooCommerce customer account 
 
 The key is shown only to the logged-in owner (and the license's co-users) and only when it can be reproduced with the configured secret; otherwise the page says "Currently unavailable" (chapter 11). Customer forms post to the account page itself, so they also work on shops that lock `wp-admin` down.
 
+**Showing the key only on request.** With the setting **Show the license key only on request** (License settings → Customer account, off by default) the page carries no key at all: each license has a button "Show license key", and only the answer to it contains the key of that one license. The button works without JavaScript. While the setting is on:
+
+- every key that is shown is written to the audit log as `license_key_shown`, with the account that asked, the license and the time, and whether it was the owner or a co-user. The key itself is never written. The entries are on the screen **License audit log**;
+- one account can show at most **30 keys per hour** (setting **License keys shown per hour and account**, 0 = no limit; the filter `wplc_account_key_reveals_per_hour` decides last). A co-user is counted on their own account. Over the limit the page answers with HTTP 429, a `Retry-After` header and the message "The license key was not shown: this account has asked for license keys too often within one hour. …" instead of the key, until the next full hour. The first refused request of an hour is written to the audit log as `license_key_show_limited`.
+
+With the setting off nothing is counted or recorded: the page shows every key as before.
+
 The templates live in `templates/myaccount/` of the plugin; copy them to `wp-license/myaccount/` in your theme to change the markup.
 
 ## Co-users and transfers

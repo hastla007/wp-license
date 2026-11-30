@@ -326,7 +326,7 @@ final class CatalogFileTest extends TestCase {
 			$this->assertTrue( $result['ok'], basename( $file ) . ': ' . json_encode( $result['errors'] ) );
 			$this->assertSame( basename( $file, '.json' ), $result['catalog']['product_key'], 'The file is named after its product key.' );
 			foreach ( $result['catalog']['entitlements'] as $entitlement ) {
-				// The build of captain-pro also writes de_CH since 0eeaf23; course-captain-pro.json has the three.
+				// The build of captain-pro also writes de_CH since 0eeaf23 (all seven files since 08e1c7c); the three are required.
 				$this->assertSame( array(), array_diff( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ) ), $entitlement['key'] . ' has the German label in both forms.' );
 			}
 		}

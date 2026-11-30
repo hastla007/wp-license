@@ -516,6 +516,15 @@ final class Definitions {
 				'default' => 0,
 				'group'   => 'account',
 			),
+			// UEB-12 (4): how many keys one account may ask for per hour; 0 = no limit.
+			'account_key_reveals_per_hour' => array(
+				'type'    => 'int',
+				'default' => 30,
+				'min'     => 0,
+				'max'     => 1000,
+				'group'   => 'account',
+				'filter'  => 'wplc_account_key_reveals_per_hour',
+			),
 
 			// Legal and privacy.
 			'withdrawal_consent_mode'   => array(

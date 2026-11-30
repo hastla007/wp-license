@@ -124,6 +124,7 @@ Project products (connectors for one customer project, decision 17) use the cata
 | Hook | Where | Summary |
 | --- | --- | --- |
 | `wplc_account_endpoint_slug` | `src/Account/CustomerPortal.php` | Filter the URL slug of the license page in the customer account, |
+| `wplc_account_key_reveals_per_hour` | `src/Account/CustomerPortal.php` | Filter how many license keys one customer account may show per hour; 0 = no limit (since 0.2.0, UEB-12). |
 | `wplc_account_license_view` | `src/Account/CustomerPortal.php` | Filter the display values of one license in the customer account. |
 | `wplc_admin_can_raise_renewal_amount` | `src/Admin/SupportActions.php` | Filters whether an administrator may raise the automatic renewal amount of a license. |
 | `wplc_audit_action_labels` | `src/Admin/Format.php` | Filters the readable names of audit actions on the admin screens. |

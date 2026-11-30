@@ -411,6 +411,7 @@ final class Plugin {
 		LicenseAdmin::register_hooks();
 		CatalogCsv::register_hooks();
 		CatalogFileAdmin::register_hooks();
+		\WPLC\Admin\BundledCatalogNotice::register_hooks();
 		\WPLC\Admin\PriceChangeAdmin::register_hooks();
 		Diagnostics::register_hooks();
 		KeyConfigurationNotice::register_hooks();

@@ -336,6 +336,9 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 			'voucher-captain-pro'   => array( 'planned', 0, 6 ),
 			'form-captain-pro'      => array( 'available', 6, 0 ),
 			'review-captain-pro'    => array( 'available', 6, 0 ),
+			// captain-pro 08e1c7c: Course Captain Pro is built and held back as a whole, both keys reserved.
+			'course-captain-pro'    => array( 'planned', 0, 2 ),
+			'workflow-captain-pro'  => array( 'planned', 0, 9 ),
 		);
 		foreach ( $expected as $product => $want ) {
 			$zips = (array) glob( rtrim( $dist, '/' ) . '/' . $product . '-*.zip' );
@@ -370,7 +373,8 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ), 'Voucher Captain Pro is planned in its package: not suggested.' );
-		$this->assertArrayHasKey( 'voucher-captain-pro', EntitlementCatalog::planned_product_keys() );
+		$this->assertSame( array( 'course-captain-pro', 'voucher-captain-pro', 'workflow-captain-pro' ), array_keys( EntitlementCatalog::planned_product_keys() ), 'Course, Voucher and Workflow are held back in their packages.' );
+		$this->assertSame( array( 'course.membership', 'course.commerce' ), array_column( EntitlementCatalog::planned()['course'], 'key' ) );
 		$this->assertCount( 0, $this->audit( 'catalog_release_import_refused' ) );
 	}
 }

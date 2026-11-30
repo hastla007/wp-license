@@ -77,6 +77,8 @@ final class Uninstaller {
 		// Credentials and a pending activation (it holds an installation secret).
 		$client->forget();
 		delete_option( Config::credentials_option() );
+		// Client 2.5.0: what the library remembers about the server addresses (only written with `fallback_urls`).
+		delete_option( Config::credentials_option() . '_route' );
 		delete_option( Config::state_option() );
 		delete_option( Config::update_option() );
 		wp_clear_scheduled_hook( Config::cron_hook() );

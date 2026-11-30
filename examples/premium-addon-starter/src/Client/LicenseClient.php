@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/LicenseClient.php
- * (source sha256 ee468a9fed0829dd6bc5b62e2d5d7ed3fdd459146d5910fc3265f1cbd73a5bd9). Do not edit: change the server copy and re-vendor.
+ * (source sha256 d3a587074379022ae3e24b49a9d1727941f878c26448d44581679676c9c65456). Do not edit: change the server copy and re-vendor.
  *
  * Transport of the license client: activation, signed requests, verified answers.
  *
@@ -35,7 +35,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.4.3';
+		const VERSION = '2.5.0';
 
 		/**
 		 * Context of the Ed25519 signature over the payload text.
@@ -60,11 +60,31 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		const ENVIRONMENTS = array( 'production', 'staging', 'development' );
 
 		/**
+		 * Seconds after which the configured first server address is asked first again while a further
+		 * address answers in its place (since 2.5.0): once a day.
+		 */
+		const PRIMARY_RETRY_AFTER = 86400;
+
+		/**
 		 * Base URLs of the REST API (primary first), without trailing slash.
 		 *
 		 * @var string[]
 		 */
 		private $api_bases = array();
+
+		/**
+		 * The configured server addresses as they are shown in texts (same order and keys as $api_bases).
+		 *
+		 * @var string[]
+		 */
+		private $server_urls = array();
+
+		/**
+		 * Configured address whose redirect was reported by this instance (since 2.5.0); '' when none.
+		 *
+		 * @var string
+		 */
+		private $redirected_address = '';
 
 		/**
 		 * Product key of the add-on.
@@ -179,7 +199,9 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		 *                                       allow a rotation. Without keys only the HMAC is checked (tests).
 		 *     @type string      $text_domain    Text domain of the add-on.
 		 *     @type array|callable $texts       Since 2.3.0: own texts by code that replace texts of the library (see Messages).
-		 *     @type string[]    $fallback_urls  Further server addresses tried when the first cannot be reached.
+		 *     @type string[]    $fallback_urls  Further server addresses tried when the first cannot be reached or does not
+		 *                                       answer as the license API. Since 2.5.0 the address that answered last is
+		 *                                       asked first (see send()).
 		 *     @type string      $rest_base      Full REST base when the server does not use `/wp-json`,
 		 *                                       e.g. `https://shop.example/index.php?rest_route=`.
 		 *     @type int         $timeout        Timeout in seconds for every request.
@@ -210,16 +232,20 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 				$this->api_bases[] = 0 === $index && ! empty( $args['rest_base'] ) && '' !== self::clean_server_url( (string) $args['rest_base'], $insecure, true )
 					? rtrim( (string) $args['rest_base'], '/' )
 					: $url . '/wp-json';
+				$this->server_urls[] = $url;
 			}
 			if ( '' === self::clean_server_url( $server_url, $insecure ) ) {
 				// A broken primary address is a configuration error, not a reason to use a fallback silently.
-				$this->api_bases = array();
+				$this->api_bases   = array();
+				$this->server_urls = array();
 			}
 
 			$this->product_key     = strtolower( preg_replace( '/[^A-Za-z0-9_-]/', '', $product_key ) );
 			$this->product_version = substr( trim( $product_version ), 0, 30 );
 			$this->option_key      = strtolower( preg_replace( '/[^A-Za-z0-9_]/', '', $option_key ) );
 			$this->messages        = new Messages( isset( $args['text_domain'] ) ? (string) $args['text_domain'] : '', $args['texts'] ?? null );
+			// Since 2.5.0: the text for a redirecting server address names that address; it is looked up when the text is built.
+			$this->messages->set_server_address( array( $this, 'redirecting_address' ) );
 			$this->store           = isset( $args['store'] ) && $args['store'] instanceof OptionStore ? $args['store'] : new OptionStore( ! empty( $args['network'] ) );
 			$this->transport       = isset( $args['transport'] ) && is_callable( $args['transport'] ) ? $args['transport'] : null;
 			$this->clock           = isset( $args['clock'] ) && is_callable( $args['clock'] ) ? $args['clock'] : null;
@@ -381,6 +407,57 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		 */
 		public function server_host(): string {
 			return empty( $this->api_bases ) ? '' : (string) wp_parse_url( $this->api_bases[0], PHP_URL_HOST );
+		}
+
+		/**
+		 * Host name of the server address that is asked first at the moment (since 2.5.0).
+		 *
+		 * The configured first address, or the further address that answered last while the first
+		 * one did not (see send()). Reads one non-autoloaded option when further addresses are
+		 * configured; meant for diagnostics, not for page views.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @return string
+		 */
+		public function server_host_in_use(): string {
+			$route = $this->route();
+			$index = null === $route ? 0 : $route['use'];
+
+			return isset( $this->api_bases[ $index ] ) ? (string) wp_parse_url( $this->api_bases[ $index ], PHP_URL_HOST ) : $this->server_host();
+		}
+
+		/**
+		 * The configured server address that answered with a redirect (since 2.5.0).
+		 *
+		 * The address of the redirect this instance reported, else the one remembered from the last
+		 * request, else the configured first address. Used by the text `error.wplc_server_redirects`.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @return string Address as configured (scheme, host and path), or '' when nothing is configured.
+		 */
+		public function redirecting_address(): string {
+			if ( '' !== $this->redirected_address ) {
+				return $this->redirected_address;
+			}
+			$route = $this->route();
+			if ( null !== $route && isset( $this->server_urls[ $route['redirect'] ] ) ) {
+				return $this->server_urls[ $route['redirect'] ];
+			}
+
+			return $this->server_urls[0] ?? '';
+		}
+
+		/**
+		 * Remove what the library remembers about the server addresses (since 2.5.0); for the uninstall.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @return bool Whether nothing remains stored.
+		 */
+		public function forget_route(): bool {
+			return '' === $this->option_key || $this->store->delete( $this->option_key . '_route' );
 		}
 
 		/**
@@ -1255,6 +1332,18 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 			$json   = json_decode( (string) $http['body'], true );
 			$html   = ! is_array( $json ) && ( false !== stripos( (string) $http['content_type'], 'html' ) || 0 === strpos( ltrim( (string) $http['body'] ), '<' ) );
 
+			if ( $status >= 300 && $status < 400 ) {
+				// Since 2.5.0: the configured address redirects (a domain move, http to https, www). Redirects are
+				// never followed: a request to the license API carries the signature of this site. The target is
+				// not named either, because whoever answers at the old address chooses it.
+				return $this->error(
+					'wplc_server_redirects',
+					array(
+						'status'         => $status,
+						'server_address' => $this->redirected_address,
+					)
+				);
+			}
 			if ( $status < 200 || $status >= 300 ) {
 				if ( ! is_array( $json ) || ! isset( $json['code'] ) || ! is_string( $json['code'] ) ) {
 					// Not an answer of the REST API: a firewall, a bot challenge, a maintenance page.
@@ -1310,6 +1399,14 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		 * Send a request; tries the fallback addresses when the server cannot be reached or, since
 		 * 2.4.3, when an address answers but not as the license API (see is_api_answer()).
 		 *
+		 * Since 2.5.0, with further addresses (`fallback_urls`): the address that answered as the
+		 * license API last is asked first, so a dead first address does not cost its timeout with
+		 * every request. When it fails, the other addresses follow in the configured order. The
+		 * configured first address is asked first again once PRIMARY_RETRY_AFTER has passed since
+		 * it was asked last, so a recovered first address is used again. What is remembered is the
+		 * position in the configured list (see route()), never an address from an answer, and what
+		 * is accepted is decided by the signature, as before.
+		 *
 		 * @param string                     $method  HTTP method.
 		 * @param string                     $route   REST route.
 		 * @param array<string,mixed>|string $body    Body: array (encoded here) or the raw JSON text.
@@ -1346,11 +1443,28 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 				),
 				'body'        => $body,
 			);
-			$error   = null;
-			$foreign = null;
-			$last    = count( $this->api_bases ) - 1;
-			foreach ( $this->api_bases as $index => $base ) {
-				$http = null === $this->transport ? $this->safe_request( $base . $route, $args ) : call_user_func( $this->transport, $base . $route, $args );
+
+			$now       = $this->now();
+			$known     = $this->route();
+			$preferred = 0;
+			if ( null !== $known && $known['use'] > 0 && $now >= $known['primary_at'] && $now - $known['primary_at'] < self::PRIMARY_RETRY_AFTER ) {
+				$preferred = $known['use'];
+			}
+			$order = array_keys( $this->api_bases );
+			if ( $preferred > 0 ) {
+				$order = array_merge( array( $preferred ), array_values( array_diff( $order, array( $preferred ) ) ) );
+			}
+
+			$error         = null;
+			$served        = null;
+			$answer        = null;
+			$foreign       = null;
+			$foreign_index = -1;
+			$primary_asked = false;
+			foreach ( $order as $index ) {
+				$base          = $this->api_bases[ $index ];
+				$primary_asked = $primary_asked || 0 === $index;
+				$http          = null === $this->transport ? $this->safe_request( $base . $route, $args ) : call_user_func( $this->transport, $base . $route, $args );
 				if ( is_wp_error( $http ) ) {
 					$error = $http;
 					continue;
@@ -1366,15 +1480,26 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 					'content_type' => self::header( $response_headers, 'content-type' ),
 					'retry_after'  => self::header( $response_headers, 'retry-after' ),
 				);
-				if ( $index < $last && ! self::is_api_answer( $answer ) ) {
-					// Since 2.4.3 (B-15): the address answers, but not as the license API (a redirect after a
-					// domain move, the page of another web server, a site without the license server). The
-					// next address is asked; the first such answer is kept in case none serves the API.
-					$foreign = $foreign ?? $answer;
-					continue;
+				if ( self::is_api_answer( $answer ) ) {
+					$served = $index;
+					break;
 				}
+				// Since 2.4.3 (B-15): the address answers, but not as the license API (a redirect after a
+				// domain move, the page of another web server, a site without the license server). The
+				// next address is asked. When none serves the API, the answer of the first configured
+				// address that answered is reported, so the error is the same as without a fallback.
+				if ( null === $foreign || $index < $foreign_index ) {
+					$foreign       = $answer;
+					$foreign_index = $index;
+				}
+			}
 
-				return null !== $foreign && ! self::is_api_answer( $answer ) ? $foreign : $answer;
+			$redirect                 = null === $served && null !== $foreign && $foreign['status'] >= 300 && $foreign['status'] < 400 ? $foreign_index : -1;
+			$this->redirected_address = $redirect >= 0 ? $this->server_urls[ $redirect ] : '';
+			$this->remember_route( $known, $served, $primary_asked, $redirect, $now );
+
+			if ( null !== $served ) {
+				return $answer;
 			}
 			if ( null !== $foreign ) {
 				return $foreign;
@@ -1387,6 +1512,79 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 					'transport_message' => null === $error ? '' : (string) $error->get_error_message(),
 				)
 			);
+		}
+
+		/**
+		 * What is remembered about the configured server addresses (since 2.5.0), or null.
+		 *
+		 * One non-autoloaded option `{option}_route` next to the credentials, written only when
+		 * something changes and only with further addresses (`fallback_urls`); with one address
+		 * nothing is read or stored. The record belongs to one list of addresses: after a change
+		 * of the configuration it is ignored. It holds positions in that list, never an address.
+		 *
+		 * @return array{use:int,primary_at:int,redirect:int}|null `use`: position of the address that answered
+		 *         as the license API last; `primary_at`: Unix time the configured first address was asked last;
+		 *         `redirect`: position of the address whose redirect was reported last, -1 for none.
+		 */
+		private function route(): ?array {
+			if ( count( $this->api_bases ) < 2 || '' === $this->option_key ) {
+				return null;
+			}
+			$stored = $this->store->get( $this->option_key . '_route', array() );
+			if ( ! is_array( $stored ) || ( $stored['list'] ?? '' ) !== $this->route_list() ) {
+				return null;
+			}
+			$use      = isset( $stored['use'] ) && is_int( $stored['use'] ) && isset( $this->api_bases[ $stored['use'] ] ) ? $stored['use'] : 0;
+			$redirect = isset( $stored['redirect'] ) && is_int( $stored['redirect'] ) && isset( $this->api_bases[ $stored['redirect'] ] ) ? $stored['redirect'] : -1;
+
+			return array(
+				'use'        => $use,
+				'primary_at' => isset( $stored['primary_at'] ) && is_int( $stored['primary_at'] ) ? $stored['primary_at'] : 0,
+				'redirect'   => $redirect,
+			);
+		}
+
+		/**
+		 * Identifier of the configured list of addresses.
+		 *
+		 * @return string
+		 */
+		private function route_list(): string {
+			return hash( 'sha256', implode( "\n", $this->api_bases ) );
+		}
+
+		/**
+		 * Store which address answered, when that differs from what is stored (since 2.5.0).
+		 *
+		 * @param array{use:int,primary_at:int,redirect:int}|null $known         Record read before the request.
+		 * @param int|null                                        $served        Position of the address that answered as the license API, null for none.
+		 * @param bool                                            $primary_asked Whether the configured first address was asked in this request.
+		 * @param int                                             $redirect      Position of the address whose redirect is reported, -1 for none.
+		 * @param int                                             $now           Unix time.
+		 * @return void
+		 */
+		private function remember_route( ?array $known, ?int $served, bool $primary_asked, int $redirect, int $now ): void {
+			if ( count( $this->api_bases ) < 2 || '' === $this->option_key ) {
+				return;
+			}
+			$record = array(
+				'use'        => null === $served ? ( null === $known ? 0 : $known['use'] ) : $served,
+				'primary_at' => null === $known ? 0 : $known['primary_at'],
+				'redirect'   => $redirect,
+			);
+			if ( 0 === $record['use'] ) {
+				$record['primary_at'] = 0;
+			} elseif ( $primary_asked ) {
+				$record['primary_at'] = $now;
+			}
+			if ( $record === ( $known ?? array( 'use' => 0, 'primary_at' => 0, 'redirect' => -1 ) ) ) {
+				return;
+			}
+			if ( 0 === $record['use'] && -1 === $record['redirect'] ) {
+				$this->store->delete( $this->option_key . '_route' );
+				return;
+			}
+			$this->store->set( $this->option_key . '_route', array( 'list' => $this->route_list() ) + $record );
 		}
 
 		/**

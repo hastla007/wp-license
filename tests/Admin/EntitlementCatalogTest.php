@@ -66,7 +66,7 @@ final class EntitlementCatalogTest extends TestCase {
 		}
 		sort( $planned );
 		$this->assertSame(
-			array( 'affiliate.accounting_export', 'affiliate.automated_payouts', 'affiliate.automation', 'affiliate.fraud_rules', 'affiliate.store_credit', 'affiliate.stripe_connect', 'pass.accounting_exports', 'pass.cancellation_rules', 'pass.card_terminal', 'pass.e_invoice_network', 'pass.e_invoicing', 'pass.settings_sync', 'pass.template_designer', 'voucher.accounting_exports', 'voucher.bulk_orders', 'voucher.network_settings', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.branding', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
+			array( 'affiliate.accounting_export', 'affiliate.automated_payouts', 'affiliate.automation', 'affiliate.fraud_rules', 'affiliate.store_credit', 'affiliate.stripe_connect', 'course.commerce', 'course.membership', 'pass.accounting_exports', 'pass.cancellation_rules', 'pass.card_terminal', 'pass.e_invoice_network', 'pass.e_invoicing', 'pass.settings_sync', 'pass.template_designer', 'voucher.accounting_exports', 'voucher.bulk_orders', 'voucher.network_settings', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.branding', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
 			$planned
 		);
 		$this->assertSame( $this->documented_keys( '## Planned, not deliverable yet', '## Contract examples' ), $planned );

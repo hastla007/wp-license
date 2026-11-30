@@ -45,7 +45,8 @@ final class BundledCatalogs {
 
 	/**
 	 * Autoloaded option: what was read last (`version`, `hash`, `checked_at`), the fingerprint of
-	 * the file last read per product (`products`) and the last run that changed something (`last`).
+	 * the file last read per product (`products`), the last run that changed something (`last`) and
+	 * what the last automatic import held back although active plans grant it (`notice`, see notice()).
 	 */
 	public const OPTION = 'wplc_bundled_catalogs';
 
@@ -68,6 +69,7 @@ final class BundledCatalogs {
 	public const STATUS_DOWNGRADED = 'older_version';
 	public const STATUS_BUSY       = 'busy';
 	public const STATUS_FAILED     = 'failed';
+	public const STATUS_PREVIEW    = 'preview';
 
 	/**
 	 * The folder of the shipped files.
@@ -121,8 +123,9 @@ final class BundledCatalogs {
 	 *                               stored source is and also when they were removed (command line only).
 	 * @param int         $actor     Acting user, 0 for the update itself.
 	 * @param bool        $force     Read the files although the folder did not change (command line, admin button).
-	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,reports:array<string,array<string,mixed>>}
+	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>}
 	 *         `kept`: product key => why its shipped file was not imported (`release`, `admin`, `cli`, `removed`).
+	 *         `differs`: the kept products of another source whose shipped file has another content.
 	 */
 	public static function sync( ?string $directory = null, array $adopt = array(), int $actor = 0, bool $force = false ): array {
 		$state   = self::state();
@@ -135,6 +138,7 @@ final class BundledCatalogs {
 			'skipped'  => array(),
 			'failed'   => array(),
 			'kept'     => array(),
+			'differs'  => array(),
 			'reports'  => array(),
 		);
 		// Rule 4: the folder was last read by a newer server.
@@ -199,6 +203,7 @@ final class BundledCatalogs {
 				'skipped'  => $import['skipped'],
 				'failed'   => $import['failed'],
 				'kept'     => $import['kept'],
+				'differs'  => $import['differs'],
 				'reports'  => $import['reports'],
 			);
 
@@ -209,7 +214,21 @@ final class BundledCatalogs {
 				'checked_at' => time(),
 				'products'   => $import['fingerprints'] + $state['products'],
 				'last'       => $state['last'],
+				'notice'     => $state['notice'],
 			);
+			// An import nobody asked for (an update, not the button or the command line): what it held back
+			// although active plans grant it is kept for a one-time notice in the admin (see notice()).
+			$held = 0 === $actor && ! $force && ! $adopt ? self::held_in_use( $import['reports'] ) : array();
+			if ( $held ) {
+				$new['notice'] = array(
+					// One ID per import: a later import is a new notice, also for a user who dismissed this one.
+					'id'        => bin2hex( random_bytes( 8 ) ),
+					'time'      => time(),
+					'version'   => $version,
+					'plans'     => $held,
+					'dismissed' => array(),
+				);
+			}
 			if ( $import['imported'] || $import['failed'] ) {
 				$new['last'] = array(
 					'time'     => time(),
@@ -227,6 +246,48 @@ final class BundledCatalogs {
 	}
 
 	/**
+	 * What sync() would do with the folder now, without writing anything: not the catalog, not the
+	 * record, not the audit log (`wp wplc catalog sync --dry-run`). Takes no lock, because nothing is
+	 * written; another request may import meanwhile, and the next look says so.
+	 *
+	 * @param string|null $directory Folder; default: `catalogs/` of this plugin.
+	 * @param string[]    $adopt     Product keys that would be handed back to the shipped files.
+	 * @return array{status:string,hash:string,imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>}
+	 *         As sync(), with the status STATUS_PREVIEW when the files were compared. `imported`: the products that
+	 *         would be created or updated; `reports` has one entry per product that would be imported or is
+	 *         unchanged, with the keys active plans grant although the file holds them back.
+	 */
+	public static function preview( ?string $directory = null, array $adopt = array() ): array {
+		$state  = self::state( true );
+		$hash   = self::hash( $directory );
+		$result = array(
+			'status'   => self::STATUS_PREVIEW,
+			'hash'     => $hash,
+			'imported' => array(),
+			'skipped'  => array(),
+			'failed'   => array(),
+			'kept'     => array(),
+			'differs'  => array(),
+			'reports'  => array(),
+		);
+		if ( '' !== $state['version'] && version_compare( $state['version'], self::plugin_version(), '>' ) ) {
+			$result['status'] = self::STATUS_DOWNGRADED;
+			return $result;
+		}
+		if ( self::NO_FILES === $hash ) {
+			$result['status'] = self::STATUS_NO_FILES;
+			return $result;
+		}
+		CatalogStore::forget_stored();
+		$import = self::import_files( $directory, $state['products'], $adopt, 0, false, true );
+		foreach ( array( 'imported', 'skipped', 'failed', 'kept', 'differs', 'reports' ) as $field ) {
+			$result[ $field ] = $import[ $field ];
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Import the files of a folder by the rules of this class. Does not look at or write the record;
 	 * schema step 24 and sync() call it.
 	 *
@@ -235,14 +296,16 @@ final class BundledCatalogs {
 	 * @param string[]             $adopt     Product keys handed back to the shipped files.
 	 * @param int                  $actor     Acting user.
 	 * @param bool                 $audit     Record each changed product in the audit log (not for the first import of an installation).
-	 * @return array{imported:string[],skipped:string[],failed:string[],kept:array<string,string>,reports:array<string,array<string,mixed>>,fingerprints:array<string,string>}
+	 * @param bool                 $dry_run   Compare only: nothing is written, and `reports` has the unchanged products, too.
+	 * @return array{imported:string[],skipped:string[],failed:string[],kept:array<string,string>,differs:string[],reports:array<string,array<string,mixed>>,fingerprints:array<string,string>}
 	 */
-	public static function import_files( ?string $directory = null, array $seen = array(), array $adopt = array(), int $actor = 0, bool $audit = false ): array {
+	public static function import_files( ?string $directory = null, array $seen = array(), array $adopt = array(), int $actor = 0, bool $audit = false, bool $dry_run = false ): array {
 		$report = array(
 			'imported'     => array(),
 			'skipped'      => array(),
 			'failed'       => array(),
 			'kept'         => array(),
+			'differs'      => array(),
 			'reports'      => array(),
 			'fingerprints' => array(),
 		);
@@ -261,6 +324,10 @@ final class BundledCatalogs {
 				// Rule 1.
 				$report['skipped'][]            = $product_key;
 				$report['kept'][ $product_key ] = (string) ( $existing['source'] ?? '' );
+				if ( (string) ( $existing['fingerprint'] ?? '' ) !== $report['fingerprints'][ $product_key ] ) {
+					// Said in the result: "the catalog matches the shipped files" would be wrong for this product.
+					$report['differs'][] = $product_key;
+				}
 				continue;
 			}
 			if ( ! $existing && isset( $seen[ $product_key ] ) && ! $adopted ) {
@@ -274,7 +341,7 @@ final class BundledCatalogs {
 				$parsed['catalog'],
 				CatalogStore::SOURCE_BUNDLED,
 				$actor,
-				false,
+				$dry_run,
 				array(
 					'audit_bundled' => $audit,
 					'take_over'     => $adopted,
@@ -285,6 +352,9 @@ final class BundledCatalogs {
 				unset( $report['fingerprints'][ $product_key ] );
 			} elseif ( CatalogStore::RESULT_UNCHANGED === $result['result'] ) {
 				$report['skipped'][] = $result['product_key'];
+				if ( $dry_run ) {
+					$report['reports'][ $product_key ] = $result;
+				}
 			} else {
 				$report['imported'][]              = $result['product_key'];
 				$report['reports'][ $product_key ] = $result;
@@ -348,7 +418,7 @@ final class BundledCatalogs {
 	 *
 	 * @param bool $fresh Read the record from the database, not from the options this request loaded
 	 *                    when it began (another request may have written it since).
-	 * @return array{version:string,hash:string,checked_at:int,products:array<string,string>,last:array<string,mixed>}
+	 * @return array{version:string,hash:string,checked_at:int,products:array<string,string>,last:array<string,mixed>,notice:array<string,mixed>}
 	 */
 	public static function state( bool $fresh = false ): array {
 		$stored = function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : array();
@@ -380,7 +450,104 @@ final class BundledCatalogs {
 			'checked_at' => isset( $stored['checked_at'] ) ? (int) $stored['checked_at'] : 0,
 			'products'   => $products,
 			'last'       => isset( $stored['last'] ) && is_array( $stored['last'] ) ? $stored['last'] : array(),
+			'notice'     => self::clean_notice( $stored['notice'] ?? null ),
 		);
+	}
+
+	/**
+	 * The plans of an import report that grant keys the file holds back.
+	 *
+	 * @param array<string,array<string,mixed>> $reports Product key => report of CatalogStore::import().
+	 * @return array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>
+	 */
+	private static function held_in_use( array $reports ): array {
+		$plans = array();
+		foreach ( $reports as $report ) {
+			foreach ( (array) ( $report['plans_in_use'] ?? array() ) as $plan ) {
+				if ( is_array( $plan ) && ! empty( $plan['planned'] ) ) {
+					$plans[] = array(
+						'plan_id'      => (int) ( $plan['plan_id'] ?? 0 ),
+						'product_key'  => (string) ( $plan['product_key'] ?? '' ),
+						'plan_key'     => (string) ( $plan['plan_key'] ?? '' ),
+						'product_id'   => (int) ( $plan['product_id'] ?? 0 ),
+						'variation_id' => (int) ( $plan['variation_id'] ?? 0 ),
+						'keys'         => array_values( array_map( 'strval', (array) $plan['planned'] ) ),
+					);
+				}
+			}
+		}
+
+		return $plans;
+	}
+
+	/**
+	 * A stored notice in its fixed shape; an empty array for none.
+	 *
+	 * @param mixed $stored Value of `notice` in the record.
+	 * @return array{}|array{id:string,time:int,version:string,plans:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>,dismissed:int[]}
+	 */
+	private static function clean_notice( $stored ): array {
+		if ( ! is_array( $stored ) || ! isset( $stored['id'], $stored['plans'] ) || ! is_string( $stored['id'] ) || '' === $stored['id'] || ! is_array( $stored['plans'] ) ) {
+			return array();
+		}
+		$plans = array();
+		foreach ( $stored['plans'] as $plan ) {
+			if ( is_array( $plan ) && ! empty( $plan['keys'] ) && is_array( $plan['keys'] ) ) {
+				$plans[] = array(
+					'plan_id'      => (int) ( $plan['plan_id'] ?? 0 ),
+					'product_key'  => (string) ( $plan['product_key'] ?? '' ),
+					'plan_key'     => (string) ( $plan['plan_key'] ?? '' ),
+					'product_id'   => (int) ( $plan['product_id'] ?? 0 ),
+					'variation_id' => (int) ( $plan['variation_id'] ?? 0 ),
+					'keys'         => array_values( array_map( 'strval', $plan['keys'] ) ),
+				);
+			}
+		}
+		if ( ! $plans ) {
+			return array();
+		}
+
+		return array(
+			'id'        => $stored['id'],
+			'time'      => (int) ( $stored['time'] ?? 0 ),
+			'version'   => (string) ( $stored['version'] ?? '' ),
+			'plans'     => $plans,
+			'dismissed' => array_values( array_unique( array_map( 'intval', isset( $stored['dismissed'] ) && is_array( $stored['dismissed'] ) ? $stored['dismissed'] : array() ) ) ),
+		);
+	}
+
+	/**
+	 * What the last automatic import of the shipped files held back although active plans grant it
+	 * (proposal 5 of the check of 30 Nov 2026), for the one-time notice of Admin\BundledCatalogNotice.
+	 *
+	 * Part of the autoloaded record, so asking costs no query. Per site, like the record. An import
+	 * by the button or the command line never writes it: whoever started that import reads its result.
+	 *
+	 * @return array{}|array{id:string,time:int,version:string,plans:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>,dismissed:int[]}
+	 */
+	public static function notice(): array {
+		return self::state()['notice'];
+	}
+
+	/**
+	 * Remember that a user has read the notice of one import. Another import has another ID.
+	 *
+	 * @param int    $user_id User.
+	 * @param string $id      ID of the notice the user saw.
+	 * @return bool Whether that notice is the stored one.
+	 */
+	public static function dismiss_notice( int $user_id, string $id ): bool {
+		$state = self::state( true );
+		if ( $user_id <= 0 || ! $state['notice'] || $state['notice']['id'] !== $id ) {
+			return false;
+		}
+		if ( ! in_array( $user_id, $state['notice']['dismissed'], true ) ) {
+			// The newest 200 are enough: a notice is for the few users who manage the catalog.
+			$state['notice']['dismissed'] = array_slice( array_merge( $state['notice']['dismissed'], array( $user_id ) ), -200 );
+			self::remember( $state );
+		}
+
+		return true;
 	}
 
 	/**
@@ -399,6 +566,7 @@ final class BundledCatalogs {
 				'checked_at' => time(),
 				'products'   => $fingerprints + $state['products'],
 				'last'       => $state['last'],
+				'notice'     => $state['notice'],
 			)
 		);
 	}

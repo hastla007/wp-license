@@ -66,6 +66,27 @@ final class SelfLicenseTranslationsTest extends TestCase {
 	}
 
 	/**
+	 * Library 2.5.0: the text for a server address that redirects, in both German catalogs.
+	 */
+	public function test_the_text_for_a_redirecting_server_address_is_translated_with_du_and_sie(): void {
+		$english = self::coded_texts( 'src/Client/Messages.php' )['error.wplc_server_redirects'];
+		$this->assertSame( 1, substr_count( $english, '%s' ), 'One placeholder: the configured address.' );
+		$this->assertStringContainsString( 'does not follow redirects', $english );
+		$this->assertStringNotContainsString( 'firewall', $english );
+
+		$du  = self::translations( 'wp-license-de_DE.po' )[ $english ];
+		$sie = self::translations( 'wp-license-de_DE_formal.po' )[ $english ];
+		foreach ( array( $du, $sie ) as $german ) {
+			$this->assertSame( 1, substr_count( $german, '%s' ) );
+			$this->assertStringContainsString( 'Die Adresse des Lizenzservers (%s) antwortet mit einer Weiterleitung', $german );
+			$this->assertStringContainsString( 'folgt Weiterleitungen nicht', $german );
+		}
+		$this->assertStringContainsString( 'Installiere die aktuelle Version des Plugins oder wende dich an den Anbieter.', $du );
+		$this->assertStringContainsString( 'Installieren Sie die aktuelle Version des Plugins oder wenden Sie sich an den Anbieter.', $sie );
+		$this->assertStringNotContainsString( 'Sie', $du );
+	}
+
+	/**
 	 * Texts of an array literal `'code' => __( 'text', 'wp-license' )` in a source file.
 	 *
 	 * @param string $file Path below the plugin root.
