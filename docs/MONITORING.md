@@ -47,6 +47,7 @@ Counters (`Diagnostics::metrics()`):
 | `paid_without_extension` | Licenses whose latest paid renewal ends after the license does | 1 |
 | `failed_scheduled_actions` | Failed Action Scheduler actions in group `wplc` (at most 500 counted; `-1` without Action Scheduler) | 1 |
 | `unmapped_license_products` | Products ticked as license product without an active plan | 1 |
+| `plans_with_held_back_entitlements` | Active plans that grant an entitlement their catalog file holds back (`planned`); allowed, the plans are listed under License catalog files (PROD-14) | 1 |
 | `orders_with_issuance_problem` | Paid orders the issuer could not turn into licenses (at most 200 counted) | 1 |
 | `failed_jobs` | Background jobs that threw in the last 24 hours (option `wplc_job_failures`) | 1 |
 | `release_problems` | Published releases that cannot be delivered (missing package, untrusted host, exposed directory) | 1 |

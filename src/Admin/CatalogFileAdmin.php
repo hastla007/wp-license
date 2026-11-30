@@ -7,6 +7,7 @@
 
 namespace WPLC\Admin;
 
+use WPLC\Catalog\BundledCatalogs;
 use WPLC\Catalog\CatalogFile;
 use WPLC\Catalog\CatalogStore;
 
@@ -32,6 +33,7 @@ final class CatalogFileAdmin {
 		add_action( 'admin_post_wplc_import_catalog_file', array( self::class, 'import' ) );
 		add_action( 'admin_post_wplc_export_catalog_file', array( self::class, 'export' ) );
 		add_action( 'admin_post_wplc_remove_catalog_product', array( self::class, 'remove' ) );
+		add_action( 'admin_post_wplc_sync_bundled_catalogs', array( self::class, 'sync_bundled' ) );
 	}
 
 	/**
@@ -72,6 +74,8 @@ final class CatalogFileAdmin {
 		self::render_result();
 		echo '<p>' . esc_html__( 'A catalog file (wplc-catalog.json) describes one license product: its product key, the prefix of its entitlement keys, and every entitlement with its labels. The add-on of the product ships the file. The product editor offers the entitlements listed here as tick boxes; planned products and planned entitlements are not offered.', 'wp-license' ) . '</p>';
 
+		self::render_held_back_plans();
+
 		$products = CatalogStore::all();
 		if ( ! $products ) {
 			echo '<p><strong>' . esc_html__( 'No catalog file has been imported yet. The product editor offers no entitlements until one is imported; entitlements can still be entered as JSON.', 'wp-license' ) . '</strong></p>';
@@ -94,7 +98,138 @@ final class CatalogFileAdmin {
 		echo '<p><label for="wplc-catalog-file">' . esc_html__( 'Catalog file (JSON)', 'wp-license' ) . '</label><br>';
 		echo '<input type="file" id="wplc-catalog-file" name="catalog_file" accept=".json,application/json" required aria-describedby="wplc-catalog-file-help"></p>';
 		echo '<p><button class="button button-primary" type="submit">' . esc_html__( 'Import catalog file', 'wp-license' ) . '</button></p></form>';
-		echo '<p id="wplc-catalog-file-help">' . esc_html__( 'The import replaces the whole definition of the product named in the file. An entitlement that is no longer in the file leaves the list; plans and licenses that store it keep it. Importing the same file again changes nothing. Every import is recorded in the audit log.', 'wp-license' ) . '</p></div>';
+		echo '<p id="wplc-catalog-file-help">' . esc_html__( 'The import replaces the whole definition of the product named in the file. An entitlement that is no longer in the file leaves the list; plans and licenses that store it keep it. Importing the same file again changes nothing. Every import is recorded in the audit log.', 'wp-license' ) . '</p>';
+		self::render_bundled();
+		echo '</div>';
+	}
+
+	/**
+	 * Warning that stays as long as an active plan grants an entitlement its catalog file holds back
+	 * (PROD-14, owner decision K3 of 30 Nov 2026: allowed, but said clearly).
+	 *
+	 * @return void
+	 */
+	private static function render_held_back_plans(): void {
+		$plans = \WPLC\Catalog\PlanKeyCheck::plans_with_held_back_keys();
+		if ( ! $plans ) {
+			return;
+		}
+		echo '<div class="notice notice-warning inline wplc-held-back-plans"><p><strong>' . esc_html__( 'Plans that sell entitlements which are held back', 'wp-license' ) . '</strong></p>';
+		echo '<p>' . esc_html__( 'These active plans grant entitlements that their catalog file marks as planned: the add-on does not deliver the function yet. Nothing is blocked: the plans keep selling these entitlements and licenses that were issued keep them. To stop selling one, open the product and delete the key from the field "Advanced: additional entitlements (JSON)".', 'wp-license' ) . '</p><ul class="ul-disc">';
+		foreach ( $plans as $plan ) {
+			$label = \WPLC\Catalog\PlanKeyCheck::plan_label( $plan );
+			$url   = $plan['product_id'] > 0 ? get_edit_post_link( $plan['product_id'], 'raw' ) : '';
+			echo '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>' : esc_html( $label ) ) . ': ';
+			foreach ( $plan['keys'] as $index => $key ) {
+				echo ( $index ? ', ' : '' ) . '<code>' . esc_html( $key ) . '</code>';
+			}
+			echo '</li>';
+		}
+		echo '</ul></div>';
+	}
+
+	/**
+	 * The catalog files shipped with the plugin: what an update does with them, when they were read
+	 * last, and a button to read them now (the same as `wp wplc catalog sync`). Not shown when the
+	 * package has no such files.
+	 *
+	 * @return void
+	 */
+	private static function render_bundled(): void {
+		if ( BundledCatalogs::NO_FILES === BundledCatalogs::hash() ) {
+			return;
+		}
+		$state = BundledCatalogs::state();
+		echo '<h2>' . esc_html__( 'Catalog files shipped with the plugin', 'wp-license' ) . '</h2>';
+		echo '<p>' . esc_html__( 'This package ships catalog files. An update of the plugin imports them again for every product marked "shipped with the plugin" in the list above. A product whose catalog came from a release package, an upload or the command line is never replaced by a shipped file, and a product that was removed here stays removed. Plans and licenses are never changed.', 'wp-license' ) . '</p>';
+		if ( $state['checked_at'] > 0 ) {
+			/* translators: 1: date and time, 2: plugin version. */
+			echo '<p>' . esc_html( sprintf( __( 'Last compared: %1$s (plugin version %2$s).', 'wp-license' ), Format::date( gmdate( 'Y-m-d H:i:s', $state['checked_at'] ), true ), $state['version'] ) );
+			if ( ! empty( $state['last']['time'] ) && ! empty( $state['last']['imported'] ) && is_array( $state['last']['imported'] ) ) {
+				/* translators: 1: date and time, 2: comma-separated product keys. */
+				echo ' ' . esc_html( sprintf( __( 'Last change: %1$s, products: %2$s.', 'wp-license' ), Format::date( gmdate( 'Y-m-d H:i:s', (int) $state['last']['time'] ), true ), implode( ', ', array_map( 'strval', $state['last']['imported'] ) ) ) );
+			}
+			echo '</p>';
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		echo '<input type="hidden" name="action" value="wplc_sync_bundled_catalogs">';
+		self::nonce_field();
+		echo '<p><button class="button button-secondary" type="submit">' . esc_html__( 'Read the shipped catalog files now', 'wp-license' ) . '</button></p></form>';
+	}
+
+	/**
+	 * Lines that say what reading the shipped catalog files did (admin and command line).
+	 *
+	 * @param array<string,mixed> $sync Result of BundledCatalogs::sync().
+	 * @return string[]
+	 */
+	public static function bundled_lines( array $sync ): array {
+		$lines = array();
+		switch ( (string) ( $sync['status'] ?? '' ) ) {
+			case BundledCatalogs::STATUS_NO_FILES:
+				return array( __( 'This package ships no catalog files. Nothing was imported.', 'wp-license' ) );
+			case BundledCatalogs::STATUS_DOWNGRADED:
+				return array( __( 'The shipped catalog files were last read by a newer version of the plugin. Nothing was imported.', 'wp-license' ) );
+			case BundledCatalogs::STATUS_BUSY:
+				return array( __( 'Another request is importing the shipped catalog files right now. Nothing was imported.', 'wp-license' ) );
+		}
+		foreach ( (array) ( $sync['reports'] ?? array() ) as $report ) {
+			if ( is_array( $report ) ) {
+				$warning = self::in_use_message( $report );
+				$lines[] = self::result_message( $report ) . ( '' !== $warning ? ' ' . $warning : '' );
+			}
+		}
+		$sources = self::source_names();
+		foreach ( (array) ( $sync['kept'] ?? array() ) as $product_key => $reason ) {
+			if ( 'removed' === $reason ) {
+				/* translators: %s: product key. */
+				$lines[] = sprintf( __( 'Product %s was not imported: it was removed from the catalog on this site.', 'wp-license' ), (string) $product_key );
+			} else {
+				/* translators: 1: product key, 2: where the catalog of the product came from, for example "release package". */
+				$lines[] = sprintf( __( 'Product %1$s was not touched: its catalog came from another source (%2$s).', 'wp-license' ), (string) $product_key, $sources[ (string) $reason ] ?? (string) $reason );
+			}
+		}
+		foreach ( (array) ( $sync['failed'] ?? array() ) as $file ) {
+			/* translators: %s: file name. */
+			$lines[] = sprintf( __( 'The shipped file %s is not a valid catalog file and was not imported.', 'wp-license' ), (string) $file );
+		}
+		if ( empty( $sync['reports'] ) && empty( $sync['failed'] ) ) {
+			$lines[] = __( 'The catalog already matches the shipped files. Nothing was changed.', 'wp-license' );
+		}
+
+		return $lines;
+	}
+
+	/**
+	 * Names of the sources of a catalog product.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function source_names(): array {
+		return array(
+			CatalogStore::SOURCE_BUNDLED => __( 'shipped with the plugin', 'wp-license' ),
+			CatalogStore::SOURCE_ADMIN   => __( 'uploaded', 'wp-license' ),
+			CatalogStore::SOURCE_CLI     => __( 'command line', 'wp-license' ),
+			CatalogStore::SOURCE_RELEASE => __( 'release package', 'wp-license' ),
+		);
+	}
+
+	/**
+	 * Read the shipped catalog files now (button on the screen).
+	 *
+	 * @return void
+	 */
+	public static function sync_bundled(): void {
+		self::authorize();
+		$sync = BundledCatalogs::sync( null, array(), (int) get_current_user_id(), true );
+		self::finish(
+			array(
+				'ok'     => true,
+				'errors' => array(),
+				'result' => 'bundled_synced',
+				'lines'  => self::bundled_lines( $sync ),
+			)
+		);
 	}
 
 	/**
@@ -109,12 +244,7 @@ final class CatalogFileAdmin {
 			CatalogFile::STATUS_AVAILABLE => __( 'Available', 'wp-license' ),
 			CatalogFile::STATUS_PLANNED   => __( 'Planned', 'wp-license' ),
 		);
-		$sources  = array(
-			CatalogStore::SOURCE_BUNDLED => __( 'shipped with the plugin', 'wp-license' ),
-			CatalogStore::SOURCE_ADMIN   => __( 'uploaded', 'wp-license' ),
-			CatalogStore::SOURCE_CLI     => __( 'command line', 'wp-license' ),
-			CatalogStore::SOURCE_RELEASE => __( 'release package', 'wp-license' ),
-		);
+		$sources  = self::source_names();
 		$status   = (string) $product['status'];
 		$source   = (string) ( $product['source'] ?? '' );
 
@@ -172,8 +302,15 @@ final class CatalogFileAdmin {
 		}
 		delete_transient( $key );
 
-		$errors = isset( $result['errors'] ) && is_array( $result['errors'] ) ? $result['errors'] : array();
-		echo '<div class="notice ' . ( $errors ? 'notice-error' : 'notice-success' ) . '"><p>' . esc_html( self::result_message( $result ) ) . '</p>';
+		$errors  = isset( $result['errors'] ) && is_array( $result['errors'] ) ? $result['errors'] : array();
+		$warning = $errors ? '' : self::in_use_message( $result );
+		echo '<div class="notice ' . ( $errors ? 'notice-error' : ( '' !== $warning ? 'notice-warning' : 'notice-success' ) ) . '"><p>' . esc_html( self::result_message( $result ) ) . '</p>';
+		if ( '' !== $warning ) {
+			echo '<p><strong>' . esc_html( $warning ) . '</strong></p>';
+		}
+		foreach ( isset( $result['lines'] ) && is_array( $result['lines'] ) ? $result['lines'] : array() as $line ) {
+			echo '<p>' . esc_html( (string) $line ) . '</p>';
+		}
 		if ( $errors ) {
 			echo '<ul class="ul-disc">';
 			foreach ( array_slice( $errors, 0, 50 ) as $error ) {
@@ -206,9 +343,51 @@ final class CatalogFileAdmin {
 			case 'removed':
 				/* translators: %s: product key. */
 				return sprintf( __( 'Product %s was removed from the catalog.', 'wp-license' ), $product_key );
+			case 'bundled_synced':
+				return __( 'The catalog files shipped with the plugin were read.', 'wp-license' );
 		}
 
 		return empty( $result['errors'] ) || 'confirmation_missing' !== (string) ( $result['errors'][0]['code'] ?? '' ) ? __( 'The catalog file was not imported.', 'wp-license' ) : __( 'The catalog was not changed.', 'wp-license' );
+	}
+
+	/**
+	 * Warning about entitlements that active plans grant although the catalog no longer offers them
+	 * (PROD-14, owner decisions K2 and K3 of 30 Nov 2026): keys the import removed, and keys the
+	 * file holds back. The same sentence in the admin, on the command line and next to a new release.
+	 *
+	 * @param array<string,mixed> $result Report of CatalogStore::import() or result of ReleaseCatalog.
+	 * @return string Empty when there is nothing to warn about.
+	 */
+	public static function in_use_message( array $result ): string {
+		$parts = array();
+		$names = static function ( string $kind ) use ( $result ): string {
+			$plans = array();
+			foreach ( (array) ( $result['plans_in_use'] ?? array() ) as $plan ) {
+				if ( is_array( $plan ) && ! empty( $plan[ $kind ] ) ) {
+					$plans[] = \WPLC\Catalog\PlanKeyCheck::plan_label( $plan );
+				}
+			}
+
+			return implode( ', ', $plans );
+		};
+		if ( ! empty( $result['removed_in_use'] ) ) {
+			/* translators: %s: comma-separated entitlement keys. */
+			$parts[] = sprintf( __( 'Active plans still grant entitlements that left the catalog: %s. Plans and licenses keep them; the product editor shows them in the JSON field.', 'wp-license' ), implode( ', ', (array) $result['removed_in_use'] ) );
+			if ( '' !== $names( 'removed' ) ) {
+				/* translators: %s: comma-separated plans, each as "plan key (product key, #ID of the shop product)". */
+				$parts[] = sprintf( __( 'Plans: %s.', 'wp-license' ), $names( 'removed' ) );
+			}
+		}
+		if ( ! empty( $result['planned_in_use'] ) ) {
+			/* translators: %s: comma-separated entitlement keys. */
+			$parts[] = sprintf( __( 'Warning: active plans grant entitlements that are held back (planned, not available yet): %s. The plans keep selling them and licenses keep them, but the add-on does not deliver the function yet. To stop selling one, delete it from the JSON field of the plan in the product editor.', 'wp-license' ), implode( ', ', (array) $result['planned_in_use'] ) );
+			if ( '' !== $names( 'planned' ) ) {
+				/* translators: %s: comma-separated plans, each as "plan key (product key, #ID of the shop product)". */
+				$parts[] = sprintf( __( 'Plans: %s.', 'wp-license' ), $names( 'planned' ) );
+			}
+		}
+
+		return implode( ' ', $parts );
 	}
 
 	/**

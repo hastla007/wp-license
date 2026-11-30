@@ -1756,12 +1756,15 @@ final class Schema {
 	 * data now; this step fills the store from `catalogs/*.json` so that existing installations
 	 * and new ones offer what they offered before. A product an administrator imported is never
 	 * replaced. Plans and licenses are not touched: they store their keys themselves.
-	 * Idempotent: an unchanged file is skipped.
+	 * Idempotent: an unchanged file is skipped. A later update of the plugin that ships changed
+	 * files is handled by BundledCatalogs::maybe_sync(), not by a schema step (PROD-14).
 	 *
 	 * @return bool False when a shipped file is invalid; the migration is then retried.
 	 */
 	private static function step_24_import_bundled_catalogs(): bool { // @phpstan-ignore method.unused (called through self::$steps)
-		$report = \WPLC\Catalog\CatalogStore::import_bundled();
+		// The record of what was read makes BundledCatalogs::maybe_sync() a no-op until the folder changes (PROD-14).
+		$report = \WPLC\Catalog\BundledCatalogs::import_files();
+		\WPLC\Catalog\BundledCatalogs::mark_read( $report['fingerprints'], array() === $report['failed'] );
 
 		return array() === $report['failed'];
 	}
@@ -1825,17 +1828,18 @@ final class Schema {
 	 * Migrations run in admin, cron and CLI requests only.
 	 *
 	 * A front-end or REST request must never wait for a schema lock or run DDL.
+	 * BundledCatalogs::maybe_sync() follows the same rule for the shipped catalog files.
 	 *
 	 * @return bool
 	 */
-	private static function can_migrate_in_this_request(): bool {
+	public static function can_migrate_in_this_request(): bool {
 		$allowed = 'cli' === PHP_SAPI
 			|| ( defined( 'WP_CLI' ) && WP_CLI )
 			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
 			|| ( is_admin() && ! ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) );
 
 		/**
-		 * Filter whether this request may run a schema migration.
+		 * Filter whether this request may run a schema migration (and import the catalog files shipped with the plugin after an update).
 		 *
 		 * @param bool $allowed True in admin (not AJAX), cron and CLI requests.
 		 */

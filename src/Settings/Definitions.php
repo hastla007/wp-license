@@ -777,6 +777,8 @@ final class Definitions {
 		'paid_without_extension'       => 1,
 		'failed_scheduled_actions'     => 1,
 		'unmapped_license_products'    => 1,
+		// PROD-14 (owner decision K3 of 30 Nov 2026): allowed, but the shop owner is told.
+		'plans_with_held_back_entitlements' => 1,
 		'review_required_renewals'     => 1,
 		'orders_with_issuance_problem' => 1,
 		'failed_jobs'                  => 1,

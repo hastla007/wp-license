@@ -8,6 +8,7 @@
 namespace WPLC\CLI;
 
 use WPLC\Admin\CatalogFileAdmin;
+use WPLC\Catalog\BundledCatalogs;
 use WPLC\Catalog\CatalogFile;
 use WPLC\Catalog\CatalogStore;
 
@@ -17,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * `wp wplc catalog`: import, check, list, export and remove the catalog files (`wplc-catalog.json`)
- * of the license products (docs/manual/03-catalog-files.md).
+ * of the license products, and read the files shipped with the plugin again (docs/manual/03-catalog-files.md).
  */
 final class CatalogCommand {
 
@@ -57,11 +58,50 @@ final class CatalogCommand {
 				continue;
 			}
 			\WP_CLI::log( $path . ': ' . ( $dry_run ? self::dry_run_message( $result ) : CatalogFileAdmin::result_message( $result ) ) );
+			// PROD-14: plans that still grant removed or held-back keys are named, also in a dry run.
+			$warning = CatalogFileAdmin::in_use_message( $result );
+			if ( '' !== $warning ) {
+				\WP_CLI::warning( $path . ': ' . $warning );
+			}
 		}
 		if ( $failed ) {
 			\WP_CLI::error( __( 'At least one catalog file was not imported.', 'wp-license' ) );
 		}
 		\WP_CLI::success( $dry_run ? __( 'Every file is valid. Nothing was written.', 'wp-license' ) : __( 'Catalog files imported.', 'wp-license' ) );
+	}
+
+	/**
+	 * Read the catalog files shipped with the plugin again (folder catalogs/).
+	 *
+	 * An update of the plugin does this by itself. A shipped file replaces a product only when the
+	 * catalog of that product came from a shipped file; products from a release package, an upload
+	 * or the command line are not touched, and a removed product stays removed. Plans and licenses
+	 * are not touched.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--adopt=<product-keys>]
+	 * : Comma-separated product keys to hand back to the shipped files, whatever their source is and also when they were removed.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp wplc catalog sync
+	 *     wp wplc catalog sync --adopt=my-plugin-pro
+	 *
+	 * @param array<int,string>   $args       Unused.
+	 * @param array<string,mixed> $assoc_args Options.
+	 * @return void
+	 */
+	public function sync( array $args, array $assoc_args ): void {
+		$adopt = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['adopt'] ?? '' ) ) ) ) );
+		$sync  = BundledCatalogs::sync( null, $adopt, (int) get_current_user_id(), true );
+		foreach ( CatalogFileAdmin::bundled_lines( $sync ) as $line ) {
+			\WP_CLI::log( $line );
+		}
+		if ( $sync['failed'] ) {
+			\WP_CLI::error( __( 'At least one catalog file was not imported.', 'wp-license' ) );
+		}
+		\WP_CLI::success( CatalogFileAdmin::result_message( array( 'result' => 'bundled_synced' ) ) );
 	}
 
 	/**
@@ -170,7 +210,7 @@ final class CatalogCommand {
 	 *
 	 * @param string $path    File path.
 	 * @param bool   $dry_run Validate and compare only.
-	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[]}
+	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array<string,mixed>>}
 	 */
 	public static function run_import( string $path, bool $dry_run ): array {
 		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
@@ -187,6 +227,9 @@ final class CatalogCommand {
 				'added'       => array(),
 				'removed'     => array(),
 				'changed'     => array(),
+				'removed_in_use' => array(),
+				'planned_in_use' => array(),
+				'plans_in_use'   => array(),
 			);
 		}
 

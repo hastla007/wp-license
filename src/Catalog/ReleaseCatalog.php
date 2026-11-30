@@ -25,7 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   is shown to the person who uploaded the package and, for a refusal, written to the audit log.
  * - A package without the file changes nothing.
  * - An import never changes plans or licenses. When it removes keys that active plans still
- *   grant, it is carried out and the keys are named in a warning.
+ *   grant, or holds such keys back (`planned`), it is carried out and plans and keys are named
+ *   in a warning (PROD-14).
  */
 final class ReleaseCatalog {
 
@@ -115,7 +116,7 @@ final class ReleaseCatalog {
 	 * @param string $version       Version of the release.
 	 * @param int    $release_id    Release ID.
 	 * @param int    $actor_user_id Acting user.
-	 * @return array{status:string,reason:string,product_key:string,errors:array<int,array{code:string,path:string}>,added:string[],removed:string[],changed:string[],removed_in_use:string[]}
+	 * @return array{status:string,reason:string,product_key:string,errors:array<int,array{code:string,path:string}>,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array<string,mixed>>}
 	 */
 	public static function import_from_package( string $zip_path, string $slug, string $product_key, string $version, int $release_id, int $actor_user_id = 0 ): array {
 		$result = array(
@@ -127,6 +128,8 @@ final class ReleaseCatalog {
 			'removed'        => array(),
 			'changed'        => array(),
 			'removed_in_use' => array(),
+			'planned_in_use' => array(),
+			'plans_in_use'   => array(),
 		);
 		if ( ! self::enabled() ) {
 			$result['status'] = self::STATUS_OFF;
@@ -155,7 +158,17 @@ final class ReleaseCatalog {
 			return self::remember( $result );
 		}
 
-		$import = CatalogStore::import( $catalog, CatalogStore::SOURCE_RELEASE, $actor_user_id );
+		// The warnings about keys that plans still grant are recorded for the release (CatalogStore::import()).
+		$import = CatalogStore::import(
+			$catalog,
+			CatalogStore::SOURCE_RELEASE,
+			$actor_user_id,
+			false,
+			array(
+				'object_type' => 'release',
+				'object_id'   => $release_id,
+			)
+		);
 		if ( ! $import['ok'] ) {
 			return self::refuse( $result, 'invalid_file', $import['errors'], $release_id, $actor_user_id );
 		}
@@ -163,12 +176,9 @@ final class ReleaseCatalog {
 		$result['added']   = $import['added'];
 		$result['removed'] = $import['removed'];
 		$result['changed'] = $import['changed'];
-		if ( $import['removed'] ) {
-			$result['removed_in_use'] = self::keys_in_use( $product_key, $import['removed'] );
-			if ( $result['removed_in_use'] ) {
-				AuditLog::record( 'catalog_keys_removed_in_use', 'release', $release_id, '', null, array( 'product_key' => $product_key, 'keys' => $result['removed_in_use'] ), $actor_user_id );
-			}
-		}
+		$result['removed_in_use'] = $import['removed_in_use'];
+		$result['planned_in_use'] = $import['planned_in_use'];
+		$result['plans_in_use']   = $import['plans_in_use'];
 
 		return self::remember( $result );
 	}
@@ -210,11 +220,9 @@ final class ReleaseCatalog {
 					count( (array) $result['removed'] ),
 					count( (array) $result['changed'] )
 				);
-				if ( ! empty( $result['removed_in_use'] ) ) {
-					/* translators: %s: comma-separated entitlement keys. */
-					$text .= ' ' . sprintf( __( 'Active plans still grant entitlements that left the catalog: %s. Plans and licenses keep them; the product editor shows them in the JSON field.', 'wp-license' ), implode( ', ', (array) $result['removed_in_use'] ) );
-				}
-				return $text;
+				$warning = \WPLC\Admin\CatalogFileAdmin::in_use_message( $result );
+
+				return '' === $warning ? $text : $text . ' ' . $warning;
 			case self::STATUS_REFUSED:
 				$reasons = array(
 					'product_mismatch'   => __( 'it describes another product', 'wp-license' ),
@@ -237,28 +245,19 @@ final class ReleaseCatalog {
 	}
 
 	/**
-	 * Removed keys that an active plan of the product still grants.
+	 * Keys that an active plan of the product still grants.
 	 *
 	 * @param string   $product_key Product key.
-	 * @param string[] $keys        Keys that left the catalog.
+	 * @param string[] $keys        Keys, for example those that left the catalog.
 	 * @return string[]
 	 */
 	public static function keys_in_use( string $product_key, array $keys ): array {
-		global $wpdb;
-
-		$tables = Schema::table_names();
-		$used   = array();
-		$rows   = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT entitlements_json FROM %i WHERE product_key = %s AND active = 1 LIMIT 500', $tables['plans'], $product_key ) );
-		foreach ( $rows as $json ) {
-			$entitlements = json_decode( (string) $json, true );
-			foreach ( is_array( $entitlements ) ? $entitlements : array() as $key => $value ) {
-				if ( in_array( $key, $keys, true ) && false !== $value && null !== $value ) {
-					$used[ (string) $key ] = (string) $key;
-				}
-			}
+		$used = array();
+		foreach ( PlanKeyCheck::plans_granting( $product_key, $keys ) as $plan ) {
+			$used += array_flip( $plan['keys'] );
 		}
 
-		return array_values( $used );
+		return array_values( array_intersect( $keys, array_keys( $used ) ) );
 	}
 
 	/**

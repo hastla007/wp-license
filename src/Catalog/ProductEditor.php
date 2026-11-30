@@ -420,6 +420,7 @@ final class ProductEditor {
 		$stored = json_decode( (string) $values['entitlements'], true );
 		$split  = EntitlementCatalog::split( is_array( $stored ) ? $stored : array() );
 		self::render_entitlement_checklist( $split['checked'], (string) $values['product_key'], $suffix );
+		self::render_held_back_entitlements( is_array( $stored ) ? $stored : array() );
 
 		$advanced_json = $split['advanced'] ? wp_json_encode( $split['advanced'] ) : '';
 		if ( null !== $draft && isset( $draft['entitlements_raw'] ) && is_string( $draft['entitlements_raw'] ) ) {
@@ -618,6 +619,27 @@ final class ProductEditor {
 		}
 		echo '<p class="description" data-wplc-entitlement-none' . ( $keyed && 0 === $visible ? '' : ' hidden' ) . '>' . esc_html__( 'The catalog offers no entitlements for this license product key. They come from the catalog file of the product: upload a release whose package contains it, or import it under License catalog files.', 'wp-license' ) . '</p>';
 		echo '</fieldset>';
+	}
+
+	/**
+	 * Warning at the plan when it grants entitlements the catalog holds back (PROD-14, owner decision
+	 * K3 of 30 Nov 2026): the plan may keep selling them, nothing is blocked, but the shop owner
+	 * sees it where the plan is edited.
+	 *
+	 * @param array<int|string,mixed> $stored Entitlement map of the plan as stored.
+	 * @return void
+	 */
+	private static function render_held_back_entitlements( array $stored ): void {
+		$labels = PlanKeyCheck::held_back_labels();
+		$keys   = PlanKeyCheck::granted( $stored, array_keys( $labels ) );
+		if ( ! $keys ) {
+			return;
+		}
+		echo '<div class="form-field wplc-held-back-entitlements"><p class="wplc-held-back-entitlements__text" role="note"><strong>' . esc_html__( 'Held back, not available yet:', 'wp-license' ) . '</strong> ';
+		foreach ( $keys as $index => $key ) {
+			echo ( $index ? ', ' : '' ) . esc_html( $labels[ $key ] ) . ' <code>' . esc_html( $key ) . '</code>';
+		}
+		echo '. ' . esc_html__( 'The catalog marks these entitlements as planned: the add-on does not deliver the function yet. This plan still grants them and keeps selling them; licenses that were issued keep them. To stop selling one, delete its key from the JSON field below.', 'wp-license' ) . '</p></div>';
 	}
 
 	/**
