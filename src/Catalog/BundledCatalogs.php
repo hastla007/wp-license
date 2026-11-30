@@ -45,7 +45,8 @@ final class BundledCatalogs {
 
 	/**
 	 * Autoloaded option: what was read last (`version`, `hash`, `checked_at`), the fingerprint of
-	 * the file last read per product (`products`) and the last run that changed something (`last`).
+	 * the file last read per product (`products`), the last run that changed something (`last`) and
+	 * what the last automatic import held back although active plans grant it (`notice`, see notice()).
 	 */
 	public const OPTION = 'wplc_bundled_catalogs';
 
@@ -209,7 +210,21 @@ final class BundledCatalogs {
 				'checked_at' => time(),
 				'products'   => $import['fingerprints'] + $state['products'],
 				'last'       => $state['last'],
+				'notice'     => $state['notice'],
 			);
+			// An import nobody asked for (an update, not the button or the command line): what it held back
+			// although active plans grant it is kept for a one-time notice in the admin (see notice()).
+			$held = 0 === $actor && ! $force && ! $adopt ? self::held_in_use( $import['reports'] ) : array();
+			if ( $held ) {
+				$new['notice'] = array(
+					// One ID per import: a later import is a new notice, also for a user who dismissed this one.
+					'id'        => bin2hex( random_bytes( 8 ) ),
+					'time'      => time(),
+					'version'   => $version,
+					'plans'     => $held,
+					'dismissed' => array(),
+				);
+			}
 			if ( $import['imported'] || $import['failed'] ) {
 				$new['last'] = array(
 					'time'     => time(),
@@ -348,7 +363,7 @@ final class BundledCatalogs {
 	 *
 	 * @param bool $fresh Read the record from the database, not from the options this request loaded
 	 *                    when it began (another request may have written it since).
-	 * @return array{version:string,hash:string,checked_at:int,products:array<string,string>,last:array<string,mixed>}
+	 * @return array{version:string,hash:string,checked_at:int,products:array<string,string>,last:array<string,mixed>,notice:array<string,mixed>}
 	 */
 	public static function state( bool $fresh = false ): array {
 		$stored = function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : array();
@@ -380,7 +395,104 @@ final class BundledCatalogs {
 			'checked_at' => isset( $stored['checked_at'] ) ? (int) $stored['checked_at'] : 0,
 			'products'   => $products,
 			'last'       => isset( $stored['last'] ) && is_array( $stored['last'] ) ? $stored['last'] : array(),
+			'notice'     => self::clean_notice( $stored['notice'] ?? null ),
 		);
+	}
+
+	/**
+	 * The plans of an import report that grant keys the file holds back.
+	 *
+	 * @param array<string,array<string,mixed>> $reports Product key => report of CatalogStore::import().
+	 * @return array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>
+	 */
+	private static function held_in_use( array $reports ): array {
+		$plans = array();
+		foreach ( $reports as $report ) {
+			foreach ( (array) ( $report['plans_in_use'] ?? array() ) as $plan ) {
+				if ( is_array( $plan ) && ! empty( $plan['planned'] ) ) {
+					$plans[] = array(
+						'plan_id'      => (int) ( $plan['plan_id'] ?? 0 ),
+						'product_key'  => (string) ( $plan['product_key'] ?? '' ),
+						'plan_key'     => (string) ( $plan['plan_key'] ?? '' ),
+						'product_id'   => (int) ( $plan['product_id'] ?? 0 ),
+						'variation_id' => (int) ( $plan['variation_id'] ?? 0 ),
+						'keys'         => array_values( array_map( 'strval', (array) $plan['planned'] ) ),
+					);
+				}
+			}
+		}
+
+		return $plans;
+	}
+
+	/**
+	 * A stored notice in its fixed shape; an empty array for none.
+	 *
+	 * @param mixed $stored Value of `notice` in the record.
+	 * @return array{}|array{id:string,time:int,version:string,plans:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>,dismissed:int[]}
+	 */
+	private static function clean_notice( $stored ): array {
+		if ( ! is_array( $stored ) || ! isset( $stored['id'], $stored['plans'] ) || ! is_string( $stored['id'] ) || '' === $stored['id'] || ! is_array( $stored['plans'] ) ) {
+			return array();
+		}
+		$plans = array();
+		foreach ( $stored['plans'] as $plan ) {
+			if ( is_array( $plan ) && ! empty( $plan['keys'] ) && is_array( $plan['keys'] ) ) {
+				$plans[] = array(
+					'plan_id'      => (int) ( $plan['plan_id'] ?? 0 ),
+					'product_key'  => (string) ( $plan['product_key'] ?? '' ),
+					'plan_key'     => (string) ( $plan['plan_key'] ?? '' ),
+					'product_id'   => (int) ( $plan['product_id'] ?? 0 ),
+					'variation_id' => (int) ( $plan['variation_id'] ?? 0 ),
+					'keys'         => array_values( array_map( 'strval', $plan['keys'] ) ),
+				);
+			}
+		}
+		if ( ! $plans ) {
+			return array();
+		}
+
+		return array(
+			'id'        => $stored['id'],
+			'time'      => (int) ( $stored['time'] ?? 0 ),
+			'version'   => (string) ( $stored['version'] ?? '' ),
+			'plans'     => $plans,
+			'dismissed' => array_values( array_unique( array_map( 'intval', isset( $stored['dismissed'] ) && is_array( $stored['dismissed'] ) ? $stored['dismissed'] : array() ) ) ),
+		);
+	}
+
+	/**
+	 * What the last automatic import of the shipped files held back although active plans grant it
+	 * (proposal 5 of the check of 30 Nov 2026), for the one-time notice of Admin\BundledCatalogNotice.
+	 *
+	 * Part of the autoloaded record, so asking costs no query. Per site, like the record. An import
+	 * by the button or the command line never writes it: whoever started that import reads its result.
+	 *
+	 * @return array{}|array{id:string,time:int,version:string,plans:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,keys:string[]}>,dismissed:int[]}
+	 */
+	public static function notice(): array {
+		return self::state()['notice'];
+	}
+
+	/**
+	 * Remember that a user has read the notice of one import. Another import has another ID.
+	 *
+	 * @param int    $user_id User.
+	 * @param string $id      ID of the notice the user saw.
+	 * @return bool Whether that notice is the stored one.
+	 */
+	public static function dismiss_notice( int $user_id, string $id ): bool {
+		$state = self::state( true );
+		if ( $user_id <= 0 || ! $state['notice'] || $state['notice']['id'] !== $id ) {
+			return false;
+		}
+		if ( ! in_array( $user_id, $state['notice']['dismissed'], true ) ) {
+			// The newest 200 are enough: a notice is for the few users who manage the catalog.
+			$state['notice']['dismissed'] = array_slice( array_merge( $state['notice']['dismissed'], array( $user_id ) ), -200 );
+			self::remember( $state );
+		}
+
+		return true;
 	}
 
 	/**
@@ -399,6 +511,7 @@ final class BundledCatalogs {
 				'checked_at' => time(),
 				'products'   => $fingerprints + $state['products'],
 				'last'       => $state['last'],
+				'notice'     => $state['notice'],
 			)
 		);
 	}

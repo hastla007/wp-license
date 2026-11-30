@@ -527,6 +527,163 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 	 * imported, a removed product stays removed, an older plugin version does not turn the catalog back,
 	 * and a package without the folder (PROD-13) changes nothing.
 	 */
+	/**
+	 * The notice as the current user sees it on a screen.
+	 *
+	 * @param string $screen Screen ID.
+	 * @return string
+	 */
+	private function held_notice_on( string $screen ): string {
+		set_current_screen( $screen );
+		ob_start();
+		\WPLC\Admin\BundledCatalogNotice::render();
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * An installation of the previous version with one plan that grants `pass.e_invoicing`, then the update.
+	 *
+	 * @return WC_Product The shop product of the plan.
+	 */
+	private function update_that_holds_back_what_a_plan_grants(): WC_Product {
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$this->shipped_files_read_by_an_earlier_version();
+		$product = $this->create_license_product(
+			array(
+				'product_key'  => 'pass-captain-pro',
+				'plan_key'     => 'single',
+				'entitlements' => array( 'pass.e_invoicing' => true, 'pass.waiting_room' => true ),
+			)
+		);
+		$this->assertSame( array(), BundledCatalogs::notice() );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+
+		return $product;
+	}
+
+	/**
+	 * Proposal 5 of the check of 30 Nov 2026: after an update imported the shipped files and holds back
+	 * what an active plan grants, the users who manage the catalog are told once.
+	 */
+	public function test_an_automatic_import_that_holds_back_what_a_plan_grants_leaves_a_one_time_notice(): void {
+		global $wpdb;
+
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$second  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$editor  = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$product = $this->update_that_holds_back_what_a_plan_grants();
+
+		$notice = BundledCatalogs::notice();
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{16}$/', $notice['id'] );
+		$this->assertSame( WPLC_VERSION, $notice['version'] );
+		$this->assertSame( array(), $notice['dismissed'] );
+		$this->assertCount( 1, $notice['plans'] );
+		$this->assertSame( array( 'pass-captain-pro', 'single', $product->get_id(), array( 'pass.e_invoicing' ) ), array( $notice['plans'][0]['product_key'], $notice['plans'][0]['plan_key'], $notice['plans'][0]['product_id'], $notice['plans'][0]['keys'] ) );
+		$this->assertSame( 'yes', $wpdb->get_var( $wpdb->prepare( "SELECT IF( autoload IN ( 'yes', 'on', 'auto', 'auto-on' ), 'yes', autoload ) FROM {$wpdb->options} WHERE option_name = %s", BundledCatalogs::OPTION ) ), 'Part of the record every request loads anyway.' );
+
+		// Who sees it, and where.
+		wp_set_current_user( $admin );
+		$html = $this->held_notice_on( 'dashboard' );
+		$this->assertStringContainsString( 'class="notice notice-warning wplc-held-notice"', $html );
+		$this->assertStringContainsString( 'an update holds back entitlements that your plans sell', $html );
+		$this->assertStringContainsString( 'were imported automatically on ', $html );
+		$this->assertStringContainsString( '(plugin version ' . WPLC_VERSION . ')', $html );
+		$this->assertStringContainsString( esc_html( PlanKeyCheck::plan_label( $notice['plans'][0] ) ), $html, 'The plan by name.' );
+		$this->assertStringContainsString( 'post=' . $product->get_id(), $html, 'With a link to its product.' );
+		$this->assertStringContainsString( '<code>pass.e_invoicing</code>', $html, 'The key.' );
+		$this->assertStringNotContainsString( 'pass.waiting_room', $html, 'Not the keys that are available.' );
+		$this->assertStringContainsString( 'admin.php?page=' . CatalogFileAdmin::PAGE . '"', $html, 'The link to the catalog files.' );
+		$this->assertStringContainsString( 'name="action" value="wplc_dismiss_held_notice"', $html );
+		$this->assertStringContainsString( 'name="notice" value="' . $notice['id'] . '"', $html );
+		$this->assertStringContainsString( 'Dismiss this notice', $html );
+		foreach ( array( 'plugins', 'update-core', 'edit-product', 'product', 'woocommerce_page_' . CatalogFileAdmin::PAGE ) as $screen ) {
+			$this->assertNotSame( '', $this->held_notice_on( $screen ), $screen );
+		}
+		$this->assertSame( '', $this->held_notice_on( 'edit-post' ), 'Not on screens that have nothing to do with it.' );
+		wp_set_current_user( $editor );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ), 'Only for users who can manage the catalog.' );
+		wp_set_current_user( 0 );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+
+		// Dismissed per user, with the form of the notice.
+		wp_set_current_user( $editor );
+		$this->assertSame( 'die', $this->run_admin_post( 'wplc_dismiss_held_notice', array( 'notice' => $notice['id'], '_wpnonce' => wp_create_nonce( 'wplc_dismiss_held_notice' ) ) )['outcome'] );
+		wp_set_current_user( $admin );
+		$this->assertSame( 'die', $this->run_admin_post( 'wplc_dismiss_held_notice', array( 'notice' => $notice['id'], '_wpnonce' => 'wrong' ) )['outcome'] );
+		$this->assertSame( 'redirect', $this->run_admin_post( 'wplc_dismiss_held_notice', array( 'notice' => 'someotherimport00', '_wpnonce' => wp_create_nonce( 'wplc_dismiss_held_notice' ) ) )['outcome'] );
+		$this->assertSame( array(), BundledCatalogs::notice()['dismissed'], 'Only the notice the user saw can be dismissed.' );
+		$this->assertNotSame( '', $this->held_notice_on( 'dashboard' ) );
+		$this->assertSame( 'redirect', $this->run_admin_post( 'wplc_dismiss_held_notice', array( 'notice' => $notice['id'], '_wpnonce' => wp_create_nonce( 'wplc_dismiss_held_notice' ) ) )['outcome'] );
+		$this->assertSame( array( $admin ), BundledCatalogs::notice()['dismissed'] );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+		wp_set_current_user( $second );
+		$this->assertNotSame( '', $this->held_notice_on( 'dashboard' ), 'Another user has not read it yet.' );
+
+		// Not repeated for the same import: later comparisons, a day later, the button and the command line keep the notice and the dismissal.
+		$state               = BundledCatalogs::state();
+		$state['checked_at'] = time() - 2 * DAY_IN_SECONDS;
+		update_option( BundledCatalogs::OPTION, $state );
+		BundledCatalogs::maybe_sync();
+		BundledCatalogs::sync( null, array(), $admin, true );
+		BundledCatalogs::sync( null, array( 'pass-captain-pro' ), $admin, true );
+		$this->assertSame( array( $notice['id'], array( $admin ) ), array( BundledCatalogs::notice()['id'], BundledCatalogs::notice()['dismissed'] ) );
+		wp_set_current_user( $admin );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+
+		// The plan stops selling the key: nothing is held in use any more, so nobody is told.
+		$wpdb->update( Schema::table_names()['plans'], array( 'entitlements_json' => (string) wp_json_encode( array( 'pass.waiting_room' => true ) ) ), array( 'woocommerce_product_id' => $product->get_id() ) );
+		wp_set_current_user( $second );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+	}
+
+	public function test_no_notice_when_nothing_is_held_in_use_or_when_somebody_started_the_import(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+
+		// The update holds a key back, but no plan grants it.
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$this->shipped_files_read_by_an_earlier_version();
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$this->assertSame( array( 'pass-captain-pro' ), BundledCatalogs::state()['last']['imported'] );
+		$this->assertSame( array(), BundledCatalogs::notice() );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+
+		// A plan grants it, and the import is started with the button or on the command line: the result is shown there.
+		$this->create_license_product(
+			array(
+				'product_key'  => 'pass-captain-pro',
+				'plan_key'     => 'single',
+				'entitlements' => array( 'pass.e_invoicing' => true ),
+			)
+		);
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$sync = BundledCatalogs::sync( null, array(), $admin, true );
+		$this->assertSame( array( 'pass.e_invoicing' ), $sync['reports']['pass-captain-pro']['planned_in_use'] );
+		$this->assertSame( array(), BundledCatalogs::notice() );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+
+		// A later automatic import with such a plan is a new notice, also for a user who dismissed an earlier one.
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$this->shipped_files_read_by_an_earlier_version();
+		BundledCatalogs::maybe_sync();
+		$first = BundledCatalogs::notice();
+		$this->assertNotSame( array(), $first );
+		$this->assertTrue( BundledCatalogs::dismiss_notice( $admin, $first['id'] ) );
+		$this->assertSame( '', $this->held_notice_on( 'dashboard' ) );
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$state = array( 'version' => '0.1.0', 'hash' => str_repeat( 'b', 64 ) ) + BundledCatalogs::state();
+		update_option( BundledCatalogs::OPTION, $state );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$second = BundledCatalogs::notice();
+		$this->assertNotSame( $first['id'], $second['id'] );
+		$this->assertSame( array(), $second['dismissed'] );
+		$this->assertStringContainsString( '<code>pass.e_invoicing</code>', $this->held_notice_on( 'dashboard' ) );
+	}
+
 	public function test_shipped_files_never_replace_another_source_and_respect_a_removal(): void {
 		$file = static function ( string $product_key ): string {
 			return (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/' . $product_key . '.json' );

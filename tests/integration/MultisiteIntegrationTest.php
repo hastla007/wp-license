@@ -210,6 +210,76 @@ final class MultisiteIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertGreaterThan( 1, count( CatalogStore::get( 'pass-captain-pro' )['entitlements'] ) );
 	}
 
+	/**
+	 * Proposal 5 of the check of 30 Nov 2026: the notice about held-back entitlements that plans
+	 * grant belongs to the site whose update import found them, and so does its dismissal.
+	 */
+	public function test_the_notice_about_held_back_entitlements_is_per_site(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		grant_super_admin( $admin );
+		wp_set_current_user( $admin );
+		$site_id = $this->create_site();
+		switch_to_blog( $site_id );
+		$this->assertTrue( Schema::maybe_upgrade() );
+		restore_current_blog();
+
+		$older = static function (): void {
+			$data = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/pass-captain-pro.json' ), true );
+			foreach ( $data['entitlements'] as $index => $entitlement ) {
+				if ( 'pass.e_invoicing' === $entitlement['key'] ) {
+					$data['entitlements'][ $index ]['status'] = 'available';
+				}
+			}
+			CatalogStore::import_json( (string) wp_json_encode( $data ), CatalogStore::SOURCE_BUNDLED );
+			update_option( BundledCatalogs::OPTION, array( 'version' => '0.1.0', 'hash' => str_repeat( 'a', 64 ) ) + BundledCatalogs::state() );
+		};
+		$shown = static function (): string {
+			set_current_screen( 'dashboard' );
+			ob_start();
+			\WPLC\Admin\BundledCatalogNotice::render();
+
+			return (string) ob_get_clean();
+		};
+
+		// Both sites ran the earlier version; only the main site has a plan that grants the key.
+		$older();
+		$this->create_license_product(
+			array(
+				'product_key'  => 'pass-captain-pro',
+				'plan_key'     => 'single',
+				'entitlements' => array( 'pass.e_invoicing' => true ),
+			)
+		);
+		switch_to_blog( $site_id );
+		$older();
+		restore_current_blog();
+
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$main = BundledCatalogs::notice();
+		$this->assertSame( array( 'pass.e_invoicing' ), $main['plans'][0]['keys'] );
+		$this->assertStringContainsString( '<code>pass.e_invoicing</code>', $shown() );
+
+		switch_to_blog( $site_id );
+		CatalogStore::reset_cache();
+		$this->assertSame( '', $shown(), 'The import of the other site has not run yet.' );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$this->assertSame( WPLC_VERSION, BundledCatalogs::state()['version'] );
+		$this->assertSame( array(), BundledCatalogs::notice(), 'No plan of this site grants the key: no notice here.' );
+		$this->assertSame( '', $shown() );
+		$this->assertFalse( BundledCatalogs::dismiss_notice( $admin, $main['id'] ), 'The notice of another site cannot be dismissed from here.' );
+		restore_current_blog();
+		CatalogStore::reset_cache();
+
+		$this->assertSame( array(), BundledCatalogs::notice()['dismissed'] );
+		$this->assertTrue( BundledCatalogs::dismiss_notice( $admin, $main['id'] ) );
+		$this->assertSame( '', $shown() );
+		switch_to_blog( $site_id );
+		$this->assertSame( array(), BundledCatalogs::notice() );
+		restore_current_blog();
+	}
+
 	public function test_network_activation_sets_up_the_current_site_and_the_others_on_their_first_load(): void {
 		$site_id = $this->create_site();
 
