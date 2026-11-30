@@ -112,6 +112,27 @@ final class CatalogStore {
 	}
 
 	/**
+	 * Forget the stored catalog as this request read it, also the copy WordPress keeps of the option,
+	 * so that the next read asks the database. An import replaces one product in the whole catalog:
+	 * started from an old copy, it would take out what another request imported since.
+	 *
+	 * @return void
+	 */
+	public static function forget_stored(): void {
+		self::$cache = null;
+		if ( ! function_exists( 'wp_cache_delete' ) || ! function_exists( 'wp_cache_get' ) ) {
+			return;
+		}
+		wp_cache_delete( self::OPTION, 'options' );
+		// "This option does not exist" is remembered as well.
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $notoptions ) && isset( $notoptions[ self::OPTION ] ) ) {
+			unset( $notoptions[ self::OPTION ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+	}
+
+	/**
 	 * Import the content of a catalog file.
 	 *
 	 * Importing replaces the whole definition of that product: a key that is no longer in the
@@ -170,7 +191,8 @@ final class CatalogStore {
 	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,removed:string[],planned:string[]}>}
 	 */
 	public static function import( array $catalog, string $source, int $actor_user_id = 0, bool $dry_run = false, array $context = array() ): array {
-		self::reset_cache();
+		// From the database, not from what this request read before: see forget_stored().
+		self::forget_stored();
 		$products    = self::all();
 		$product_key = (string) $catalog['product_key'];
 		$fingerprint = CatalogFile::fingerprint( $catalog );
@@ -330,7 +352,7 @@ final class CatalogStore {
 	 * @return bool False when the product is not in the catalog.
 	 */
 	public static function remove( string $product_key, int $actor_user_id = 0, string $source = self::SOURCE_ADMIN ): bool {
-		self::reset_cache();
+		self::forget_stored();
 		$products = self::all();
 		if ( ! isset( $products[ $product_key ] ) ) {
 			return false;
