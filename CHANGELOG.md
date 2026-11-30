@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Changed (30 Nov 2026: client library 2.4.3, key on request, test environment)
+
+- Client library 2.4.3 (B-15): a further server address (`fallback_urls`) is also asked when an address answers, but not as the license API: with a redirect, with the page of another web server, or as a WordPress site without the license server (`rest_no_route`). Before, only an address without any HTTP answer was skipped, so after a domain move, when the old address still answers with something else, the fallback was never asked. Redirects are still never followed; an answer of the license API, also a refusal, is final; what is accepted is decided by the signature as before. No new texts, no change needed in an add-on. Starter re-vendored, `packaging/client/checksums.json` has 2.4.3. `docs/CLIENT-INTEGRATION.md` and chapter 6 of the manual describe how to prepare a move of the server to another domain.
+- New setting "Show the license key only on request" (`account_key_on_request`, group customer account, default off = as before; UEB-12 part 4). When on, the license page of the customer account does not contain the keys; each license has the button "Show license key" (a form with its own token, works without JavaScript), and only the answer to it contains the key of that one license. Owner and co-users may ask. The template `myaccount/wplc-license.php` has a new branch for `key_hidden`; a copy in a theme needs it when the setting is switched on.
+- `bin/install-test-env.sh` checks that `wp-tests-config.php` is a test configuration and runs the WordPress installer again (up to three times) when it is not. On 23 Nov 2026 one CI cell failed before any test ran because the download of the sample configuration was answered with an error page. New optional variables `WPLC_INSTALLER_FILE` and `WPLC_INSTALL_RETRY_WAIT`.
+- Removed the unused method `S3Presigner::is_path_style()` (A-136).
+
 ### Fixed (25 Nov 2026: Stripe test-mode run, T-12)
 
 Found by running the Stripe test plan against a Stripe test account with WooCommerce Stripe Gateway 11.2.0 and 9.6.0 (docs/LAUNCH-EVIDENCE.md, section T-12).
