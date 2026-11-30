@@ -283,6 +283,8 @@ final class Format {
 			'plan_change_scheduled'           => __( 'Plan change scheduled', 'wp-license' ),
 			'plan_change_cancelled'           => __( 'Plan change withdrawn', 'wp-license' ),
 			'license_key_reissued'            => __( 'New key issued', 'wp-license' ),
+			'license_key_shown'               => __( 'License key shown in the customer account', 'wp-license' ),
+			'license_key_show_limited'        => __( 'Hourly limit of shown license keys reached', 'wp-license' ),
 			'license_key_resend_requested'    => __( 'Key email sent again', 'wp-license' ),
 			'license_owner_changed'           => __( 'Owner changed', 'wp-license' ),
 			'cancellation_scheduled'          => __( 'Cancelled for the end of the term', 'wp-license' ),

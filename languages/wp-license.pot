@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T15:56:53+00:00\n"
+"POT-Creation-Date: 2026-11-30T17:02:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-license\n"
@@ -84,7 +84,7 @@ msgstr ""
 msgid "Show features"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:184
+#: src/Account/CustomerPortal.php:201
 #: src/Admin/LicenseAdmin.php:93
 #: src/Admin/LicenseAdmin.php:102
 #: src/Admin/LicenseAdmin.php:110
@@ -94,17 +94,17 @@ msgstr ""
 msgid "Licenses"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:421
+#: src/Account/CustomerPortal.php:438
 msgid "Please sign in to view your licenses."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:423
+#: src/Account/CustomerPortal.php:440
 msgid "Sign in"
 msgstr ""
 
 #. translators: %s: date.
-#: src/Account/CustomerPortal.php:633
-#: src/Account/CustomerPortal.php:680
+#: src/Account/CustomerPortal.php:658
+#: src/Account/CustomerPortal.php:705
 #: src/Account/SiteOverview.php:412
 #: src/Billing/RenewInsteadNotice.php:202
 #: src/Notifications/Notifications.php:1128
@@ -112,349 +112,357 @@ msgid "No expiry"
 msgstr ""
 
 #. translators: 1: number of live sites in use, 2: number of live sites included in the plan.
-#: src/Account/CustomerPortal.php:639
+#: src/Account/CustomerPortal.php:664
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
 #. translators: 1: date, 2: amount.
-#: src/Account/CustomerPortal.php:665
+#: src/Account/CustomerPortal.php:690
 #, php-format
 msgid "From %1$s a renewal costs %2$s."
 msgstr ""
 
 #. translators: %s: email address or address of the support page.
-#: src/Account/CustomerPortal.php:750
+#: src/Account/CustomerPortal.php:775
 #, php-format
 msgid "Please contact our support: %s"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:751
+#: src/Account/CustomerPortal.php:776
 msgid "Please contact our support."
 msgstr ""
 
 #. translators: %s: date.
-#: src/Account/CustomerPortal.php:758
+#: src/Account/CustomerPortal.php:783
 #, php-format
 msgid "We could not collect the renewal payment. The license keeps working until %s; without a payment it expires then."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:761
+#: src/Account/CustomerPortal.php:786
 msgid "We could not collect the renewal payment."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:763
+#: src/Account/CustomerPortal.php:788
 msgid "Use \"Complete renewal payment\" to pay now."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:765
+#: src/Account/CustomerPortal.php:790
 msgid "Use \"Renew now\" to pay with any payment method."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:765
+#: src/Account/CustomerPortal.php:790
 msgid "Please check your payment method."
 msgstr ""
 
 #. translators: %s: date.
-#: src/Account/CustomerPortal.php:771
+#: src/Account/CustomerPortal.php:796
 #, php-format
 msgid "This license has expired: updates, downloads and new site activations are not available. You can still renew it until %s with \"Renew now\"; it then continues with the same key and the same sites."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:775
+#: src/Account/CustomerPortal.php:800
 msgid "This license has expired and can no longer be renewed. Updates, downloads and site activations are not available. To use the product again, please buy a new license."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:778
+#: src/Account/CustomerPortal.php:803
 msgid "This license is suspended. Updates, downloads and premium features are not available until the suspension is lifted."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:781
+#: src/Account/CustomerPortal.php:806
 msgid "This license was revoked, for example because its order was refunded. It can no longer be used."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:796
+#: src/Account/CustomerPortal.php:821
 msgid "Cancelled. The license ends at the end of the paid period."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:799
+#: src/Account/CustomerPortal.php:824
 msgid "Renews automatically at the end of the paid period."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:801
+#: src/Account/CustomerPortal.php:826
 msgid "Does not renew automatically. Renew it yourself before it ends to keep updates and premium features."
 msgstr ""
 
 #. translators: 1: product name, 2: license reference such as WPLC-1A2B3C4D.
-#: src/Account/CustomerPortal.php:871
+#: src/Account/CustomerPortal.php:896
 #: src/Account/PaymentMethods.php:116
 #, php-format
 msgid "%1$s, license %2$s"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:912
+#: src/Account/CustomerPortal.php:937
 msgid "The site was deactivated. Its place is free again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:913
+#: src/Account/CustomerPortal.php:938
 msgid "The site activation was not found for this account."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:914
+#: src/Account/CustomerPortal.php:939
 msgid "This site was already deactivated."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:915
+#: src/Account/CustomerPortal.php:940
 msgid "The site could not be deactivated. Please try again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:917
+#: src/Account/CustomerPortal.php:942
 msgid "The site was moved to your other license. The installed plugin keeps working without entering the new key."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:918
+#: src/Account/CustomerPortal.php:943
 msgid "The site cannot be moved to this license. Sites can only be moved from a license that has ended or is ending to a newer license of the same product."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:919
+#: src/Account/CustomerPortal.php:944
 msgid "A staging site moves together with its live site. Move the live site instead."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:920
+#: src/Account/CustomerPortal.php:945
 msgid "This site is already activated on the other license. Deactivate it here to free the place."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:921
+#: src/Account/CustomerPortal.php:946
 msgid "The other license has no free place for this site. Deactivate a site there first."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:922
+#: src/Account/CustomerPortal.php:947
 msgid "One of the licenses is being changed right now. Please try again in a few minutes."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:923
+#: src/Account/CustomerPortal.php:948
 msgid "The site could not be moved. Please try again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:924
+#: src/Account/CustomerPortal.php:949
 msgid "Your cancellation is recorded. The license stays valid until the end of the paid period."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:925
+#: src/Account/CustomerPortal.php:950
 msgid "The license could not be cancelled. It may already be cancelled or no longer be active."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:926
+#: src/Account/CustomerPortal.php:951
 msgid "Your cancellation was withdrawn. The license continues as before."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:927
+#: src/Account/CustomerPortal.php:952
 msgid "The cancellation could not be withdrawn. The license may already have ended."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:928
+#: src/Account/CustomerPortal.php:953
 msgid "The license was not found for this account."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:930
+#: src/Account/CustomerPortal.php:955
 msgid "Your session has expired, so nothing was changed. Please try again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:931
+#: src/Account/CustomerPortal.php:956
 msgid "Please sign in to manage your licenses."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:932
+#: src/Account/CustomerPortal.php:957
 msgid "This action is not available at the moment."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:934
+#: src/Account/CustomerPortal.php:959
 msgid "The payment method for the automatic renewal was changed."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:935
+#: src/Account/CustomerPortal.php:960
 msgid "The payment method could not be used for the automatic renewal. Please choose another one."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:936
+#: src/Account/CustomerPortal.php:961
 msgid "Automatic renewal is now switched on for this license."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:937
+#: src/Account/CustomerPortal.php:962
 msgid "Automatic renewal could not be switched on. Please check the payment method and try again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:938
+#: src/Account/CustomerPortal.php:963
 msgid "Please confirm the renewal terms to switch on automatic renewal."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:940
+#: src/Account/CustomerPortal.php:965
 #: src/Billing/ManualRenewal.php:190
 msgid "This license cannot be renewed at the moment."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:941
+#: src/Account/CustomerPortal.php:966
 #: src/Billing/ManualRenewal.php:204
 #: src/Billing/ManualRenewal.php:223
 msgid "A renewal for this license is being processed. Please try again in a few minutes."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:942
+#: src/Account/CustomerPortal.php:967
 #: src/Billing/ManualRenewal.php:242
 msgid "Your payment for this renewal has been received and is being processed."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:943
+#: src/Account/CustomerPortal.php:968
 #: src/Billing/ManualRenewal.php:245
 msgid "A renewal order for this license is already waiting for your payment to arrive."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:945
+#: src/Account/CustomerPortal.php:970
 #: src/Billing/PlanUpgrade.php:299
 msgid "This license cannot be upgraded to the chosen plan at the moment."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:946
-#: src/Account/CustomerPortal.php:952
+#: src/Account/CustomerPortal.php:971
+#: src/Account/CustomerPortal.php:977
 #: src/Billing/PlanUpgrade.php:418
 msgid "This license is being changed right now. Please try again in a few minutes."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:947
+#: src/Account/CustomerPortal.php:972
 #: src/Billing/PlanUpgrade.php:333
 msgid "Your upgrade payment has been received and is being processed."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:948
+#: src/Account/CustomerPortal.php:973
 #: src/Billing/PlanUpgrade.php:336
 msgid "An upgrade order for this license is already waiting for your payment to arrive."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:949
+#: src/Account/CustomerPortal.php:974
 #: src/Billing/PlanUpgrade.php:316
 msgid "Please agree to the new amount of the automatic renewal to upgrade."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:950
+#: src/Account/CustomerPortal.php:975
 msgid "The plan change is recorded. It takes effect with the next renewal."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:951
+#: src/Account/CustomerPortal.php:976
 msgid "This plan change is not available for the license."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:953
+#: src/Account/CustomerPortal.php:978
 msgid "The scheduled plan change was withdrawn. The license keeps its current plan."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:954
+#: src/Account/CustomerPortal.php:979
 #: src/Admin/AdminNotices.php:85
 msgid "There is no scheduled plan change to withdraw."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1188
+#. translators: %d: number of minutes
+#: src/Account/CustomerPortal.php:1288
+#, php-format
+msgid "The license key was not shown: this account has asked for license keys too often within one hour. Please try again in about %d minute."
+msgid_plural "The license key was not shown: this account has asked for license keys too often within one hour. Please try again in about %d minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Account/CustomerPortal.php:1324
 msgid "Show license key"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1344
+#: src/Account/CustomerPortal.php:1480
 msgid "You are not allowed to deactivate this site."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1359
+#: src/Account/CustomerPortal.php:1495
 msgid "You are not allowed to cancel this license."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1374
+#: src/Account/CustomerPortal.php:1510
 #: src/Billing/PlanUpgrade.php:251
 #: src/Billing/PlanUpgrade.php:274
 msgid "You are not allowed to change this license."
 msgstr ""
 
 #. translators: %s: site URL.
-#: src/Account/CustomerPortal.php:1460
+#: src/Account/CustomerPortal.php:1596
 #, php-format
 msgid "Deactivate %s? The site loses updates and premium features until it is activated again."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1470
+#: src/Account/CustomerPortal.php:1606
 msgid "Deactivate"
 msgstr ""
 
 #. translators: %s: site URL.
-#: src/Account/CustomerPortal.php:1472
+#: src/Account/CustomerPortal.php:1608
 #, php-format
 msgid "site %s"
 msgstr ""
 
 #. translators: 1: site URL, 2: license reference such as WPLC-1A2B3C4D, 3: date.
-#: src/Account/CustomerPortal.php:1497
+#: src/Account/CustomerPortal.php:1633
 #, php-format
 msgid "Move %1$s to license %2$s (valid through %3$s)? The site then counts towards that license, and the installed plugin keeps working without entering the new key."
 msgstr ""
 
 #. translators: %s: license reference such as WPLC-1A2B3C4D.
-#: src/Account/CustomerPortal.php:1513
+#: src/Account/CustomerPortal.php:1649
 #, php-format
 msgid "Move to %s"
 msgstr ""
 
 #. translators: 1: button label, 2: site URL.
-#: src/Account/CustomerPortal.php:1515
+#: src/Account/CustomerPortal.php:1651
 #, php-format
 msgid "%1$s: site %2$s"
 msgstr ""
 
 #. translators: %s: date.
-#: src/Account/CustomerPortal.php:1544
+#: src/Account/CustomerPortal.php:1680
 #, php-format
 msgid "Cancel the automatic renewal? The license stays valid until %s and ends then. You will receive a confirmation by email."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1545
+#: src/Account/CustomerPortal.php:1681
 msgid "the end of the paid period"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1548
+#: src/Account/CustomerPortal.php:1684
 msgid "Cancel at period end"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1564
+#: src/Account/CustomerPortal.php:1700
 msgid "Undo the cancellation? The license then continues after the paid period."
 msgstr ""
 
 #. translators: 1: formatted amount, 2: date, 3: interval such as "every year".
-#: src/Account/CustomerPortal.php:1572
+#: src/Account/CustomerPortal.php:1708
 #, php-format
 msgid "Undo the cancellation? The license then renews automatically again: %1$s will be charged to your saved payment method on %2$s and then %3$s, until you cancel."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1578
+#: src/Account/CustomerPortal.php:1714
 msgid "Undo the cancellation? The license then renews automatically again and your saved payment method is charged on the renewal date."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1582
+#: src/Account/CustomerPortal.php:1718
 msgid "Undo cancellation"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1595
+#: src/Account/CustomerPortal.php:1731
 #: templates/emails/plain/wplc-expiry-reminder.php:61
 #: templates/emails/wplc-expiry-reminder.php:61
 msgid "Renew now"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1634
+#: src/Account/CustomerPortal.php:1770
 msgid "Your license is ready. You will find the license key, the download and the installation steps in your account under \"Licenses\"."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1635
+#: src/Account/CustomerPortal.php:1771
 msgid "Your license is created as soon as your payment has been confirmed. You will then receive an email, and the license appears in your account under \"Licenses\"."
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1638
+#: src/Account/CustomerPortal.php:1774
 msgid "Your license"
 msgstr ""
 
-#: src/Account/CustomerPortal.php:1640
+#: src/Account/CustomerPortal.php:1776
 msgid "Go to your licenses"
 msgstr ""
 
@@ -1880,7 +1888,7 @@ msgstr ""
 
 #: src/Admin/CatalogFileAdmin.php:117
 #: src/Admin/Diagnostics.php:1161
-#: src/Settings/Texts.php:424
+#: src/Settings/Texts.php:428
 msgid "Plans that sell entitlements which are held back"
 msgstr ""
 
@@ -2581,7 +2589,7 @@ msgid "Scheduled work falls back to WP-Cron, which is less reliable."
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1104
-#: src/Settings/Texts.php:422
+#: src/Settings/Texts.php:426
 msgid "Failed scheduled actions (group wplc)"
 msgstr ""
 
@@ -2653,7 +2661,7 @@ msgid "A request to the webhook URL had no valid signature. If this repeats, the
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1149
-#: src/Settings/Texts.php:429
+#: src/Settings/Texts.php:433
 msgid "Minutes with rejected Stripe webhook requests (24 hours)"
 msgstr ""
 
@@ -2662,7 +2670,7 @@ msgid "Requests to the webhook URL without a valid signature, counted at most on
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1150
-#: src/Settings/Texts.php:417
+#: src/Settings/Texts.php:421
 msgid "Pending Stripe events"
 msgstr ""
 
@@ -2671,7 +2679,7 @@ msgid "Events that were received but not processed yet. They are retried by the 
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1151
-#: src/Settings/Texts.php:418
+#: src/Settings/Texts.php:422
 msgid "Stripe events needing review (24 hours)"
 msgstr ""
 
@@ -2680,7 +2688,7 @@ msgid "The event could not be matched to a renewal. Compare the payment in the S
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1152
-#: src/Settings/Texts.php:419
+#: src/Settings/Texts.php:423
 msgid "Stuck renewals (job not run, grace period over)"
 msgstr ""
 
@@ -2689,7 +2697,7 @@ msgid "Renewals whose queued attempt or check should have run more than an hour 
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1153
-#: src/Settings/Texts.php:420
+#: src/Settings/Texts.php:424
 msgid "Renewals stuck in processing (over 1 hour)"
 msgstr ""
 
@@ -2698,7 +2706,7 @@ msgid "A payment attempt started and never reported back. Check the renewal orde
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1154
-#: src/Settings/Texts.php:425
+#: src/Settings/Texts.php:429
 msgid "Renewals needing review (unknown payment result, payment not applied)"
 msgstr ""
 
@@ -2715,7 +2723,7 @@ msgid "These licenses would not be charged at the end of their term. The daily r
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1156
-#: src/Settings/Texts.php:421
+#: src/Settings/Texts.php:425
 msgid "Paid renewals without extension"
 msgstr ""
 
@@ -2728,7 +2736,7 @@ msgid "Unused expired download grants"
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1160
-#: src/Settings/Texts.php:423
+#: src/Settings/Texts.php:427
 msgid "License products without a plan"
 msgstr ""
 
@@ -2741,7 +2749,7 @@ msgid "These active plans grant entitlements that their catalog file marks as pl
 msgstr ""
 
 #: src/Admin/Diagnostics.php:1163
-#: src/Settings/Texts.php:426
+#: src/Settings/Texts.php:430
 msgid "Paid orders without their licenses"
 msgstr ""
 
@@ -3284,127 +3292,135 @@ msgid "New key issued"
 msgstr ""
 
 #: src/Admin/Format.php:286
-msgid "Key email sent again"
+msgid "License key shown in the customer account"
 msgstr ""
 
 #: src/Admin/Format.php:287
-msgid "Owner changed"
+msgid "Hourly limit of shown license keys reached"
 msgstr ""
 
 #: src/Admin/Format.php:288
-msgid "Cancelled for the end of the term"
+msgid "Key email sent again"
 msgstr ""
 
 #: src/Admin/Format.php:289
-msgid "Cancellation withdrawn"
+msgid "Owner changed"
 msgstr ""
 
 #: src/Admin/Format.php:290
-msgid "Automatic renewal switched on"
+msgid "Cancelled for the end of the term"
 msgstr ""
 
 #: src/Admin/Format.php:291
-msgid "Automatic renewal switched off"
+msgid "Cancellation withdrawn"
 msgstr ""
 
 #: src/Admin/Format.php:292
-msgid "Renewal paid"
+msgid "Automatic renewal switched on"
 msgstr ""
 
 #: src/Admin/Format.php:293
+msgid "Automatic renewal switched off"
+msgstr ""
+
+#: src/Admin/Format.php:294
+msgid "Renewal paid"
+msgstr ""
+
+#: src/Admin/Format.php:295
 #: src/Admin/LicenseListTable.php:350
 msgid "Renewal payment failed"
 msgstr ""
 
-#: src/Admin/Format.php:294
+#: src/Admin/Format.php:296
 #: src/Admin/LicenseListTable.php:348
 msgid "Renewal needs review"
 msgstr ""
 
-#: src/Admin/Format.php:295
+#: src/Admin/Format.php:297
 msgid "Reviewed renewal booked"
 msgstr ""
 
-#: src/Admin/Format.php:296
+#: src/Admin/Format.php:298
 msgid "Renewal review closed"
 msgstr ""
 
-#: src/Admin/Format.php:297
+#: src/Admin/Format.php:299
 msgid "Renewal refunded"
 msgstr ""
 
-#: src/Admin/Format.php:298
+#: src/Admin/Format.php:300
 msgid "Renewal cancelled"
 msgstr ""
 
-#: src/Admin/Format.php:299
+#: src/Admin/Format.php:301
 msgid "Manual renewal started"
 msgstr ""
 
-#: src/Admin/Format.php:300
+#: src/Admin/Format.php:302
 msgid "Manual renewal paid"
 msgstr ""
 
-#: src/Admin/Format.php:301
+#: src/Admin/Format.php:303
 msgid "Site activated"
 msgstr ""
 
-#: src/Admin/Format.php:302
+#: src/Admin/Format.php:304
 msgid "Site deactivated"
 msgstr ""
 
-#: src/Admin/Format.php:303
+#: src/Admin/Format.php:305
 #: src/Client/Messages.php:235
 msgid "Site address changed"
 msgstr ""
 
-#: src/Admin/Format.php:304
-#: src/Admin/Format.php:305
+#: src/Admin/Format.php:306
+#: src/Admin/Format.php:307
 msgid "Site moved to another license"
 msgstr ""
 
-#: src/Admin/Format.php:306
+#: src/Admin/Format.php:308
 msgid "Site taken over from another license"
 msgstr ""
 
-#: src/Admin/Format.php:307
+#: src/Admin/Format.php:309
 msgid "Chargeback received"
 msgstr ""
 
-#: src/Admin/Format.php:308
+#: src/Admin/Format.php:310
 msgid "Partial refund: please review"
 msgstr ""
 
-#: src/Admin/Format.php:309
+#: src/Admin/Format.php:311
 msgid "Payment method changed"
 msgstr ""
 
-#: src/Admin/Format.php:310
+#: src/Admin/Format.php:312
 msgid "Package downloaded"
 msgstr ""
 
-#: src/Admin/Format.php:311
+#: src/Admin/Format.php:313
 msgid "Settings changed"
 msgstr ""
 
-#: src/Admin/Format.php:312
+#: src/Admin/Format.php:314
 msgid "Licenses exported"
 msgstr ""
 
-#: src/Admin/Format.php:313
+#: src/Admin/Format.php:315
 msgid "Audit log exported"
 msgstr ""
 
-#: src/Admin/Format.php:314
+#: src/Admin/Format.php:316
 msgid "Personal data erased"
 msgstr ""
 
-#: src/Admin/Format.php:315
+#: src/Admin/Format.php:317
 msgid "License anonymized"
 msgstr ""
 
 #. translators: %s: site timezone, for example Europe/Berlin or +02:00.
-#: src/Admin/Format.php:355
+#: src/Admin/Format.php:357
 #, php-format
 msgid "Date (%s)"
 msgstr ""
@@ -5340,7 +5356,7 @@ msgid "Off. Ended licenses stay linked to the customer account until an erasure 
 msgstr ""
 
 #: src/Admin/Settings.php:1310
-#: src/Settings/Texts.php:475
+#: src/Settings/Texts.php:479
 #: src/Webhooks/Admin.php:195
 msgid "Off"
 msgstr ""
@@ -10305,282 +10321,290 @@ msgid "Off (default): the license page of the customer account shows every licen
 msgstr ""
 
 #: src/Settings/Texts.php:323
-msgid "Consent to the immediate start (right of withdrawal)"
+msgid "License keys shown per hour and account"
 msgstr ""
 
 #: src/Settings/Texts.php:324
-msgid "Whether the checkout asks the customer to agree that the license is provided before the withdrawal period ends. \"Automatic\" (default) asks unless Germanized or German Market is active, because these plugins ask themselves."
+msgid "Only with \"Show the license key only on request\": how many license keys one customer account may show per hour. Default: 30; 0 = no limit. Over the limit the page answers with a message instead of the key (HTTP 429) until the next full hour. A co-user is counted on their own account. Every key that is shown is written to the audit log with the account, the license and the time, never with the key."
 msgstr ""
 
 #: src/Settings/Texts.php:327
-msgid "The consent is required to buy"
+msgid "Consent to the immediate start (right of withdrawal)"
 msgstr ""
 
 #: src/Settings/Texts.php:328
-msgid "On (default): a license can only be bought with the consent. Off: the box is optional and only recorded when ticked; the customer then keeps the right of withdrawal."
+msgid "Whether the checkout asks the customer to agree that the license is provided before the withdrawal period ends. \"Automatic\" (default) asks unless Germanized or German Market is active, because these plugins ask themselves."
 msgstr ""
 
 #: src/Settings/Texts.php:331
-msgid "Wording of the withdrawal consent"
+msgid "The consent is required to buy"
 msgstr ""
 
 #: src/Settings/Texts.php:332
-msgid "Text next to the checkbox. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored with the order as proof."
+msgid "On (default): a license can only be bought with the consent. Off: the box is optional and only recorded when ticked; the customer then keeps the right of withdrawal."
 msgstr ""
 
 #: src/Settings/Texts.php:335
-msgid "Cancellation page: requests per hour"
+msgid "Wording of the withdrawal consent"
 msgstr ""
 
 #: src/Settings/Texts.php:336
-msgid "How many cancellation requests the public cancellation page (shortcode [wplc_cancel]) accepts per hour, counted per visitor address, per license reference and, for order numbers, per email address. Default: 5. The page itself is shown where you place the shortcode. Whether it meets a legal requirement for a cancellation button in your country is for you to check."
+msgid "Text next to the checkbox. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored with the order as proof."
 msgstr ""
 
 #: src/Settings/Texts.php:339
-msgid "Wording of the consent to automatic renewal"
+msgid "Cancellation page: requests per hour"
 msgstr ""
 
 #: src/Settings/Texts.php:340
-msgid "Text next to the checkbox for automatic renewal, in the classic and in the block checkout. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored as proof of the consent."
+msgid "How many cancellation requests the public cancellation page (shortcode [wplc_cancel]) accepts per hour, counted per visitor address, per license reference and, for order numbers, per email address. Default: 5. The page itself is shown where you place the shortcode. Whether it meets a legal requirement for a cancellation button in your country is for you to check."
 msgstr ""
 
 #: src/Settings/Texts.php:343
-msgid "Keep the audit log for"
+msgid "Wording of the consent to automatic renewal"
 msgstr ""
 
 #: src/Settings/Texts.php:344
-msgid "Days after which entries of the audit log are deleted. Default: 730. 0 = never delete."
+msgid "Text next to the checkbox for automatic renewal, in the classic and in the block checkout. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored as proof of the consent."
 msgstr ""
 
 #: src/Settings/Texts.php:347
-msgid "Keep processed payment events for"
+msgid "Keep the audit log for"
 msgstr ""
 
 #: src/Settings/Texts.php:348
-msgid "Days after which payment events that were processed completely are deleted. Default: 180. 0 = never delete."
+msgid "Days after which entries of the audit log are deleted. Default: 730. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:351
-msgid "Keep unresolved payment events for"
+msgid "Keep processed payment events for"
 msgstr ""
 
 #: src/Settings/Texts.php:352
-msgid "Days after which payment events that still need work are deleted. Default: 730. 0 = never delete."
+msgid "Days after which payment events that were processed completely are deleted. Default: 180. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:355
-msgid "Keep deactivated sites of ended licenses for"
+msgid "Keep unresolved payment events for"
 msgstr ""
 
 #: src/Settings/Texts.php:356
-msgid "Days after which deactivated installations of ended licenses are deleted. Default: 365. 0 = never delete."
+msgid "Days after which payment events that still need work are deleted. Default: 730. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:359
-msgid "Keep deactivated sites of running licenses for"
+msgid "Keep deactivated sites of ended licenses for"
 msgstr ""
 
 #: src/Settings/Texts.php:360
-msgid "Days after which deactivated installations of running licenses are deleted. Default: 365. 0 = never delete."
+msgid "Days after which deactivated installations of ended licenses are deleted. Default: 365. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:363
-msgid "Switch off sites of an ended license after"
+msgid "Keep deactivated sites of running licenses for"
 msgstr ""
 
 #: src/Settings/Texts.php:364
-msgid "Days after the paid period of an expired license at which its still active installations are deactivated. Default: 30. 0 = never."
+msgid "Days after which deactivated installations of running licenses are deleted. Default: 365. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:367
-msgid "Keep the email log for"
+msgid "Switch off sites of an ended license after"
 msgstr ""
 
 #: src/Settings/Texts.php:368
-msgid "Days after which entries of the notification log are deleted. Default: 730. 0 = never delete."
+msgid "Days after the paid period of an expired license at which its still active installations are deactivated. Default: 30. 0 = never."
 msgstr ""
 
 #: src/Settings/Texts.php:371
-msgid "Detach ended licenses from the customer after"
+msgid "Keep the email log for"
 msgstr ""
 
 #: src/Settings/Texts.php:372
-msgid "Days after the end of a license at which the owner, the payment token reference and the installations are removed. Counted from the end of the calendar year in which the license ended. Default: 3650 (ten years, the technical default so far). 0 = never."
+msgid "Days after which entries of the notification log are deleted. Default: 730. 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:375
-msgid "Keep proof of renewal consent for"
+msgid "Detach ended licenses from the customer after"
 msgstr ""
 
 #: src/Settings/Texts.php:376
-msgid "Days after which the proof of a consent to automatic renewal is deleted, once its license has ended. Counted from the end of the calendar year of the consent. Default: 3650 (ten years, the technical default so far). 0 = never delete."
+msgid "Days after the end of a license at which the owner, the payment token reference and the installations are removed. Counted from the end of the calendar year in which the license ended. Default: 3650 (ten years, the technical default so far). 0 = never."
 msgstr ""
 
 #: src/Settings/Texts.php:379
-msgid "Keep the webhook delivery log for"
+msgid "Keep proof of renewal consent for"
 msgstr ""
 
 #: src/Settings/Texts.php:380
-msgid "Days after which entries of the delivery log of the outgoing webhooks (event, body with record IDs, status code, error) are deleted. Default: 30. 0 = never delete by age; in any case at most the newest 100 entries per endpoint are kept."
+msgid "Days after which the proof of a consent to automatic renewal is deleted, once its license has ended. Counted from the end of the calendar year of the consent. Default: 3650 (ten years, the technical default so far). 0 = never delete."
 msgstr ""
 
 #: src/Settings/Texts.php:383
-msgid "Support email address"
+msgid "Keep the webhook delivery log for"
 msgstr ""
 
 #: src/Settings/Texts.php:384
-msgid "Address that license emails, the customer account and the cancellation page name for questions. Empty (default) = the sender address of the WooCommerce emails, else the address of the site administrator."
+msgid "Days after which entries of the delivery log of the outgoing webhooks (event, body with record IDs, status code, error) are deleted. Default: 30. 0 = never delete by age; in any case at most the newest 100 entries per endpoint are kept."
 msgstr ""
 
 #: src/Settings/Texts.php:387
+msgid "Support email address"
+msgstr ""
+
+#: src/Settings/Texts.php:388
+msgid "Address that license emails, the customer account and the cancellation page name for questions. Empty (default) = the sender address of the WooCommerce emails, else the address of the site administrator."
+msgstr ""
+
+#: src/Settings/Texts.php:391
 #: templates/wplc-cancel.php:61
 msgid "Support page"
 msgstr ""
 
-#: src/Settings/Texts.php:388
+#: src/Settings/Texts.php:392
 msgid "Optional address of your support or contact page (https://…). The customer account and the cancellation page link to it next to the support address. Empty (default) = no link."
 msgstr ""
 
-#: src/Settings/Texts.php:391
+#: src/Settings/Texts.php:395
 msgid "Send health alerts to"
 msgstr ""
 
-#: src/Settings/Texts.php:392
+#: src/Settings/Texts.php:396
 msgid "Email addresses, separated by commas, that get a message when a figure of the diagnostics page reaches its alert threshold (for example failed background jobs or rejected webhooks). At most one collected email per day. Empty (default) = no email; the alerts are then only available to code (action wplc/health_alert)."
 msgstr ""
 
-#: src/Settings/Texts.php:396
+#: src/Settings/Texts.php:400
 msgid "Remind to rotate keys after"
 msgstr ""
 
-#: src/Settings/Texts.php:397
+#: src/Settings/Texts.php:401
 msgid "Months after which the license key secret, the installation secret encryption key and the response signing key should be replaced. A key that is older is shown on the diagnostics page, raises the health figure \"Keys due for rotation\" and a notice for administrators. Default: 0 = no reminder. The age counts from the day this server first saw the key (keys carry no date of their own; for keys that existed before, from the first day after the update that added this setting). Replacing a key stays a task for wp-config.php and WP-CLI."
 msgstr ""
 
-#: src/Settings/Texts.php:400
+#: src/Settings/Texts.php:404
 msgid "Verbose log"
 msgstr ""
 
-#: src/Settings/Texts.php:401
+#: src/Settings/Texts.php:405
 msgid "Writes additional lines of the level debug to the WooCommerce log (source wp-license) to trace a problem. It switches itself off after the chosen time. Off (default). The constant WPLC_DEBUG in wp-config.php switches it on permanently."
 msgstr ""
 
-#: src/Settings/Texts.php:404
+#: src/Settings/Texts.php:408
 msgid "When the plugin is deleted"
 msgstr ""
 
-#: src/Settings/Texts.php:405
+#: src/Settings/Texts.php:409
 msgid "Keep (default): licenses, activations, renewals, the audit log and the settings stay in the database when the plugin is deleted, because they are business records. Delete: the tables and options of the plugin are removed for good when it is deleted; uploaded packages and order data are never removed. The constant WPLC_REMOVE_ALL_DATA in wp-config.php also deletes. Deleting cannot be undone; make a backup first."
 msgstr ""
 
-#: src/Settings/Texts.php:427
+#: src/Settings/Texts.php:431
 msgid "Failed background jobs (24 hours)"
 msgstr ""
 
-#: src/Settings/Texts.php:428
+#: src/Settings/Texts.php:432
 msgid "Problems with update packages"
 msgstr ""
 
-#: src/Settings/Texts.php:430
+#: src/Settings/Texts.php:434
 msgid "Keys due for rotation"
 msgstr ""
 
 #. translators: %s: name of a figure of the diagnostics page.
-#: src/Settings/Texts.php:444
+#: src/Settings/Texts.php:448
 #, php-format
 msgid "Alert from: %s"
 msgstr ""
 
 #. translators: %s: default threshold.
-#: src/Settings/Texts.php:447
+#: src/Settings/Texts.php:451
 #, php-format
 msgid "A health alert is raised when this figure of the diagnostics page reaches this number: the action wplc/health_alert fires and, with recipients above, the collected email is sent. Default: %s. 0 = never alert for this figure."
 msgstr ""
 
-#: src/Settings/Texts.php:470
+#: src/Settings/Texts.php:474
 msgid "Automatic: ask, unless Germanized or German Market is active"
 msgstr ""
 
-#: src/Settings/Texts.php:471
+#: src/Settings/Texts.php:475
 msgid "Always ask"
 msgstr ""
 
-#: src/Settings/Texts.php:472
+#: src/Settings/Texts.php:476
 msgid "Never ask"
 msgstr ""
 
-#: src/Settings/Texts.php:476
+#: src/Settings/Texts.php:480
 msgid "On for 24 hours"
 msgstr ""
 
-#: src/Settings/Texts.php:477
+#: src/Settings/Texts.php:481
 msgid "On for 7 days"
 msgstr ""
 
-#: src/Settings/Texts.php:480
+#: src/Settings/Texts.php:484
 msgid "Keep all data"
 msgstr ""
 
-#: src/Settings/Texts.php:481
+#: src/Settings/Texts.php:485
 msgid "Delete tables and options"
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:503
+#: src/Settings/Texts.php:507
 #, php-format
 msgid "\"%s\" was not changed: enter a whole number."
 msgstr ""
 
 #. translators: 1: name of a setting, 2: smallest value, 3: largest value.
-#: src/Settings/Texts.php:506
+#: src/Settings/Texts.php:510
 #, php-format
 msgid "\"%1$s\" was not changed: enter whole numbers from %2$s to %3$s."
 msgstr ""
 
 #. translators: 1: name of a setting, 2: largest number of entries.
-#: src/Settings/Texts.php:509
+#: src/Settings/Texts.php:513
 #, php-format
 msgid "\"%1$s\" was not changed: at most %2$s entries are possible."
 msgstr ""
 
 #. translators: 1: name of a setting, 2: largest number of characters.
-#: src/Settings/Texts.php:512
+#: src/Settings/Texts.php:516
 #, php-format
 msgid "\"%1$s\" was not changed: the text is longer than %2$s characters."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:515
+#: src/Settings/Texts.php:519
 #, php-format
 msgid "\"%s\" was not changed: enter valid email addresses."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:518
+#: src/Settings/Texts.php:522
 #, php-format
 msgid "\"%s\" was not changed: enter an address that starts with https://."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:521
+#: src/Settings/Texts.php:525
 #, php-format
 msgid "\"%s\" was not changed: enter four characters, a letter followed by letters or digits, for example ACME."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:524
+#: src/Settings/Texts.php:528
 #, php-format
 msgid "\"%s\" was not changed: licenses were already issued with the current value, and their keys would stop working."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:528
+#: src/Settings/Texts.php:532
 #, php-format
 msgid "\"%s\" was not changed: at least one entry is not valid. Enter one entry per line, lowercase letters, digits, dots and hyphens only."
 msgstr ""
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:532
+#: src/Settings/Texts.php:536
 #, php-format
 msgid "\"%s\" was not changed: the value is not valid."
 msgstr ""

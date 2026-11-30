@@ -8,6 +8,7 @@
 namespace WPLC\Account;
 
 use WPLC\Admin\Format;
+use WPLC\Api\V1\Authenticator;
 use WPLC\Infrastructure\Database\Schema;
 use WPLC\License\ActivationTransfer;
 use WPLC\License\AuditLog;
@@ -98,6 +99,22 @@ final class CustomerPortal {
 	 * @var array<int,bool>
 	 */
 	private static $revealed = array();
+
+	/**
+	 * Seconds until the account may ask for a key again, when this request was refused by the hourly limit; 0 otherwise.
+	 *
+	 * @var int
+	 */
+	private static $reveal_retry_after = 0;
+
+	/** Audit action: a customer asked for a license key in the account and got it. */
+	public const AUDIT_KEY_SHOWN = 'license_key_shown';
+
+	/** Audit action: an account reached the hourly limit of shown license keys (once per hour and account). */
+	public const AUDIT_KEY_LIMITED = 'license_key_show_limited';
+
+	/** Default of the setting "License keys shown per hour and account". */
+	public const DEFAULT_KEY_REVEALS_PER_HOUR = 30;
 
 	/**
 	 * Register endpoint, menu, renderer and form handlers.
@@ -433,6 +450,14 @@ final class CustomerPortal {
 			wc_print_notices();
 		}
 		self::print_fallback_notice();
+		if ( self::reveal_limited() ) {
+			// UEB-12: this request asked for a key and the hourly limit of the account refused it.
+			if ( function_exists( 'wc_print_notice' ) ) {
+				wc_print_notice( esc_html( self::reveal_limited_message() ), 'error' );
+			} else {
+				echo '<p role="alert">' . esc_html( self::reveal_limited_message() ) . '</p>';
+			}
+		}
 		// B-139: an invitation link that was opened (accepting it needs a click and a nonce).
 		LicenseSharing::render_invitation_prompt();
 
@@ -1098,8 +1123,13 @@ final class CustomerPortal {
 		switch ( $action ) {
 			case 'wplc_show_key':
 				// UEB-12: no redirect. The page of this very request shows the key, and only this one.
-				if ( ! self::reveal_key( $object ) ) {
+				$shown = self::request_key( $object );
+				if ( 'not_found' === $shown ) {
 					self::finish( 'license_not_found' );
+				}
+				if ( 'limited' === $shown ) {
+					// The page of this request answers with 429 and the message instead of the key.
+					add_action( 'template_redirect', array( self::class, 'send_reveal_limited_headers' ), 0 );
 				}
 				break;
 
@@ -1157,6 +1187,112 @@ final class CustomerPortal {
 		self::$revealed[ $license_id ] = true;
 
 		return true;
+	}
+
+	/**
+	 * Answer the form "Show license key" of one license (UEB-12).
+	 *
+	 * With the setting "Show the license key only on request" every key that is handed out is
+	 * written to the audit log (who, which license, when; never the key) and counted per account
+	 * and hour. Over the limit no key is handed out. Without the setting the page shows every key
+	 * anyway: nothing is counted or recorded.
+	 *
+	 * @param int $license_id License ID.
+	 * @return string `shown`, `not_found` (not visible to the current user) or `limited`.
+	 */
+	public static function request_key( int $license_id ): string {
+		global $wpdb;
+
+		if ( ! self::key_on_request() ) {
+			return self::reveal_key( $license_id ) ? 'shown' : 'not_found';
+		}
+		$user_id = get_current_user_id();
+		$tables  = Schema::table_names();
+		$license = $license_id > 0 ? $wpdb->get_row( $wpdb->prepare( 'SELECT id, customer_id FROM %i WHERE id = %d LIMIT 1', $tables['licenses'], $license_id ), ARRAY_A ) : null;
+		if ( ! is_array( $license ) || ! LicenseMembers::can_view( $license, $user_id ) ) {
+			return 'not_found';
+		}
+
+		$limit = self::key_reveals_per_hour();
+		if ( $limit > 0 ) {
+			// Atomic hourly counter per account, in the same store as the limits of the API. A co-user has a counter of their own.
+			$hits = Authenticator::increment_bucket( Authenticator::limiter_hash( 'account-key-reveal', (string) $user_id ), gmdate( 'Y-m-d H:00:00' ) );
+			if ( false === $hits || $hits > $limit ) {
+				self::$reveal_retry_after = max( 1, HOUR_IN_SECONDS - ( time() % HOUR_IN_SECONDS ) );
+				if ( $hits === $limit + 1 ) {
+					AuditLog::record( self::AUDIT_KEY_LIMITED, 'license', $license_id, 'The account reached the hourly limit of license keys shown in the customer account.', null, array( 'limit_per_hour' => $limit ), $user_id );
+				}
+
+				return 'limited';
+			}
+		}
+
+		self::$revealed[ $license_id ] = true;
+		AuditLog::record( self::AUDIT_KEY_SHOWN, 'license', $license_id, 'License key shown in the customer account on request.', null, array( 'role' => (int) $license['customer_id'] === $user_id ? 'owner' : 'co-user' ), $user_id );
+
+		return 'shown';
+	}
+
+	/**
+	 * How many license keys one account may ask for per hour (UEB-12); 0 = no limit.
+	 *
+	 * @return int
+	 */
+	public static function key_reveals_per_hour(): int {
+		/**
+		 * Filter how many license keys one customer account may show per hour; 0 = no limit (since 0.2.0, UEB-12).
+		 *
+		 * Counts only while the setting "Show the license key only on request" is on. Wins over
+		 * the setting; a co-user is counted on their own account.
+		 *
+		 * @since 0.2.0
+		 *
+		 * @param int $limit   Keys per hour and account; 0 = no limit. Default: the setting "License keys shown per hour and account" (30).
+		 * @param int $user_id The account that asks.
+		 */
+		return max( 0, (int) apply_filters( 'wplc_account_key_reveals_per_hour', \WPLC\Settings\Registry::int( 'account_key_reveals_per_hour' ), get_current_user_id() ) );
+	}
+
+	/**
+	 * Whether this request asked for a key and was refused by the hourly limit.
+	 *
+	 * @return bool
+	 */
+	public static function reveal_limited(): bool {
+		return self::$reveal_retry_after > 0;
+	}
+
+	/**
+	 * Answer a refused request with HTTP 429 and the time to wait (hook `template_redirect`).
+	 *
+	 * @return void
+	 */
+	public static function send_reveal_limited_headers(): void {
+		if ( ! self::reveal_limited() || headers_sent() ) {
+			return;
+		}
+		status_header( 429 );
+		header( 'Retry-After: ' . self::$reveal_retry_after );
+	}
+
+	/**
+	 * Message for a request the hourly limit refused.
+	 *
+	 * @return string
+	 */
+	public static function reveal_limited_message(): string {
+		$minutes = max( 1, (int) ceil( self::$reveal_retry_after / MINUTE_IN_SECONDS ) );
+
+		return sprintf(
+			/* translators: %d: number of minutes */
+			_n(
+				'The license key was not shown: this account has asked for license keys too often within one hour. Please try again in about %d minute.',
+				'The license key was not shown: this account has asked for license keys too often within one hour. Please try again in about %d minutes.',
+				$minutes,
+				'wp-license'
+			),
+			$minutes
+		);
 	}
 
 	/**

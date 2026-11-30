@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Added (30 Nov 2026: the five proposals of the check on a real site)
+
+Evidence per point in `docs/TODO.md` ("Vorschläge der Nachprüfung, gebaut am 30.11.2026").
+
+- **Customer account, "Show the license key only on request": every shown key is in the audit log, and an account can show only so many per hour (UEB-12).** While the setting is on, each key that is handed out is written to the audit log as `license_key_shown` with the account that asked, the license, the time and `owner` or `co-user`, never with the key. One account can show 30 keys per hour (new setting **License keys shown per hour and account**, 0 to 1000, 0 = no limit; the new filter `wplc_account_key_reveals_per_hour` wins); a co-user is counted on their own account. Over the limit the page answers with HTTP 429, `Retry-After` and a message instead of the key, with and without JavaScript, and the first refused request of an hour is logged as `license_key_show_limited`. The entries follow the export and erasure rules of the audit log. With the setting off (default) nothing is counted or recorded. No schema step: the counter uses the existing `request_limits` table.
+
 ### Fixed (30 Nov 2026: check of the four slices of that day on a real site)
 
 Found by running what the builders of pull requests 62 to 65 could not run: a real site (WordPress 7.1.5, WooCommerce 11.3.0, PHP 8.5.13, MariaDB 12.3.3) updated from the package of `ea395a14`, WP-CLI sessions, parallel requests, Chromium. Evidence per point in `docs/TODO.md` ("Nachprüfung auf einer echten Website").
