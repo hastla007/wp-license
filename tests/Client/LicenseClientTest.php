@@ -704,16 +704,24 @@ final class LicenseClientTest extends TestCase {
 		$this->assertIsArray( $client->activate( self::KEY ) );
 		$this->assertSame( array( 'https://license.example/wp-json/wplc/v1/activations', 'https://license-2.example/wp-json/wplc/v1/activations' ), array_column( $server->requests, 'url' ) );
 
-		// Signed requests take the same way.
+		// Since 2.5.0 the address that answered is asked first: the first address is not asked again.
 		$server->requests = array();
-		$server->queue    = array( $foreign );
+		$server->hosts    = array( 'license.example' => $foreign );
 		$this->assertIsArray( $client->check_entitlements() );
-		$this->assertCount( 2, $server->requests );
-		$this->assertSame( 'https://license-2.example/wp-json/wplc/v1/entitlements/check', $server->requests[1]['url'] );
+		$this->assertSame( array( 'https://license-2.example/wp-json/wplc/v1/entitlements/check' ), array_column( $server->requests, 'url' ) );
 
-		// No address serves the API: the answer of the first one is reported, as without a fallback.
+		// Signed requests take the same way as the activation when nothing is remembered.
+		unset( $this->kit->store->data['test_addon_license_route'] );
 		$server->requests = array();
-		$server->queue    = array( $foreign, WPLC_Test_Server::json( 502, '<html><body>Bad gateway</body></html>', array( 'content-type' => 'text/html' ) ) );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'https://license.example/wp-json/wplc/v1/entitlements/check', 'https://license-2.example/wp-json/wplc/v1/entitlements/check' ), array_column( $server->requests, 'url' ) );
+
+		// No address serves the API: the answer of the first configured one is reported, as without a fallback.
+		$server->requests = array();
+		$server->hosts    = array(
+			'license.example'   => $foreign,
+			'license-2.example' => WPLC_Test_Server::json( 502, '<html><body>Bad gateway</body></html>', array( 'content-type' => 'text/html' ) ),
+		);
 		$result           = $client->check_entitlements();
 		$this->assertSame( $expected, $result->get_error_code() );
 		$this->assertSame( $foreign['response']['code'], $result->get_error_data()['status'] );
@@ -721,8 +729,12 @@ final class LicenseClientTest extends TestCase {
 
 		// The first address is down and the second answers as something else: that answer is reported.
 		$server->requests = array();
-		$server->queue    = array( new WP_Error( 'http_request_failed', 'down' ), $foreign );
+		$server->hosts    = array(
+			'license.example'   => new WP_Error( 'http_request_failed', 'down' ),
+			'license-2.example' => $foreign,
+		);
 		$this->assertSame( $expected, $client->check_entitlements()->get_error_code() );
+		$this->assertCount( 2, $server->requests );
 
 		// Without a further address nothing changes.
 		$single                    = new WPLC_Client_Test_Kit();
@@ -730,6 +742,7 @@ final class LicenseClientTest extends TestCase {
 		$single->server->queue[]   = $foreign;
 		$this->assertSame( $expected, $only->activate( self::KEY )->get_error_code() );
 		$this->assertCount( 1, $single->server->requests );
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $single->store->data );
 	}
 
 	/**
@@ -758,6 +771,216 @@ final class LicenseClientTest extends TestCase {
 			$this->assertTrue( is_wp_error( $client->check_entitlements() ) );
 			$this->assertCount( 1, $server->requests, 'A refusal of the license server is not asked again somewhere else.' );
 		}
+	}
+
+	// ------------------------------------------------------------------
+	// 2.5.0: the address that answered last is asked first.
+	// ------------------------------------------------------------------
+
+	/**
+	 * Hosts of the requests the test server received, in order.
+	 *
+	 * @return string[]
+	 */
+	private function asked(): array {
+		$hosts = array();
+		foreach ( $this->kit->server->requests as $request ) {
+			$hosts[] = (string) parse_url( $request['url'], PHP_URL_HOST );
+		}
+		$this->kit->server->requests = array();
+
+		return $hosts;
+	}
+
+	public function test_route_the_address_that_answered_last_is_asked_first(): void {
+		$client = $this->kit->client( array( 'fallback_urls' => array( 'https://license-2.example', 'https://license-3.example' ) ) );
+		$server = $this->kit->server;
+		$store  = $this->kit->store;
+		$down   = new WP_Error( 'http_request_failed', 'Connection timed out' );
+
+		// The first address is dead: the activation pays for it once.
+		$server->hosts = array( 'license.example' => $down );
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->assertSame( array( 'license.example', 'license-2.example' ), $this->asked() );
+		$route = $store->data['test_addon_license_route'];
+		$this->assertSame( array( 'list', 'use', 'primary_at', 'redirect' ), array_keys( $route ) );
+		$this->assertSame( 1, $route['use'] );
+		$this->assertSame( $this->kit->now, $route['primary_at'] );
+		$this->assertSame( -1, $route['redirect'] );
+		$this->assertStringNotContainsString( 'license', (string) json_encode( $route ), 'Positions in the configured list, never an address.' );
+		$this->assertSame( 'license-2.example', $client->server_host_in_use() );
+		$this->assertSame( 'license.example', $client->server_host() );
+
+		// Every later request, also from a new instance (the next page view or cron run): the dead address is not asked.
+		$store->writes = array();
+		for ( $i = 0; $i < 5; $i++ ) {
+			$this->kit->advance( 3600 );
+			$fresh = $this->kit->client( array( 'fallback_urls' => array( 'https://license-2.example', 'https://license-3.example' ) ) );
+			$this->assertIsArray( $fresh->check_entitlements() );
+			$this->assertIsArray( $fresh->check_update() );
+			$this->assertSame( array( 'license-2.example', 'license-2.example' ), $this->asked() );
+		}
+		$this->assertNotContains( 'test_addon_license_route', $store->writes, 'Nothing changed, nothing is written.' );
+	}
+
+	public function test_route_the_first_address_is_tried_again_once_a_day(): void {
+		$args   = array( 'fallback_urls' => array( 'https://license-2.example' ) );
+		$client = $this->kit->client( $args );
+		$server = $this->kit->server;
+		$store  = $this->kit->store;
+
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->asked();
+		$since = $this->kit->now;
+
+		// One second before the day is over: still only the address that answers.
+		$this->kit->advance( LicenseClient::PRIMARY_RETRY_AFTER - 1 );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license-2.example' ), $this->asked() );
+		$this->assertSame( $since, $store->data['test_addon_license_route']['primary_at'] );
+
+		// The day is over and the first address is still dead: asked once, then again not for a day.
+		$this->kit->advance( 1 );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license.example', 'license-2.example' ), $this->asked() );
+		$this->assertSame( $this->kit->now, $store->data['test_addon_license_route']['primary_at'] );
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->kit->advance( 7 * 3600 );
+			$this->assertIsArray( $client->check_entitlements() );
+			$this->assertSame( array( 'license-2.example' ), $this->asked() );
+		}
+
+		// The first address has recovered: the next daily try finds it, and it is the only one asked from then on.
+		$server->hosts = array();
+		$this->kit->advance( 3 * 3600 );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license.example' ), $this->asked() );
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $store->data, 'Nothing to remember while the configured first address answers.' );
+		$this->assertSame( 'license.example', $client->server_host_in_use() );
+		$this->kit->advance( 3600 );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license.example' ), $this->asked() );
+
+		// A clock that was set back does not keep the first address away for longer than a day.
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->asked();
+		$this->kit->advance( -30 * 86400 );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license.example', 'license-2.example' ), $this->asked() );
+	}
+
+	public function test_route_when_the_remembered_address_fails_the_configured_order_follows(): void {
+		$args   = array( 'fallback_urls' => array( 'https://license-2.example', 'https://license-3.example' ) );
+		$client = $this->kit->client( $args );
+		$server = $this->kit->server;
+		$store  = $this->kit->store;
+		$down   = new WP_Error( 'http_request_failed', 'down' );
+		$page   = WPLC_Test_Server::json( 200, '<html><body>Parked domain</body></html>', array( 'content-type' => 'text/html' ) );
+
+		$server->hosts = array( 'license.example' => $down, 'license-2.example' => $page );
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->assertSame( array( 'license.example', 'license-2.example', 'license-3.example' ), $this->asked() );
+		$this->assertSame( 2, $store->data['test_addon_license_route']['use'] );
+
+		// The remembered third address goes down, the first is back: configured order after it.
+		$this->kit->advance( 3600 );
+		$server->hosts = array( 'license-3.example' => $down );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license-3.example', 'license.example' ), $this->asked() );
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $store->data );
+
+		// The remembered address fails and so does the first: the second takes over and is remembered.
+		$server->hosts = array( 'license.example' => $down, 'license-2.example' => $page );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->asked();
+		$this->kit->advance( 3600 );
+		$server->hosts = array( 'license.example' => $down, 'license-3.example' => $page );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license-3.example', 'license.example', 'license-2.example' ), $this->asked() );
+		$this->assertSame( 1, $store->data['test_addon_license_route']['use'] );
+		$this->assertSame( $this->kit->now, $store->data['test_addon_license_route']['primary_at'] );
+
+		// Nothing answers: the error of a connection failure as before, and the remembered address stays.
+		$this->kit->advance( 3600 );
+		$server->hosts = array( 'license.example' => $down, 'license-2.example' => $down, 'license-3.example' => $down );
+		$this->assertSame( 'wplc_connection_failed', $client->check_entitlements()->get_error_code() );
+		$this->assertSame( array( 'license-2.example', 'license.example', 'license-3.example' ), $this->asked() );
+		$this->assertSame( 1, $store->data['test_addon_license_route']['use'] );
+	}
+
+	public function test_route_only_positions_of_the_configured_list_are_used(): void {
+		$args   = array( 'fallback_urls' => array( 'https://license-2.example' ) );
+		$client = $this->kit->client( $args );
+		$server = $this->kit->server;
+		$store  = $this->kit->store;
+
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->asked();
+		$valid = $store->data['test_addon_license_route'];
+
+		// A record that was changed in the database cannot send a request anywhere else.
+		foreach ( array( array( 'use' => 7 ), array( 'use' => -1 ), array( 'use' => '1' ), array( 'use' => 'https://evil.example' ), array( 'list' => 'x' ), array( 'primary_at' => 'never' ) ) as $change ) {
+			$store->data['test_addon_license_route'] = array_merge( $valid, $change );
+			$this->assertIsArray( $client->check_entitlements() );
+			foreach ( $this->asked() as $host ) {
+				$this->assertContains( $host, array( 'license.example', 'license-2.example' ) );
+			}
+		}
+		$store->data['test_addon_license_route'] = 'https://evil.example';
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertSame( array( 'license.example', 'license-2.example' ), $this->asked() );
+
+		// Another list of addresses (an update of the add-on with a new address): the record of the old list is ignored.
+		$store->data['test_addon_license_route'] = $valid;
+		$moved = $this->kit->client( array( 'fallback_urls' => array( 'https://license-9.example', 'https://license-2.example' ) ) );
+		$server->hosts = array();
+		$this->assertIsArray( $moved->check_entitlements() );
+		$this->assertSame( array( 'license.example' ), $this->asked() );
+		$this->assertSame( 'license.example', $moved->server_host_in_use() );
+		// When the first address of the new list fails, the record of the new list replaces the old one.
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ), 'license-9.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertIsArray( $moved->check_entitlements() );
+		$this->assertSame( array( 'license.example', 'license-9.example', 'license-2.example' ), $this->asked() );
+		$this->assertSame( 2, $store->data['test_addon_license_route']['use'] );
+		$this->assertNotSame( $valid['list'], $store->data['test_addon_license_route']['list'] );
+	}
+
+	public function test_route_with_one_address_nothing_is_read_or_stored(): void {
+		$client = $this->kit->client();
+		$store  = $this->kit->store;
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->kit->server->queue[] = new WP_Error( 'http_request_failed', 'down' );
+		$this->assertTrue( is_wp_error( $client->check_entitlements() ) );
+		$this->assertSame( 'license.example', $client->server_host_in_use() );
+
+		$this->assertNotContains( 'test_addon_license_route', $store->reads );
+		$this->assertNotContains( 'test_addon_license_route', $store->writes );
+		$this->assertTrue( $client->forget_route() );
+	}
+
+	public function test_route_the_signature_decides_also_at_the_remembered_address(): void {
+		$args   = array( 'fallback_urls' => array( 'https://license-2.example' ) );
+		$client = $this->kit->client( $args );
+		$server = $this->kit->server;
+
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->asked();
+
+		// Whoever answers at the remembered address without the key of the license server is not believed.
+		$forger                             = new WPLC_Test_Server( str_repeat( "\x09", 32 ) );
+		$forger->secrets                    = $server->secrets;
+		$server->hosts['license-2.example'] = static function ( array $request ) use ( $forger ) {
+			return WPLC_Test_Server::json( 200, $forger->envelope( $request, $forger->entitlement( array( 'license_status' => 'active', 'entitlements' => array( 'everything' => true ) ) ) ) );
+		};
+		$result = $client->check_entitlements();
+		$this->assertTrue( is_wp_error( $result ) );
+		$this->assertSame( 'wplc_server_signature_invalid', $result->get_error_code() );
+		$this->assertSame( array( 'license-2.example' ), $this->asked(), 'An answer in the form of the API is final, as before.' );
 	}
 
 	public function test_a108_rest_base_can_be_replaced(): void {

@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T17:02:53+00:00\n"
+"POT-Creation-Date: 2026-11-30T17:12:10+00:00\n"
 "PO-Revision-Date: 2026-11-24 08:35+0000\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -9292,184 +9292,184 @@ msgstr "Installations-ID (gekürzt)"
 msgid "License server"
 msgstr "Lizenzserver"
 
-#: src/Client/Messages.php:333
+#: src/Client/Messages.php:334
 msgid "Signature check"
 msgstr "Signaturprüfung"
 
-#: src/Client/Messages.php:334
+#: src/Client/Messages.php:335
 msgid "PHP sodium extension"
 msgstr "PHP-Erweiterung sodium"
 
-#: src/Client/Messages.php:335
+#: src/Client/Messages.php:336
 msgid "sodium_compat of WordPress (slower)"
 msgstr "sodium_compat von WordPress (langsamer)"
 
-#: src/Client/Messages.php:336
+#: src/Client/Messages.php:337
 msgid "not available: premium features stay off"
 msgstr "nicht verfügbar: Premiumfunktionen bleiben aus"
 
-#: src/Client/Messages.php:337
+#: src/Client/Messages.php:338
 msgid "Pinned server keys (fingerprints)"
 msgstr "Hinterlegte Serverschlüssel (Fingerabdrücke)"
 
-#: src/Client/Messages.php:338
+#: src/Client/Messages.php:339
 msgid "License client version"
 msgstr "Version des Lizenzclients"
 
-#: src/Client/Messages.php:339
+#: src/Client/Messages.php:340
 msgid "none"
 msgstr "keine"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:342
+#: src/Client/Messages.php:343
 #, php-format
 msgid "%s: the license check works"
 msgstr "%s: Die Lizenzprüfung funktioniert"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:344
+#: src/Client/Messages.php:345
 #, php-format
 msgid "%s: the last license check failed"
 msgstr "%s: Die letzte Lizenzprüfung ist fehlgeschlagen"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:346
+#: src/Client/Messages.php:347
 #, php-format
 msgid "%s: the license check is overdue"
 msgstr "%s: Die Lizenzprüfung ist überfällig"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:348
+#: src/Client/Messages.php:349
 #, php-format
 msgid "%s: the offline period of the license ends soon"
 msgstr "%s: Der Offline-Zeitraum der Lizenz endet bald"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:350
+#: src/Client/Messages.php:351
 #, php-format
 msgid "%s: the license is not checked for this address"
 msgstr "%s: Die Lizenz wird für diese Adresse nicht geprüft"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:352
+#: src/Client/Messages.php:353
 #, php-format
 msgid "%s: the license could not be verified"
 msgstr "%s: Die Lizenz konnte nicht geprüft werden"
 
 #. translators: %s: name of the add-on.
-#: src/Client/Messages.php:354
+#: src/Client/Messages.php:355
 #, php-format
 msgid "%s: the license of this site was released"
 msgstr "%s: Die Lizenz dieser Website wurde freigegeben"
 
 #. translators: 1: date and time of the last successful check, 2: date and time the offline period ends.
-#: src/Client/Messages.php:356
+#: src/Client/Messages.php:357
 #, php-format
 msgid "The license server confirmed the license on %1$s. The premium features stay available without a connection until %2$s; the check runs once a day."
 msgstr "Der Lizenzserver hat die Lizenz am %1$s bestätigt. Die Premiumfunktionen bleiben ohne Verbindung bis %2$s verfügbar; die Prüfung läuft einmal am Tag."
 
 #. translators: 1: error message, 2: date and time of the last successful check, 3: date and time the offline period ends, 4: host name of the license server.
-#: src/Client/Messages.php:358
+#: src/Client/Messages.php:359
 #, php-format
 msgid "The last check failed: %1$s Last successful check: %2$s. The premium features stay available until %3$s; the check is repeated automatically. If this persists, make sure that this site can reach %4$s."
 msgstr "Die letzte Prüfung ist fehlgeschlagen: %1$s Letzte erfolgreiche Prüfung: %2$s. Die Premiumfunktionen bleiben bis %3$s verfügbar; die Prüfung wird automatisch wiederholt. Wenn das so bleibt, prüfe bitte, ob deine Website %4$s erreichen kann."
 
 #. translators: 1: date and time of the last successful check, 2: date and time the offline period ends, 3: host name of the license server.
-#: src/Client/Messages.php:360
+#: src/Client/Messages.php:361
 #, php-format
 msgid "Last successful check: %1$s. The premium features stay available until %2$s, unless the license server confirms the license before then. Make sure that WP-Cron runs and that this site can reach %3$s, or check the license now."
 msgstr "Letzte erfolgreiche Prüfung: %1$s. Die Premiumfunktionen bleiben bis %2$s verfügbar, sofern der Lizenzserver die Lizenz nicht vorher bestätigt. Stelle sicher, dass WP-Cron läuft und diese Website %3$s erreichen kann, oder prüfe die Lizenz jetzt."
 
-#: src/Client/Messages.php:362
+#: src/Client/Messages.php:363
 msgid "Your license has expired. Renew it to receive this update."
 msgstr "Deine Lizenz ist abgelaufen. Verlängere sie, um dieses Update zu erhalten."
 
-#: src/Client/Messages.php:363
+#: src/Client/Messages.php:364
 msgid "Your license is suspended; updates are not available. Please contact support."
 msgstr "Deine Lizenz ist gesperrt; Updates sind nicht verfügbar. Bitte wende dich an den Support."
 
-#: src/Client/Messages.php:364
+#: src/Client/Messages.php:365
 msgid "Your license has been revoked; updates are not available."
 msgstr "Deine Lizenz wurde widerrufen; Updates sind nicht verfügbar."
 
-#: src/Client/Messages.php:365
+#: src/Client/Messages.php:366
 msgid "Your license is not active yet; updates become available once it is."
 msgstr "Deine Lizenz ist noch nicht aktiv; Updates sind verfügbar, sobald sie es ist."
 
-#: src/Client/Messages.php:366
+#: src/Client/Messages.php:367
 msgid "Your license is not active; updates are not available."
 msgstr "Deine Lizenz ist nicht aktiv; Updates sind nicht verfügbar."
 
-#: src/Client/Messages.php:367
+#: src/Client/Messages.php:368
 msgid "Enter your license key to receive updates."
 msgstr "Gib deinen Lizenzschlüssel ein, um Updates zu erhalten."
 
 #. translators: 1: version that cannot be installed, 2: list of unmet requirements.
-#: src/Client/Messages.php:369
+#: src/Client/Messages.php:370
 #, php-format
 msgid "Version %1$s is available but cannot be installed on this site: %2$s."
 msgstr "Version %1$s ist verfügbar, kann auf dieser Website aber nicht installiert werden: %2$s."
 
 #. translators: %s: version number.
-#: src/Client/Messages.php:371
+#: src/Client/Messages.php:372
 #, php-format
 msgid "PHP %s or newer is required"
 msgstr "PHP %s oder neuer ist erforderlich"
 
 #. translators: %s: version number.
-#: src/Client/Messages.php:373
+#: src/Client/Messages.php:374
 #, php-format
 msgid "WordPress %s or newer is required"
 msgstr "WordPress %s oder neuer ist erforderlich"
 
 #. translators: %s: version number.
-#: src/Client/Messages.php:375
+#: src/Client/Messages.php:376
 #, php-format
 msgid "version %s or newer of the free base plugin is required"
 msgstr "Version %s oder neuer des kostenlosen Basis-Plugins ist erforderlich"
 
-#: src/Client/Messages.php:376
+#: src/Client/Messages.php:377
 msgid "The update is no longer offered by the license server. Please check for updates again."
 msgstr "Das Update wird vom Lizenzserver nicht mehr angeboten. Bitte suche erneut nach Updates."
 
 #. translators: %s: reason.
-#: src/Client/Messages.php:378
+#: src/Client/Messages.php:379
 #, php-format
 msgid "The update could not be prepared: %s"
 msgstr "Das Update konnte nicht vorbereitet werden: %s"
 
-#: src/Client/Messages.php:379
+#: src/Client/Messages.php:380
 msgid "The downloaded update does not match the checksum signed by the license server and was deleted."
 msgstr "Das heruntergeladene Update passt nicht zur vom Lizenzserver signierten Prüfsumme und wurde gelöscht."
 
-#: src/Client/Messages.php:380
+#: src/Client/Messages.php:381
 msgid "The license server offered a package for another product."
 msgstr "Der Lizenzserver hat ein Paket für ein anderes Produkt angeboten."
 
-#: src/Client/Messages.php:381
+#: src/Client/Messages.php:382
 msgid "The update package does not contain this plugin and was not installed."
 msgstr "Das Update-Paket enthält dieses Plugin nicht und wurde nicht installiert."
 
-#: src/Client/Messages.php:382
+#: src/Client/Messages.php:383
 msgid "The update was offered over an insecure connection (not HTTPS) and was not downloaded."
 msgstr "Das Update wurde über eine unsichere Verbindung (nicht HTTPS) angeboten und nicht heruntergeladen."
 
 #. translators: %s: size limit in megabytes.
-#: src/Client/Messages.php:384
+#: src/Client/Messages.php:385
 #, php-format
 msgid "The update package is larger than %s MB and was not downloaded."
 msgstr "Das Update-Paket ist größer als %s MB und wurde nicht heruntergeladen."
 
-#: src/Client/Messages.php:385
+#: src/Client/Messages.php:386
 msgid "The download of the update was redirected too often and was stopped."
 msgstr "Der Download des Updates wurde zu oft weitergeleitet und daher abgebrochen."
 
-#: src/Client/Messages.php:387
+#: src/Client/Messages.php:388
 msgid "License check and updates"
 msgstr "Lizenzprüfung und Updates"
 
 #. translators: 1: name of the add-on, 2: host name of the license server.
-#: src/Client/Messages.php:389
+#: src/Client/Messages.php:390
 #, php-format
 msgid "%1$s checks its license and looks for updates at %2$s. When the license is activated, once a day and when an update is checked or downloaded, this site sends: its address (URL), an installation ID created by this site, the product key of the plugin, the type of environment (live, staging or development site), the license key (once, on activation), for a staging site the installation ID of its live site, and the versions of the plugin, of the base plugin, of WordPress and of PHP. The license server sees the IP address of this web server. No data about visitors or customers of this site is sent. Legal basis: our legitimate interest in the use of licensed software and in security updates (Art. 6(1)(f) GDPR)."
 msgstr "%1$s prüft seine Lizenz und sucht nach Updates bei %2$s. Bei der Aktivierung der Lizenz, einmal täglich und beim Prüfen oder Herunterladen eines Updates sendet diese Website: ihre Adresse (URL), eine von dieser Website erzeugte Installations-ID, den Produktschlüssel des Plugins, die Art der Umgebung (Live-, Staging- oder Entwicklungswebsite), den Lizenzschlüssel (einmalig bei der Aktivierung), bei einer Staging-Website die Installations-ID ihrer Live-Website sowie die Versionen des Plugins, des Basis-Plugins, von WordPress und von PHP. Der Lizenzserver sieht die IP-Adresse dieses Webservers. Es werden keine Daten über Besucher oder Kunden dieser Website gesendet. Rechtsgrundlage: unser berechtigtes Interesse an der Nutzung lizenzierter Software und an Sicherheitsupdates (Art. 6 Abs. 1 lit. f DSGVO)."
@@ -12007,3 +12007,7 @@ msgstr "Angezeigte Lizenzschlüssel je Stunde und Konto"
 #: src/Settings/Texts.php:324
 msgid "Only with \"Show the license key only on request\": how many license keys one customer account may show per hour. Default: 30; 0 = no limit. Over the limit the page answers with a message instead of the key (HTTP 429) until the next full hour. A co-user is counted on their own account. Every key that is shown is written to the audit log with the account, the license and the time, never with the key."
 msgstr "Nur mit „Lizenzschlüssel nur auf Anforderung anzeigen“: wie viele Lizenzschlüssel ein Kundenkonto je Stunde anzeigen darf. Standard: 30; 0 = keine Grenze. Über der Grenze antwortet die Seite bis zur nächsten vollen Stunde mit einer Meldung statt des Schlüssels (HTTP 429). Ein Mitnutzer wird auf seinem eigenen Konto gezählt. Jeder angezeigte Schlüssel wird mit Konto, Lizenz und Zeitpunkt ins Audit-Protokoll geschrieben, nie mit dem Schlüssel."
+
+#: src/Client/Messages.php:333
+msgid "License server address asked first"
+msgstr "Zuerst gefragte Adresse des Lizenzservers"

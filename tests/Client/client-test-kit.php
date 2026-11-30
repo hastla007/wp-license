@@ -205,6 +205,10 @@ foreach ( array( 'MINUTE_IN_SECONDS' => 60, 'HOUR_IN_SECONDS' => 3600, 'DAY_IN_S
 final class WPLC_Test_Store extends OptionStore {
 	/** @var array<string,mixed> */
 	public $data = array();
+	/** @var string[] Names read, in order. */
+	public $reads = array();
+	/** @var string[] Names written or deleted, in order. */
+	public $writes = array();
 	/** @var string */
 	public $site = 'https://shop.example';
 	/** @var bool Refuse every write. */
@@ -218,16 +222,19 @@ final class WPLC_Test_Store extends OptionStore {
 		return false;
 	}
 	public function get( string $name, $fallback = array() ) {
+		$this->reads[] = $name;
 		return array_key_exists( $name, $this->data ) ? $this->data[ $name ] : $fallback;
 	}
 	public function set( string $name, $value ): bool {
 		if ( $this->fail ) {
 			return false;
 		}
+		$this->writes[]      = $name;
 		$this->data[ $name ] = $value;
 		return true;
 	}
 	public function delete( string $name ): bool {
+		$this->writes[] = $name;
 		if ( $this->fail_delete ) {
 			return ! array_key_exists( $name, $this->data );
 		}
@@ -280,6 +287,8 @@ final class WPLC_Test_Server {
 	public $requests = array();
 	/** @var array<int,mixed> Scripted answers; each is used once, in order. */
 	public $queue = array();
+	/** @var array<string,mixed> Standing answers by host name (every request to that host), before the queue: 'ok', an answer, a WP_Error or a Closure. */
+	public $hosts = array();
 	/** @var array<string,string> installation_id => secret, learned from activations. */
 	public $secrets = array();
 	/** @var int */
@@ -318,7 +327,12 @@ final class WPLC_Test_Server {
 				'timeout' => $args['timeout'],
 			);
 			$this->requests[] = $request;
-			$answer           = empty( $this->queue ) ? 'ok' : array_shift( $this->queue );
+			$host             = (string) parse_url( $url, PHP_URL_HOST );
+			if ( array_key_exists( $host, $this->hosts ) ) {
+				$answer = $this->hosts[ $host ];
+			} else {
+				$answer = empty( $this->queue ) ? 'ok' : array_shift( $this->queue );
+			}
 			if ( $answer instanceof Closure ) {
 				$answer = $answer( $request, $this );
 			}

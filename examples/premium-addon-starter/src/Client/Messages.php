@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/Messages.php
- * (source sha256 db6cd4ecbfabd44b1c6128d9542939afb52de47669270430d5f1870abcc17368). Do not edit: change the server copy and re-vendor.
+ * (source sha256 f421c8719afe1df2631edd5dccaa3a4eaa07d4bcfa774d091c4e95e68731b287). Do not edit: change the server copy and re-vendor.
  *
  * Texts of the license client, by code.
  *
@@ -33,7 +33,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.4.3';
+		const VERSION = '2.5.0';
 
 		/**
 		 * Text domain literal used in this file.
@@ -333,6 +333,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 				'debug.offline_until'                 => __( 'Offline period ends', 'premium-addon-starter' ),
 				'debug.installation'                  => __( 'Installation ID (shortened)', 'premium-addon-starter' ),
 				'debug.server'                        => __( 'License server', 'premium-addon-starter' ),
+				'debug.server_in_use'                 => __( 'License server address asked first', 'premium-addon-starter' ),
 				'debug.signature'                     => __( 'Signature check', 'premium-addon-starter' ),
 				'debug.signature.native'              => __( 'PHP sodium extension', 'premium-addon-starter' ),
 				'debug.signature.compat'              => __( 'sodium_compat of WordPress (slower)', 'premium-addon-starter' ),

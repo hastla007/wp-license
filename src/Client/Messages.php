@@ -30,7 +30,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.4.3';
+		const VERSION = '2.5.0';
 
 		/**
 		 * Text domain literal used in this file.
@@ -330,6 +330,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 				'debug.offline_until'                 => __( 'Offline period ends', 'wp-license' ),
 				'debug.installation'                  => __( 'Installation ID (shortened)', 'wp-license' ),
 				'debug.server'                        => __( 'License server', 'wp-license' ),
+				'debug.server_in_use'                 => __( 'License server address asked first', 'wp-license' ),
 				'debug.signature'                     => __( 'Signature check', 'wp-license' ),
 				'debug.signature.native'              => __( 'PHP sodium extension', 'wp-license' ),
 				'debug.signature.compat'              => __( 'sodium_compat of WordPress (slower)', 'wp-license' ),

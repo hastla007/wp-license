@@ -830,7 +830,7 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertTrue( $first->is_entitled( 'feature.flag' ) );
 		$this->assertFalse( $second->is_entitled( 'feature.flag' ) );
 		$this->assertSame( LicenseStatus::STATE_UNLICENSED, $second->status()->state );
-		$this->assertSame( '2.4.3', LicenseManager::VERSION );
+		$this->assertSame( '2.5.0', LicenseManager::VERSION );
 		$this->assertSame( LicenseManager::VERSION, LicenseClient::VERSION );
 	}
 
@@ -1169,6 +1169,48 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertSame( array( 'status' => 'removed_locally', 'reason' => 'site_mismatch' ), $client->deactivate() );
 	}
 
+	public function test_route_page_views_do_not_touch_it_site_health_names_it_and_the_uninstall_removes_it(): void {
+		$config  = array( 'fallback_urls' => array( 'https://license-2.example' ) );
+		$manager = $this->kit->manager( $config );
+		$store   = $this->kit->store;
+		$server  = $this->kit->server;
+
+		// The first address is dead: the second answers and is remembered.
+		$server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertInstanceOf( LicenseStatus::class, $manager->activate( self::KEY ) );
+		$this->assertSame( 1, $store->data['test_addon_license_route']['use'] );
+
+		// A page view (a new manager, the stored state): no request, and the remembered address is not even read.
+		$server->requests = array();
+		$store->reads     = array();
+		$later            = $this->kit->manager( $config );
+		$this->assertSame( LicenseStatus::STATE_ACTIVE, $later->status()->state );
+		for ( $i = 0; $i < 20; $i++ ) {
+			$later->is_entitled( 'test.feature' );
+		}
+		$later->notice();
+		$this->assertSame( array(), $server->requests );
+		$this->assertNotContains( 'test_addon_license_route', $store->reads );
+
+		// The daily check in the background asks only the address that answers.
+		$this->kit->advance( 3600 );
+		$this->assertInstanceOf( LicenseStatus::class, $later->refresh( true ) );
+		$this->assertSame( array( 'https://license-2.example/wp-json/wplc/v1/entitlements/check' ), array_column( $server->requests, 'url' ) );
+
+		// Site Health → Info names the address that is asked first, only while it is not the configured one.
+		$fields = $later->debug_information( array() )['test_addon_license']['fields'];
+		$this->assertSame( array( 'state', 'last_checked', 'last_error', 'offline_until', 'environment', 'channel', 'installation', 'server', 'server_in_use', 'signature', 'keys', 'version' ), array_keys( $fields ) );
+		$this->assertSame( 'license.example', $fields['server']['value'] );
+		$this->assertSame( 'license-2.example', $fields['server_in_use']['value'] );
+		$this->assertSame( 'License server address asked first', $fields['server_in_use']['label'] );
+
+		// Releasing the license keeps it (it belongs to the addresses, not to the license); the uninstall removes it.
+		$this->assertTrue( $later->client()->forget() );
+		$this->assertArrayHasKey( 'test_addon_license_route', $store->data );
+		$later->uninstall();
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $store->data );
+	}
+
 	public function test_al4_site_health_shows_the_license_without_secrets(): void {
 		$info = $this->kit->manager()->debug_information( array( 'wp-core' => array( 'label' => 'WordPress' ) ) );
 		$this->assertArrayHasKey( 'wp-core', $info, 'Other sections stay.' );
@@ -1192,7 +1234,7 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertSame( 'production', $fields['environment']['debug'] );
 		$this->assertSame( 'stable', $fields['channel']['debug'] );
 		$this->assertSame( 'license.example', $fields['server']['value'] );
-		$this->assertSame( '2.4.3', $fields['version']['value'] );
+		$this->assertSame( '2.5.0', $fields['version']['value'] );
 		$this->assertSame( substr( hash( 'sha256', base64_decode( $this->kit->server->public_key ) ), 0, 16 ), $fields['keys']['debug'] );
 		$this->assertContains( $fields['signature']['debug'], array( 'native', 'compat' ) );
 
