@@ -81,19 +81,19 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 
 		// The keys of the former lists (after R-24) plus Form and Review, in the order of the captain-pro build (R-31, FR-LIC-02).
 		$this->assertSame(
-			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
+			array( 'affiliate.webhooks', 'affiliate.white_label_portal', 'affiliate.extended_api', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ) );
 		$this->assertSame( array( 'course-captain-pro', 'voucher-captain-pro', 'workflow-captain-pro' ), array_keys( EntitlementCatalog::planned_product_keys() ), 'Voucher Captain Pro is held back in its build.' );
-		$this->assertCount( 29, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Affiliate 8, Pass 6, Voucher 6, Workflow 9 (captain-pro 0eeaf23).
+		$this->assertCount( 28, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Affiliate 6, Pass 7, Voucher 6, Workflow 9 (captain-pro 94a0cd0).
 
 		// An installation on schema 23: no catalog yet. The step fills it and can run again.
 		delete_option( CatalogStore::OPTION );
 		CatalogStore::reset_cache();
 		$this->assertSame( array(), EntitlementCatalog::known_keys() );
 		$this->assertTrue( Schema::run_registered_step( '24' ) );
-		$this->assertCount( 20, EntitlementCatalog::known_keys() );
+		$this->assertCount( 21, EntitlementCatalog::known_keys() );
 		$before = get_option( CatalogStore::OPTION );
 		$this->assertTrue( Schema::run_registered_step( '24' ), 'Step 24 is repeatable.' );
 		$this->assertSame( $before, get_option( CatalogStore::OPTION ), 'A second run changes nothing, not even the import time.' );
@@ -313,5 +313,108 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertArrayNotHasKey( 'pass-captain-pro', EntitlementCatalog::known_product_keys() );
 		$again = $this->create_paid_order( array( array( wc_get_product( $product->get_id() ), 1 ) ), self::factory()->user->create() );
 		$this->assertCount( 1, $this->licenses_for_order( $again->get_id() ), 'A plan of a removed catalog product still issues licenses.' );
+	}
+
+	/**
+	 * A shipped catalog file as an older plugin version shipped it.
+	 *
+	 * @param string               $product_key Product key.
+	 * @param array<string,string> $statuses    Entitlement key => status in the older file.
+	 */
+	private function import_older_shipped_file( string $product_key, array $statuses ): void {
+		$data = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/' . $product_key . '.json' ), true );
+		foreach ( $data['entitlements'] as $index => $entitlement ) {
+			if ( isset( $statuses[ $entitlement['key'] ] ) ) {
+				$data['entitlements'][ $index ]['status'] = $statuses[ $entitlement['key'] ];
+			}
+		}
+		$report = CatalogStore::import_json( (string) wp_json_encode( $data ), CatalogStore::SOURCE_BUNDLED );
+		$this->assertSame( CatalogStore::RESULT_UPDATED, $report['result'] );
+	}
+
+	/**
+	 * Pins what happens on an existing installation when a plugin update ships a catalog file in which
+	 * an offered key became `planned` (owner decisions F1 and F4 of 30 Nov 2026: `pass.e_invoicing` and
+	 * `affiliate.automated_payouts`, offered until captain-pro 0eeaf23, held back since 94a0cd0):
+	 *
+	 * 1. The update alone changes nothing. Schema step 24 ran once; no later step reads `catalogs/`.
+	 *    The product editor keeps offering the held key and does not offer the released ones.
+	 * 2. The catalog follows when the file is imported (admin screen, WP-CLI, release package).
+	 * 3. Plans and licenses are never changed. A plan that stores the held key keeps selling it;
+	 *    the product editor shows it in the JSON field instead of as a tick box.
+	 */
+	public function test_an_existing_installation_keeps_its_catalog_when_an_update_holds_a_key_back(): void {
+		global $wpdb;
+		$tables = Schema::table_names();
+
+		// The installation as the previous plugin version left it.
+		$this->import_older_shipped_file( 'pass-captain-pro', array( 'pass.e_invoicing' => 'available' ) );
+		$this->import_older_shipped_file(
+			'affiliate-captain-pro',
+			array(
+				'affiliate.automated_payouts' => 'available',
+				'affiliate.leaderboard'       => 'planned',
+				'affiliate.multi_tier'        => 'planned',
+				'affiliate.multiple_programs' => 'planned',
+			)
+		);
+		$this->assertSame( CatalogStore::SOURCE_BUNDLED, CatalogStore::get( 'pass-captain-pro' )['source'] );
+		$product = $this->create_license_product(
+			array(
+				'product_key'  => 'pass-captain-pro',
+				'plan_key'     => 'single',
+				'entitlements' => array( 'pass.e_invoicing' => true, 'pass.waiting_room' => true ),
+			)
+		);
+		$order   = $this->create_paid_order( array( array( $product, 1 ) ), self::factory()->user->create() );
+		$license = $this->licenses_for_order( $order->get_id() )[0];
+		$plan    = static function () use ( $wpdb, $tables, $product ): string {
+			return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT entitlements_json FROM %i WHERE woocommerce_product_id = %d', $tables['plans'], $product->get_id() ) );
+		};
+		$granted = static function ( int $license_id ) use ( $wpdb, $tables ): array {
+			return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT entitlement_key, value_json, status FROM %i WHERE license_id = %d ORDER BY entitlement_key', $tables['entitlements'], $license_id ), ARRAY_A );
+		};
+		$plan_before    = $plan();
+		$granted_before = $granted( (int) $license['id'] );
+		$this->assertContains( 'pass.e_invoicing', array_column( $granted_before, 'entitlement_key' ) );
+
+		// 1. The plugin files are replaced. The schema is current, so no step runs, and step 24 is not among the pending ones.
+		$catalog_before = get_option( CatalogStore::OPTION );
+		$this->assertSame( Schema::VERSION, (string) get_option( Schema::VERSION_OPTION ) );
+		$this->assertSame( array(), Schema::pending_step_versions( '24', Schema::VERSION, array( '24' ) ), 'Step 24 runs once per installation.' );
+		$this->assertTrue( Schema::maybe_upgrade() );
+		CatalogStore::reset_cache();
+		$this->assertSame( $catalog_before, get_option( CatalogStore::OPTION ), 'The update does not read catalogs/ again.' );
+		$this->assertContains( 'pass.e_invoicing', EntitlementCatalog::known_keys(), 'Still offered: the installation has the catalog of the earlier version.' );
+		$this->assertContains( 'affiliate.automated_payouts', EntitlementCatalog::known_keys() );
+		$this->assertNotContains( 'affiliate.leaderboard', EntitlementCatalog::known_keys(), 'Not offered yet although the shipped file releases it.' );
+
+		// 2. The shipped files are imported by hand (what `wp wplc catalog import catalogs/<product-key>.json` does).
+		$report = CatalogStore::import_json( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/pass-captain-pro.json' ), CatalogStore::SOURCE_CLI, 1 );
+		$this->assertSame( array( CatalogStore::RESULT_UPDATED, array(), array(), array( 'pass.e_invoicing' ) ), array( $report['result'], $report['added'], $report['removed'], $report['changed'] ) );
+		$report = CatalogStore::import_json( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/affiliate-captain-pro.json' ), CatalogStore::SOURCE_CLI, 1 );
+		$this->assertSame( array( 'affiliate.automated_payouts', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs' ), $report['changed'] );
+		$known = EntitlementCatalog::known_keys();
+		$this->assertSame( array(), array_intersect( array( 'pass.e_invoicing', 'affiliate.automated_payouts' ), $known ), 'The held keys are no longer offered.' );
+		$this->assertCount( 3, array_intersect( array( 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs' ), $known ), 'The released keys are offered.' );
+		$this->assertCount( 21, $known );
+
+		// 3. Nothing that was sold changes.
+		$this->assertSame( $plan_before, $plan(), 'The plan keeps the held key.' );
+		$this->assertSame( $granted_before, $granted( (int) $license['id'] ), 'The license keeps the held key.' );
+		$this->assertSame( 'active', $this->license( (int) $license['id'] )['status'] );
+		$stored = (array) json_decode( $plan_before, true );
+		$split  = EntitlementCatalog::split( $stored );
+		$this->assertSame( array( 'pass.waiting_room' ), $split['checked'] );
+		$this->assertTrue( $split['advanced']['pass.e_invoicing'], 'The product editor shows the held key in the JSON field.' );
+		$merged = EntitlementCatalog::merge( $split['checked'], $split['advanced'] );
+		ksort( $stored );
+		ksort( $merged );
+		$this->assertSame( $stored, $merged, 'Saving the product keeps the held key.' );
+		// The plan keeps selling the held key until the shop owner takes it out of the JSON field.
+		$again = $this->create_paid_order( array( array( wc_get_product( $product->get_id() ), 1 ) ), self::factory()->user->create() );
+		$new   = $this->licenses_for_order( $again->get_id() );
+		$this->assertCount( 1, $new );
+		$this->assertContains( 'pass.e_invoicing', array_column( $granted( (int) $new[0]['id'] ), 'entitlement_key' ) );
 	}
 }

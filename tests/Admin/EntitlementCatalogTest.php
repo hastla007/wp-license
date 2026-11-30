@@ -65,7 +65,7 @@ final class EntitlementCatalogTest extends TestCase {
 		}
 		sort( $planned );
 		$this->assertSame(
-			array( 'affiliate.accounting_export', 'affiliate.automation', 'affiliate.fraud_rules', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'affiliate.store_credit', 'affiliate.stripe_connect', 'pass.accounting_exports', 'pass.cancellation_rules', 'pass.card_terminal', 'pass.e_invoice_network', 'pass.settings_sync', 'pass.template_designer', 'voucher.accounting_exports', 'voucher.bulk_orders', 'voucher.network_settings', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.branding', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
+			array( 'affiliate.accounting_export', 'affiliate.automated_payouts', 'affiliate.automation', 'affiliate.fraud_rules', 'affiliate.store_credit', 'affiliate.stripe_connect', 'pass.accounting_exports', 'pass.cancellation_rules', 'pass.card_terminal', 'pass.e_invoice_network', 'pass.e_invoicing', 'pass.settings_sync', 'pass.template_designer', 'voucher.accounting_exports', 'voucher.bulk_orders', 'voucher.network_settings', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.branding', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
 			$planned
 		);
 		$this->assertSame( $this->documented_keys( '## Planned, not deliverable yet', '## Contract examples' ), $planned );
@@ -273,11 +273,11 @@ final class EntitlementCatalogTest extends TestCase {
 				'voucher.location_limit'  => 3,
 				'voucher.multi_location'  => true,
 				'affiliate.program_limit' => 3,
-				'pass.e_invoicing'        => true,
+				'pass.white_label'        => true,
 			)
 		);
 
-		$this->assertSame( array( 'affiliate.webhooks', 'pass.e_invoicing' ), $split['checked'] );
+		$this->assertSame( array( 'affiliate.webhooks', 'pass.white_label' ), $split['checked'] );
 		$this->assertSame(
 			array(
 				'pass.write_api'          => false,
@@ -292,7 +292,7 @@ final class EntitlementCatalogTest extends TestCase {
 
 	public function test_merge_combines_checklist_and_advanced_json(): void {
 		$merged = EntitlementCatalog::merge(
-			array( 'pass.e_invoicing', 'pass.write_api' ),
+			array( 'pass.white_label', 'pass.write_api' ),
 			array(
 				'voucher.location_limit' => 3,
 				'pass.write_api'         => false,
@@ -303,7 +303,7 @@ final class EntitlementCatalogTest extends TestCase {
 			array(
 				'voucher.location_limit' => 3,
 				'pass.write_api'         => true,
-				'pass.e_invoicing'       => true,
+				'pass.white_label'       => true,
 			),
 			$merged
 		);
@@ -326,7 +326,7 @@ final class EntitlementCatalogTest extends TestCase {
 	public function test_saved_mapping_survives_a_load_and_save_round_trip(): void {
 		$saved = array(
 			'affiliate.extended_api'       => true,
-			'affiliate.automated_payouts'  => true,
+			'affiliate.white_label_portal' => true,
 			'affiliate.program_limit'      => 3,
 			'affiliate.webhooks'           => false,
 			'legacy.custom'                => 'gold',
@@ -340,9 +340,48 @@ final class EntitlementCatalogTest extends TestCase {
 		$this->assertSame( $saved, $merged );
 	}
 
+	/**
+	 * Owner decisions F1 and F4 of 30 Nov 2026: `pass.e_invoicing` and `affiliate.automated_payouts` were
+	 * offered until the build of captain-pro 0eeaf23 and are held back since 94a0cd0. A plan that
+	 * stores one of them keeps it through load and save; it is only no longer a tick box.
+	 */
+	public function test_a_key_held_back_after_it_was_offered_stays_on_a_stored_plan(): void {
+		$stored = array(
+			'pass.e_invoicing'            => true,
+			'pass.waiting_room'           => true,
+			'affiliate.automated_payouts' => true,
+			'affiliate.webhooks'          => true,
+		);
+		$this->assertSame( array(), array_intersect( array( 'pass.e_invoicing', 'affiliate.automated_payouts' ), EntitlementCatalog::known_keys() ) );
+
+		$split = EntitlementCatalog::split( $stored );
+		$this->assertSame( array( 'pass.waiting_room', 'affiliate.webhooks' ), $split['checked'] );
+		$this->assertSame(
+			array(
+				'pass.e_invoicing'            => true,
+				'affiliate.automated_payouts' => true,
+			),
+			$split['advanced'],
+			'The held keys are shown in the advanced JSON field.'
+		);
+		$merged = EntitlementCatalog::merge( $split['checked'], $split['advanced'] );
+		ksort( $stored );
+		ksort( $merged );
+		$this->assertSame( $stored, $merged, 'Saving the product keeps what the plan grants.' );
+
+		// A new plan cannot tick them, and deleting the entry from the JSON field takes the key off the plan.
+		$this->assertSame( array(), EntitlementCatalog::merge( array( 'pass.e_invoicing', 'affiliate.automated_payouts' ), array() ) );
+		$this->assertSame( array( 'pass.waiting_room' => true ), EntitlementCatalog::merge( array( 'pass.waiting_room' ), array() ) );
+
+		// The three Affiliate functions released with 94a0cd0 are tick boxes now.
+		$released = array( 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs' );
+		$this->assertSame( $released, array_values( array_intersect( EntitlementCatalog::known_keys(), $released ) ) );
+	}
+
 	public function test_unticking_a_box_removes_the_entitlement(): void {
-		$split   = EntitlementCatalog::split( array( 'pass.e_invoicing' => true, 'pass.seating' => true ) );
-		$checked = array_values( array_diff( $split['checked'], array( 'pass.e_invoicing' ) ) );
+		$split   = EntitlementCatalog::split( array( 'pass.white_label' => true, 'pass.seating' => true ) );
+		$this->assertSame( array( 'pass.white_label' ), $split['checked'] );
+		$checked = array_values( array_diff( $split['checked'], array( 'pass.white_label' ) ) );
 
 		$this->assertSame( array( 'pass.seating' => true ), EntitlementCatalog::merge( $checked, $split['advanced'] ) );
 	}

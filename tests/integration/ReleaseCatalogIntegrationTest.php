@@ -170,7 +170,7 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( 'file_too_large', ReleaseCatalog::last_result()['reason'] );
 		$this->assertCount( 4, $this->audit( 'catalog_release_import_refused' ) );
 		$known = EntitlementCatalog::known_keys();
-		$this->assertCount( 21, $known, 'The 20 shipped keys and the one of the first package; nothing from the refused files.' );
+		$this->assertCount( 22, $known, 'The 21 shipped keys and the one of the first package; nothing from the refused files.' );
 		$this->assertContains( 'acme.pdf_export', $known );
 		$this->assertNotContains( 'acme.evil', $known );
 	}
@@ -208,6 +208,45 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertNotContains( 'acme.webhooks', EntitlementCatalog::known_keys() );
 	}
 
+	/**
+	 * Pins the present behaviour for a key that stays in the file but becomes `planned` (as
+	 * `pass.e_invoicing` and `affiliate.automated_payouts` did in captain-pro 94a0cd0): the import
+	 * counts it as changed. Unlike a removed key it is not named, and there is no audit entry that
+	 * an active plan still grants it. Plans and licenses keep it.
+	 */
+	public function test_a_key_that_becomes_planned_is_reported_as_changed_without_a_warning(): void {
+		global $wpdb;
+		$this->release( '1.0.0', $this->catalog( array( 'pdf_export', 'webhooks' ) ) );
+		$product = $this->create_license_product( array( 'product_key' => 'acme-forms-pro', 'plan_key' => 'single', 'entitlements' => array( 'acme.pdf_export' => true, 'acme.webhooks' => true ) ) );
+		$order   = $this->create_paid_order( array( array( $product, 1 ) ), self::factory()->user->create() );
+		$license = $this->licenses_for_order( $order->get_id() )[0];
+		$plan    = static function () use ( $wpdb, $product ): string {
+			return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT entitlements_json FROM %i WHERE woocommerce_product_id = %d', \WPLC\Infrastructure\Database\Schema::table_names()['plans'], $product->get_id() ) );
+		};
+		$granted = function () use ( $wpdb, $license ): array {
+			return (array) $wpdb->get_col( $wpdb->prepare( 'SELECT entitlement_key FROM %i WHERE license_id = %d ORDER BY entitlement_key', $this->tables()['entitlements'], (int) $license['id'] ) );
+		};
+		$plan_before    = $plan();
+		$granted_before = $granted();
+		$this->assertContains( 'acme.webhooks', EntitlementCatalog::known_keys() );
+
+		// Version 2 holds "webhooks" back.
+		$data                              = json_decode( $this->catalog( array( 'pdf_export', 'webhooks' ) ), true );
+		$data['entitlements'][1]['status'] = 'planned';
+		$this->assertIsInt( $this->release( '2.0.0', (string) wp_json_encode( $data ) ) );
+		$result = ReleaseCatalog::last_result();
+		$this->assertSame( ReleaseCatalog::STATUS_IMPORTED, $result['status'] );
+		$this->assertSame( array( array(), array(), array( 'acme.webhooks' ) ), array( $result['added'], $result['removed'], $result['changed'] ) );
+		$this->assertSame( array(), $result['removed_in_use'] );
+		$this->assertStringNotContainsString( 'acme.webhooks', ReleaseCatalog::message( $result ), 'The message gives the number of changed keys, not their names.' );
+		$this->assertCount( 0, $this->audit( 'catalog_keys_removed_in_use' ) );
+
+		$this->assertNotContains( 'acme.webhooks', EntitlementCatalog::known_keys(), 'No longer offered.' );
+		$this->assertSame( $plan_before, $plan(), 'The plan keeps its entitlements.' );
+		$this->assertSame( $granted_before, $granted(), 'The license keeps its entitlements.' );
+		$this->assertContains( 'acme.webhooks', $granted_before );
+	}
+
 	public function test_the_import_can_be_switched_off(): void {
 		$settings                        = (array) get_option( 'wplc_settings', array() );
 		$settings['catalog_auto_import'] = 0;
@@ -243,7 +282,7 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 
 		$stored = CatalogStore::get( 'pass-captain-pro' );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, $stored['source'] );
-		$this->assertCount( 11, $stored['entitlements'] ); // Ten keys of the shipped file (four available, six planned) and the new one.
+		$this->assertCount( 11, $stored['entitlements'] ); // Ten keys of the shipped file (three available, seven planned) and the new one.
 		// From now on the shipped file no longer counts for this product: the upgrade step leaves it alone.
 		$this->assertTrue( \WPLC\Infrastructure\Database\Schema::run_registered_step( '24' ) );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, CatalogStore::get( 'pass-captain-pro' )['source'] );
@@ -266,9 +305,10 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		}
 		$now      = gmdate( 'Y-m-d H:i:s' );
 		$expected = array(
-			// captain-pro 0eeaf23: the card terminals are held back, further functions are reserved.
-			'pass-captain-pro'      => array( 'available', 4, 6 ),
-			'affiliate-captain-pro' => array( 'available', 4, 8 ),
+			// captain-pro 94a0cd0 (owner decisions of 30 Nov 2026): e-invoices, card terminals and the PayPal
+			// payouts are held back; leaderboard, sub-affiliates and several programs are released.
+			'pass-captain-pro'      => array( 'available', 3, 7 ),
+			'affiliate-captain-pro' => array( 'available', 6, 6 ),
 			'voucher-captain-pro'   => array( 'planned', 0, 6 ),
 			'form-captain-pro'      => array( 'available', 6, 0 ),
 			'review-captain-pro'    => array( 'available', 6, 0 ),
@@ -302,7 +342,7 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 
 		// What the product editor offers afterwards.
 		$this->assertSame(
-			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
+			array( 'affiliate.webhooks', 'affiliate.white_label_portal', 'affiliate.extended_api', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ), 'Voucher Captain Pro is planned in its package: not suggested.' );
