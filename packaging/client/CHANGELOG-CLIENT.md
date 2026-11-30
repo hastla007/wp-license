@@ -4,6 +4,12 @@ Changes of the library in `src/Client` (namespace `WPLC\Client`), by library ver
 
 Every version works with every server that answers API v1 (see "Compatibility" in `README.md`). A line marked **Action** needs a change in the add-on.
 
+## 2.4.3
+
+- Changed: a further server address (`fallback_urls`) is also asked when an address answers, but not as the license API. Before, only an address without any HTTP answer (DNS, connection, timeout) was skipped; after a domain move the old address usually still answers, with a redirect or with another site, and the fallback was never asked. Not an answer of the license API: a redirect (3xx; redirects are still never followed), a body that is not a JSON object (the page of another web server, a parked domain, a gateway error page), a JSON object that is neither a signed envelope nor a REST error, and the REST error `rest_no_route` (a WordPress site that does not run the license server). An answer of the license API is final, also a refusal (4xx with a `code`), `rate_limited` or a server error with a `code`: no further address is asked. When no address serves the API, the answer of the first address that answered is reported, so the error codes are the same as without a fallback. Without `fallback_urls` nothing changes.
+- What is accepted is decided by the signature, as before: every address must serve the same license server with the same signing key.
+- No new texts. No **Action** needed. Recommended for a new add-on: a second host name on another domain in `fallback_urls` from the first release on (see "Moving the server to another domain" in `docs/CLIENT-INTEGRATION.md`). Works with every server that answers API v1, as before.
+
 ## 2.4.2
 
 - Fixed: the license screen of the add-on is recognised also with `settings_parent => false` (CP-P6-09b, reported by captain-pro). Since 2.4.1 `catch_up()` checks at once only on the add-on's own license screen; it recognised that screen only when the library adds it to a menu itself (`settings_parent` set). An add-on that registers the screen itself under the same slug `{prefix-with-dashes}-license` (captain-pro's kernel, `settings_parent => false`) only scheduled the check there, so the screen showed the old status. Now the screen is recognised by the sanitized `page` parameter alone, whatever `settings_parent` is. `catch_up()` still runs on `admin_init` and checks the capability first.

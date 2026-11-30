@@ -32,7 +32,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.4.2';
+		const VERSION = '2.4.3';
 
 		/**
 		 * Context of the Ed25519 signature over the payload text.
@@ -1304,7 +1304,8 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		}
 
 		/**
-		 * Send a request; tries the fallback addresses when the server cannot be reached.
+		 * Send a request; tries the fallback addresses when the server cannot be reached or, since
+		 * 2.4.3, when an address answers but not as the license API (see is_api_answer()).
 		 *
 		 * @param string                     $method  HTTP method.
 		 * @param string                     $route   REST route.
@@ -1342,8 +1343,10 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 				),
 				'body'        => $body,
 			);
-			$error = null;
-			foreach ( $this->api_bases as $base ) {
+			$error   = null;
+			$foreign = null;
+			$last    = count( $this->api_bases ) - 1;
+			foreach ( $this->api_bases as $index => $base ) {
 				$http = null === $this->transport ? $this->safe_request( $base . $route, $args ) : call_user_func( $this->transport, $base . $route, $args );
 				if ( is_wp_error( $http ) ) {
 					$error = $http;
@@ -1354,13 +1357,24 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 					continue;
 				}
 				$response_headers = $http['headers'] ?? array();
-
-				return array(
+				$answer           = array(
 					'status'       => (int) ( $http['response']['code'] ?? 0 ),
 					'body'         => (string) ( $http['body'] ?? '' ),
 					'content_type' => self::header( $response_headers, 'content-type' ),
 					'retry_after'  => self::header( $response_headers, 'retry-after' ),
 				);
+				if ( $index < $last && ! self::is_api_answer( $answer ) ) {
+					// Since 2.4.3 (B-15): the address answers, but not as the license API (a redirect after a
+					// domain move, the page of another web server, a site without the license server). The
+					// next address is asked; the first such answer is kept in case none serves the API.
+					$foreign = $foreign ?? $answer;
+					continue;
+				}
+
+				return null !== $foreign && ! self::is_api_answer( $answer ) ? $foreign : $answer;
+			}
+			if ( null !== $foreign ) {
+				return $foreign;
 			}
 
 			return $this->error(
@@ -1370,6 +1384,32 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 					'transport_message' => null === $error ? '' : (string) $error->get_error_message(),
 				)
 			);
+		}
+
+		/**
+		 * Whether an HTTP answer comes from the license API (since 2.4.3).
+		 *
+		 * The API answers with a JSON object: a signed envelope (`payload`) or a REST error with a
+		 * `code`. A redirect is never followed and never an answer of the API; `rest_no_route` is the
+		 * answer of a WordPress site that does not run the license server. This decides only whether a
+		 * further address is asked. What is accepted is decided by the signature, as before.
+		 *
+		 * @param array{status:int,body:string,content_type:string,retry_after:string} $answer Answer of send().
+		 * @return bool
+		 */
+		private static function is_api_answer( array $answer ): bool {
+			if ( $answer['status'] >= 300 && $answer['status'] < 400 ) {
+				return false;
+			}
+			$json = json_decode( $answer['body'], true );
+			if ( ! is_array( $json ) ) {
+				return false;
+			}
+			if ( isset( $json['code'] ) && is_string( $json['code'] ) ) {
+				return 'rest_no_route' !== $json['code'];
+			}
+
+			return $answer['status'] >= 200 && $answer['status'] < 300 && isset( $json['payload'] ) && is_string( $json['payload'] );
 		}
 
 		/**

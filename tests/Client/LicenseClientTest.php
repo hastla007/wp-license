@@ -689,6 +689,77 @@ final class LicenseClientTest extends TestCase {
 		$this->assertCount( 2, $server->requests, 'The insecure fallback is ignored.' );
 	}
 
+	/**
+	 * B-15 (2.4.3): an address that answers, but not as the license API, hands over to the next one.
+	 *
+	 * @dataProvider provider_answers_of_something_else
+	 * @param array<string,mixed> $foreign  Answer of the first address.
+	 * @param string              $expected Error code when no address serves the API.
+	 */
+	public function test_b15_fallback_address_is_used_when_the_first_does_not_answer_as_the_api( array $foreign, string $expected ): void {
+		$client          = $this->kit->client( array( 'fallback_urls' => array( 'https://license-2.example' ) ) );
+		$server          = $this->kit->server;
+		$server->queue[] = $foreign;
+
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->assertSame( array( 'https://license.example/wp-json/wplc/v1/activations', 'https://license-2.example/wp-json/wplc/v1/activations' ), array_column( $server->requests, 'url' ) );
+
+		// Signed requests take the same way.
+		$server->requests = array();
+		$server->queue    = array( $foreign );
+		$this->assertIsArray( $client->check_entitlements() );
+		$this->assertCount( 2, $server->requests );
+		$this->assertSame( 'https://license-2.example/wp-json/wplc/v1/entitlements/check', $server->requests[1]['url'] );
+
+		// No address serves the API: the answer of the first one is reported, as without a fallback.
+		$server->requests = array();
+		$server->queue    = array( $foreign, WPLC_Test_Server::json( 502, '<html><body>Bad gateway</body></html>', array( 'content-type' => 'text/html' ) ) );
+		$result           = $client->check_entitlements();
+		$this->assertSame( $expected, $result->get_error_code() );
+		$this->assertSame( $foreign['response']['code'], $result->get_error_data()['status'] );
+		$this->assertCount( 2, $server->requests );
+
+		// The first address is down and the second answers as something else: that answer is reported.
+		$server->requests = array();
+		$server->queue    = array( new WP_Error( 'http_request_failed', 'down' ), $foreign );
+		$this->assertSame( $expected, $client->check_entitlements()->get_error_code() );
+
+		// Without a further address nothing changes.
+		$single                    = new WPLC_Client_Test_Kit();
+		$only                      = $single->client();
+		$single->server->queue[]   = $foreign;
+		$this->assertSame( $expected, $only->activate( self::KEY )->get_error_code() );
+		$this->assertCount( 1, $single->server->requests );
+	}
+
+	/**
+	 * Answers of a web server that is not the license API.
+	 *
+	 * @return array<string,array{0:array<string,mixed>,1:string}>
+	 */
+	public static function provider_answers_of_something_else(): array {
+		return array(
+			'redirect after a domain move'      => array( WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://new-shop.example/wp-json/wplc/v1/activations' ) ), 'wplc_http_error' ),
+			'page of another web server'        => array( WPLC_Test_Server::json( 404, '<!DOCTYPE html><html><body>Not found</body></html>', array( 'content-type' => 'text/html' ) ), 'wplc_blocked_by_firewall' ),
+			'WordPress without the server'      => array( WPLC_Test_Server::error( 404, 'rest_no_route' ), 'rest_no_route' ),
+			'success page that is not the API'  => array( WPLC_Test_Server::json( 200, '<html><body>Parked domain</body></html>', array( 'content-type' => 'text/html' ) ), 'wplc_blocked_by_firewall' ),
+			'JSON that is not a signed envelope' => array( WPLC_Test_Server::json( 200, array( 'hello' => 'world' ) ), 'wplc_signature_invalid' ),
+		);
+	}
+
+	public function test_b15_an_answer_of_the_api_is_final_also_when_it_is_an_error(): void {
+		$client = $this->kit->client( array( 'fallback_urls' => array( 'https://license-2.example' ) ) );
+		$server = $this->kit->server;
+		$this->assertIsArray( $client->activate( self::KEY ) );
+
+		foreach ( array( WPLC_Test_Server::error( 403, 'license_suspended' ), WPLC_Test_Server::error( 429, 'rate_limited' ), WPLC_Test_Server::error( 500, 'activation_failed' ) ) as $answer ) {
+			$server->requests = array();
+			$server->queue    = array( $answer );
+			$this->assertTrue( is_wp_error( $client->check_entitlements() ) );
+			$this->assertCount( 1, $server->requests, 'A refusal of the license server is not asked again somewhere else.' );
+		}
+	}
+
 	public function test_a108_rest_base_can_be_replaced(): void {
 		$client = $this->kit->client( array( 'rest_base' => 'https://license.example/index.php?rest_route=' ) );
 		$client->activate( self::KEY );
