@@ -81,19 +81,19 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 
 		// The keys of the former lists (after R-24) plus Form and Review, in the order of the captain-pro build (R-31, FR-LIC-02).
 		$this->assertSame(
-			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.card_terminal', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
+			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ) );
 		$this->assertSame( array( 'course-captain-pro', 'voucher-captain-pro', 'workflow-captain-pro' ), array_keys( EntitlementCatalog::planned_product_keys() ), 'Voucher Captain Pro is held back in its build.' );
-		$this->assertCount( 17, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Five held Affiliate keys, four Voucher keys, eight Workflow keys.
+		$this->assertCount( 29, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Affiliate 8, Pass 6, Voucher 6, Workflow 9 (captain-pro 0eeaf23).
 
 		// An installation on schema 23: no catalog yet. The step fills it and can run again.
 		delete_option( CatalogStore::OPTION );
 		CatalogStore::reset_cache();
 		$this->assertSame( array(), EntitlementCatalog::known_keys() );
 		$this->assertTrue( Schema::run_registered_step( '24' ) );
-		$this->assertCount( 21, EntitlementCatalog::known_keys() );
+		$this->assertCount( 20, EntitlementCatalog::known_keys() );
 		$before = get_option( CatalogStore::OPTION );
 		$this->assertTrue( Schema::run_registered_step( '24' ), 'Step 24 is repeatable.' );
 		$this->assertSame( $before, get_option( CatalogStore::OPTION ), 'A second run changes nothing, not even the import time.' );

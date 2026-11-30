@@ -315,6 +315,10 @@ final class Texts {
 				__( 'License counts as ending soon', 'wp-license' ),
 				__( 'Days before the end of the paid period from which the page "Sites" marks a license that does not renew automatically as ending soon. Default: 30.', 'wp-license' ),
 			),
+			'account_key_on_request'    => array(
+				__( 'Show the license key only on request', 'wp-license' ),
+				__( 'Off (default): the license page of the customer account shows every license key in full. On: the page shows the button "Show license key" instead, and the key of one license is sent to the browser only after the customer pressed it; the license reference stays visible. A theme that replaces the template myaccount/wplc-license.php needs the button from the current template.', 'wp-license' ),
+			),
 			'withdrawal_consent_mode'   => array(
 				__( 'Consent to the immediate start (right of withdrawal)', 'wp-license' ),
 				__( 'Whether the checkout asks the customer to agree that the license is provided before the withdrawal period ends. "Automatic" (default) asks unless Germanized or German Market is active, because these plugins ask themselves.', 'wp-license' ),

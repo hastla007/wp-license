@@ -302,6 +302,22 @@ final class CatalogFileTest extends TestCase {
 		$this->assertSame( '', CatalogStore::text( array(), 'de_DE' ) );
 	}
 
+	/**
+	 * PROD-13: the package for buyers of the server has no catalogs/ folder; the import finds nothing and fails nothing.
+	 */
+	public function test_a_server_without_shipped_catalog_files_starts_with_an_empty_catalog(): void {
+		$missing = sys_get_temp_dir() . '/wplc-no-catalogs-' . bin2hex( random_bytes( 4 ) );
+		$this->assertDirectoryDoesNotExist( $missing );
+		$this->assertSame( array( 'imported' => array(), 'skipped' => array(), 'failed' => array() ), CatalogStore::import_bundled( $missing ) );
+
+		mkdir( $missing );
+		try {
+			$this->assertSame( array( 'imported' => array(), 'skipped' => array(), 'failed' => array() ), CatalogStore::import_bundled( $missing ) );
+		} finally {
+			rmdir( $missing );
+		}
+	}
+
 	public function test_the_shipped_catalog_files_are_valid_and_imported_once(): void {
 		$files = (array) glob( dirname( __DIR__, 2 ) . '/catalogs/*.json' );
 		$this->assertCount( 7, $files, 'The seven Captain products, the first tenant of the catalog.' );
@@ -310,7 +326,8 @@ final class CatalogFileTest extends TestCase {
 			$this->assertTrue( $result['ok'], basename( $file ) . ': ' . json_encode( $result['errors'] ) );
 			$this->assertSame( basename( $file, '.json' ), $result['catalog']['product_key'], 'The file is named after its product key.' );
 			foreach ( $result['catalog']['entitlements'] as $entitlement ) {
-				$this->assertSame( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ), $entitlement['key'] . ' has the German label in both forms.' );
+				// The build of captain-pro also writes de_CH since 0eeaf23; course-captain-pro.json has the three.
+				$this->assertSame( array(), array_diff( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ) ), $entitlement['key'] . ' has the German label in both forms.' );
 			}
 		}
 

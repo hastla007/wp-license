@@ -4,13 +4,15 @@
  * Checks the entry list of the plugin ZIP that bin/build-zip.sh built.
  *
  * Usage:
- *   php bin/check-zip-contents.php <contents.txt> [--manual-dir=docs/manual] [--require-mo] [--require-catalogs]
+ *   php bin/check-zip-contents.php <contents.txt> [--manual-dir=docs/manual] [--require-mo] [--require-catalogs|--forbid-catalogs]
  *
  * <contents.txt> is the output of `unzip -Z1` (one entry per line). The rules:
  * - every runtime file the plugin needs is there, and so is the vendor manual: README.md and every
  *   chapter of --manual-dir (PROD-10), plus docs/catalog-file.schema.json, which the manual links to;
  * - with --require-mo, at least one compiled translation (languages/*.mo); with --require-catalogs, at
  *   least one shipped catalog file (catalogs/*.json, imported by schema step 24);
+ *   with --forbid-catalogs (the package for buyers of the server, bin/build-zip.sh --without-catalogs)
+ *   no entry under catalogs/ at all;
  * - everything lies in the one top-level folder wp-license/;
  * - no development files (tests, tools, bin, dotfiles, Composer, PHPUnit, PHPStan, PHPCS, README.md,
  *   CHANGELOG.md of the repository);
@@ -32,9 +34,10 @@ if ( ! function_exists( 'wplc_zip_contents_problems' ) ) {
 	 * Problems of a package entry list.
 	 *
 	 * @param string[]                                                        $entries Entry names as `unzip -Z1` prints them.
-	 * @param array{manual?:string[],require_mo?:bool,require_catalogs?:bool} $options `manual`: file names of the
-	 *        manual chapters that must be in docs/manual/ (and nothing else may be there); `require_mo`: a compiled
-	 *        translation must be in languages/; `require_catalogs`: a catalog file must be in catalogs/.
+	 * @param array{manual?:string[],require_mo?:bool,require_catalogs?:bool,forbid_catalogs?:bool} $options `manual`:
+	 *        file names of the manual chapters that must be in docs/manual/ (and nothing else may be there);
+	 *        `require_mo`: a compiled translation must be in languages/; `require_catalogs`: a catalog file must be
+	 *        in catalogs/; `forbid_catalogs`: the package for buyers of the server has no entry under catalogs/.
 	 * @return string[] One message per problem, empty when the list is fine.
 	 */
 	function wplc_zip_contents_problems( array $entries, array $options = array() ): array {
@@ -65,6 +68,11 @@ if ( ! function_exists( 'wplc_zip_contents_problems' ) ) {
 		}
 		if ( ! empty( $options['require_catalogs'] ) && ! preg_grep( '#^wp-license/catalogs/[^/]+\.json$#', $entries ) ) {
 			$problems[] = 'The ZIP contains no catalog files (catalogs/*.json).';
+		}
+		if ( ! empty( $options['forbid_catalogs'] ) ) {
+			foreach ( preg_grep( '#^wp-license/catalogs(/|$)#', $entries ) as $entry ) {
+				$problems[] = 'The ZIP for buyers of the server contains a catalog entry of the first tenant: ' . $entry;
+			}
 		}
 
 		$internal = '#(^|/)(TODO|LAUNCH-EVIDENCE|RELEASE-READINESS|PRODUCT-PLAN|IMPLEMENTATION-PLAN|QUALITY-GATES|BROWSER-ACCEPTANCE|STRIPE-TEST-PLAN|CLIENT-REPOS|PRODUCT-COMPATIBILITY|REVIEW[^/]*|AUDIT[^/]*)\.md$#i';
@@ -122,12 +130,14 @@ if ( 'cli' === PHP_SAPI && isset( $argv[0] ) && realpath( $argv[0] ) === realpat
 			$wplc_options['require_mo'] = true;
 		} elseif ( '--require-catalogs' === $wplc_arg ) {
 			$wplc_options['require_catalogs'] = true;
+		} elseif ( '--forbid-catalogs' === $wplc_arg ) {
+			$wplc_options['forbid_catalogs'] = true;
 		} else {
 			$wplc_list = $wplc_arg;
 		}
 	}
 	if ( '' === $wplc_list || ! is_readable( $wplc_list ) ) {
-		fwrite( STDERR, "Usage: php bin/check-zip-contents.php <contents.txt> [--manual-dir=docs/manual] [--require-mo] [--require-catalogs]\n" );
+		fwrite( STDERR, "Usage: php bin/check-zip-contents.php <contents.txt> [--manual-dir=docs/manual] [--require-mo] [--require-catalogs|--forbid-catalogs]\n" );
 		exit( 2 );
 	}
 	$wplc_entries  = (array) file( $wplc_list, FILE_IGNORE_NEW_LINES );

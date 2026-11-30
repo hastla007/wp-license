@@ -510,6 +510,12 @@ final class Definitions {
 				'max'     => 365,
 				'group'   => 'account',
 			),
+			// UEB-12 (4): the key is put into the page only after the customer asked for it.
+			'account_key_on_request'    => array(
+				'type'    => 'bool',
+				'default' => 0,
+				'group'   => 'account',
+			),
 
 			// Legal and privacy.
 			'withdrawal_consent_mode'   => array(

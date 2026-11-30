@@ -6,18 +6,21 @@
     "status": "available",
     "generator": "captain-pro build/build.php",
     "addon": "0.1.0",
+    "held": "Built, but not yet released by the owner (decision P6-03): waiting for a test with real providers (Stripe Terminal, SumUp).",
     "entitlements": [
         {
             "key": "pass.e_invoicing",
             "label": {
                 "en": "E-invoice (XRechnung, ZUGFeRD)",
                 "de_DE": "E-Rechnung (XRechnung, ZUGFeRD)",
-                "de_DE_formal": "E-Rechnung (XRechnung, ZUGFeRD)"
+                "de_DE_formal": "E-Rechnung (XRechnung, ZUGFeRD)",
+                "de_CH": "E-Rechnung (XRechnung, ZUGFeRD)"
             },
             "description": {
                 "en": "Invoices, corrections and organizer settlements as XRechnung 3.0 XML (UBL and CII) and as ZUGFeRD PDF/A-3 with the XML embedded.",
                 "de_DE": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML.",
-                "de_DE_formal": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML."
+                "de_DE_formal": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML.",
+                "de_CH": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML."
             },
             "status": "available"
         },
@@ -26,16 +29,18 @@
             "label": {
                 "en": "Card terminals at the box office (Stripe Terminal, SumUp)",
                 "de_DE": "Kartenterminals an der Kasse (Stripe Terminal, SumUp)",
-                "de_DE_formal": "Kartenterminals an der Kasse (Stripe Terminal, SumUp)"
+                "de_DE_formal": "Kartenterminals an der Kasse (Stripe Terminal, SumUp)",
+                "de_CH": "Kartenterminals an der Kasse (Stripe Terminal, SumUp)"
             },
-            "status": "available"
+            "status": "planned"
         },
         {
             "key": "pass.white_label",
             "label": {
                 "en": "White label: own product name and logo",
                 "de_DE": "White Label: eigener Produktname und eigenes Logo",
-                "de_DE_formal": "White Label: eigener Produktname und eigenes Logo"
+                "de_DE_formal": "White Label: eigener Produktname und eigenes Logo",
+                "de_CH": "White Label: eigener Produktname und eigenes Logo"
             },
             "status": "available"
         },
@@ -44,7 +49,8 @@
             "label": {
                 "en": "Virtual waiting room for sales starts",
                 "de_DE": "Virtueller Warteraum für Verkaufsstarts",
-                "de_DE_formal": "Virtueller Warteraum für Verkaufsstarts"
+                "de_DE_formal": "Virtueller Warteraum für Verkaufsstarts",
+                "de_CH": "Virtueller Warteraum für Verkaufsstarts"
             },
             "status": "available"
         },
@@ -53,9 +59,60 @@
             "label": {
                 "en": "Write API for orders, tickets and check-ins",
                 "de_DE": "Schreibende API für Bestellungen, Tickets und Check-ins",
-                "de_DE_formal": "Schreibende API für Bestellungen, Tickets und Check-ins"
+                "de_DE_formal": "Schreibende API für Bestellungen, Tickets und Check-ins",
+                "de_CH": "Schreibende API für Bestellungen, Tickets und Check-ins"
             },
             "status": "available"
+        },
+        {
+            "key": "pass.template_designer",
+            "label": {
+                "en": "Designer for tickets, documents and e-mails",
+                "de_DE": "Designer für Tickets, Belege und E-Mails",
+                "de_DE_formal": "Designer für Tickets, Belege und E-Mails",
+                "de_CH": "Designer für Tickets, Belege und E-Mails"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "pass.cancellation_rules",
+            "label": {
+                "en": "Cancellation rules (tiers, fees, exceptions)",
+                "de_DE": "Storno-Regelwerk (Staffeln, Gebühren, Ausnahmen)",
+                "de_DE_formal": "Storno-Regelwerk (Staffeln, Gebühren, Ausnahmen)",
+                "de_CH": "Storno-Regelwerk (Staffeln, Gebühren, Ausnahmen)"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "pass.accounting_exports",
+            "label": {
+                "en": "Accounting exports for further programs",
+                "de_DE": "Buchhaltungs-Exporte für weitere Programme",
+                "de_DE_formal": "Buchhaltungs-Exporte für weitere Programme",
+                "de_CH": "Buchhaltungs-Exporte für weitere Programme"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "pass.settings_sync",
+            "label": {
+                "en": "Settings for several sites (distribute and lock)",
+                "de_DE": "Einstellungen für mehrere Websites (verteilen und sperren)",
+                "de_DE_formal": "Einstellungen für mehrere Websites (verteilen und sperren)",
+                "de_CH": "Einstellungen für mehrere Websites (verteilen und sperren)"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "pass.e_invoice_network",
+            "label": {
+                "en": "E-invoices through a network (Peppol, SdI)",
+                "de_DE": "E-Rechnungen über ein Netzwerk (Peppol, SdI)",
+                "de_DE_formal": "E-Rechnungen über ein Netzwerk (Peppol, SdI)",
+                "de_CH": "E-Rechnungen über ein Netzwerk (Peppol, SdI)"
+            },
+            "status": "planned"
         }
     ]
 }

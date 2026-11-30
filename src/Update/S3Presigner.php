@@ -93,15 +93,6 @@ final class S3Presigner {
 	}
 
 	/**
-	 * Whether path-style addressing is used.
-	 *
-	 * @return bool
-	 */
-	public function is_path_style(): bool {
-		return $this->path_style;
-	}
-
-	/**
 	 * Permanent (unsigned) HTTPS URL of an object. This is what a release stores.
 	 *
 	 * @param string $key Object key (raw, not encoded).

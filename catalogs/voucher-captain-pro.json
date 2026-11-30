@@ -13,7 +13,8 @@
             "label": {
                 "en": "Company orders (many vouchers from a CSV list)",
                 "de_DE": "Firmenbestellungen (viele Gutscheine aus einer CSV-Liste)",
-                "de_DE_formal": "Firmenbestellungen (viele Gutscheine aus einer CSV-Liste)"
+                "de_DE_formal": "Firmenbestellungen (viele Gutscheine aus einer CSV-Liste)",
+                "de_CH": "Firmenbestellungen (viele Gutscheine aus einer CSV-Liste)"
             },
             "status": "planned"
         },
@@ -22,7 +23,8 @@
             "label": {
                 "en": "White label: own product name and logo",
                 "de_DE": "White Label: eigener Produktname und eigenes Logo",
-                "de_DE_formal": "White Label: eigener Produktname und eigenes Logo"
+                "de_DE_formal": "White Label: eigener Produktname und eigenes Logo",
+                "de_CH": "White Label: eigener Produktname und eigenes Logo"
             },
             "status": "planned"
         },
@@ -31,7 +33,8 @@
             "label": {
                 "en": "Apple and Google Wallet passes for vouchers",
                 "de_DE": "Apple- und Google-Wallet-Pässe für Gutscheine",
-                "de_DE_formal": "Apple- und Google-Wallet-Pässe für Gutscheine"
+                "de_DE_formal": "Apple- und Google-Wallet-Pässe für Gutscheine",
+                "de_CH": "Apple- und Google-Wallet-Pässe für Gutscheine"
             },
             "status": "planned"
         },
@@ -40,7 +43,28 @@
             "label": {
                 "en": "Voucher link by SMS",
                 "de_DE": "Gutschein-Link per SMS",
-                "de_DE_formal": "Gutschein-Link per SMS"
+                "de_DE_formal": "Gutschein-Link per SMS",
+                "de_CH": "Gutschein-Link per SMS"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "voucher.accounting_exports",
+            "label": {
+                "en": "Accounting exports (DATEV, lexoffice, sevDesk)",
+                "de_DE": "Buchhaltungs-Exporte (DATEV, lexoffice, sevDesk)",
+                "de_DE_formal": "Buchhaltungs-Exporte (DATEV, lexoffice, sevDesk)",
+                "de_CH": "Buchhaltungs-Exporte (DATEV, lexoffice, sevDesk)"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "voucher.network_settings",
+            "label": {
+                "en": "Settings for several sites (distribute and lock)",
+                "de_DE": "Einstellungen für mehrere Websites (verteilen und sperren)",
+                "de_DE_formal": "Einstellungen für mehrere Websites (verteilen und sperren)",
+                "de_CH": "Einstellungen für mehrere Websites (verteilen und sperren)"
             },
             "status": "planned"
         }

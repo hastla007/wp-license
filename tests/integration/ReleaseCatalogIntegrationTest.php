@@ -170,7 +170,7 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( 'file_too_large', ReleaseCatalog::last_result()['reason'] );
 		$this->assertCount( 4, $this->audit( 'catalog_release_import_refused' ) );
 		$known = EntitlementCatalog::known_keys();
-		$this->assertCount( 22, $known, 'The 21 shipped keys and the one of the first package; nothing from the refused files.' );
+		$this->assertCount( 21, $known, 'The 20 shipped keys and the one of the first package; nothing from the refused files.' );
 		$this->assertContains( 'acme.pdf_export', $known );
 		$this->assertNotContains( 'acme.evil', $known );
 	}
@@ -243,11 +243,11 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 
 		$stored = CatalogStore::get( 'pass-captain-pro' );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, $stored['source'] );
-		$this->assertCount( 6, $stored['entitlements'] );
+		$this->assertCount( 11, $stored['entitlements'] ); // Ten keys of the shipped file (four available, six planned) and the new one.
 		// From now on the shipped file no longer counts for this product: the upgrade step leaves it alone.
 		$this->assertTrue( \WPLC\Infrastructure\Database\Schema::run_registered_step( '24' ) );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, CatalogStore::get( 'pass-captain-pro' )['source'] );
-		$this->assertCount( 6, CatalogStore::get( 'pass-captain-pro' )['entitlements'] );
+		$this->assertCount( 11, CatalogStore::get( 'pass-captain-pro' )['entitlements'] );
 	}
 
 	/**
@@ -266,9 +266,10 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		}
 		$now      = gmdate( 'Y-m-d H:i:s' );
 		$expected = array(
-			'pass-captain-pro'      => array( 'available', 5, 0 ),
-			'affiliate-captain-pro' => array( 'available', 4, 5 ),
-			'voucher-captain-pro'   => array( 'planned', 0, 4 ),
+			// captain-pro 0eeaf23: the card terminals are held back, further functions are reserved.
+			'pass-captain-pro'      => array( 'available', 4, 6 ),
+			'affiliate-captain-pro' => array( 'available', 4, 8 ),
+			'voucher-captain-pro'   => array( 'planned', 0, 6 ),
 			'form-captain-pro'      => array( 'available', 6, 0 ),
 			'review-captain-pro'    => array( 'available', 6, 0 ),
 		);
@@ -294,14 +295,14 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 			$this->assertSame( $want[1], (int) ( $statuses['available'] ?? 0 ), $product . ' available keys' );
 			$this->assertSame( $want[2], (int) ( $statuses['planned'] ?? 0 ), $product . ' planned keys' );
 			foreach ( $stored['entitlements'] as $entitlement ) {
-				$this->assertSame( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ), $entitlement['key'] );
+				$this->assertSame( array(), array_diff( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ) ), $entitlement['key'] );
 			}
 			$this->assertArrayNotHasKey( 'generator', $stored, 'Extra fields of the build are not stored.' );
 		}
 
 		// What the product editor offers afterwards.
 		$this->assertSame(
-			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.card_terminal', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
+			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ), 'Voucher Captain Pro is planned in its package: not suggested.' );
