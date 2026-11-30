@@ -13,7 +13,8 @@
             "label": {
                 "en": "Webhooks: signed notifications to other systems",
                 "de_DE": "Webhooks: signierte Benachrichtigungen an andere Systeme",
-                "de_DE_formal": "Webhooks: signierte Benachrichtigungen an andere Systeme"
+                "de_DE_formal": "Webhooks: signierte Benachrichtigungen an andere Systeme",
+                "de_CH": "Webhooks: signierte Benachrichtigungen an andere Systeme"
             },
             "status": "available"
         },
@@ -22,7 +23,8 @@
             "label": {
                 "en": "Automatic payouts through PayPal",
                 "de_DE": "Automatische Auszahlungen über PayPal",
-                "de_DE_formal": "Automatische Auszahlungen über PayPal"
+                "de_DE_formal": "Automatische Auszahlungen über PayPal",
+                "de_CH": "Automatische Auszahlungen über PayPal"
             },
             "status": "available"
         },
@@ -31,7 +33,8 @@
             "label": {
                 "en": "White-label partner area",
                 "de_DE": "White-Label-Partnerbereich",
-                "de_DE_formal": "White-Label-Partnerbereich"
+                "de_DE_formal": "White-Label-Partnerbereich",
+                "de_CH": "White-Label-Partnerbereich"
             },
             "status": "available"
         },
@@ -40,7 +43,8 @@
             "label": {
                 "en": "REST API for partners, commissions and payouts",
                 "de_DE": "REST-API für Partner, Provisionen und Auszahlungen",
-                "de_DE_formal": "REST-API für Partner, Provisionen und Auszahlungen"
+                "de_DE_formal": "REST-API für Partner, Provisionen und Auszahlungen",
+                "de_CH": "REST-API für Partner, Provisionen und Auszahlungen"
             },
             "status": "available"
         },
@@ -49,7 +53,8 @@
             "label": {
                 "en": "Payouts as store credit (WooCommerce coupons)",
                 "de_DE": "Auszahlungen als Shop-Guthaben (WooCommerce-Gutscheine)",
-                "de_DE_formal": "Auszahlungen als Shop-Guthaben (WooCommerce-Gutscheine)"
+                "de_DE_formal": "Auszahlungen als Shop-Guthaben (WooCommerce-Gutscheine)",
+                "de_CH": "Auszahlungen als Shop-Guthaben (WooCommerce-Gutscheine)"
             },
             "status": "planned"
         },
@@ -58,7 +63,8 @@
             "label": {
                 "en": "Payouts through Stripe Connect",
                 "de_DE": "Auszahlungen über Stripe Connect",
-                "de_DE_formal": "Auszahlungen über Stripe Connect"
+                "de_DE_formal": "Auszahlungen über Stripe Connect",
+                "de_CH": "Auszahlungen über Stripe Connect"
             },
             "status": "planned"
         },
@@ -67,7 +73,8 @@
             "label": {
                 "en": "Leaderboard and milestone e-mails",
                 "de_DE": "Bestenliste und Meilenstein-E-Mails",
-                "de_DE_formal": "Bestenliste und Meilenstein-E-Mails"
+                "de_DE_formal": "Bestenliste und Meilenstein-E-Mails",
+                "de_CH": "Bestenliste und Meilenstein-E-Mails"
             },
             "status": "planned"
         },
@@ -76,7 +83,8 @@
             "label": {
                 "en": "Sub-affiliates with team commissions",
                 "de_DE": "Sub-Partner mit Team-Provisionen",
-                "de_DE_formal": "Sub-Partner mit Team-Provisionen"
+                "de_DE_formal": "Sub-Partner mit Team-Provisionen",
+                "de_CH": "Sub-Partner mit Team-Provisionen"
             },
             "status": "planned"
         },
@@ -85,7 +93,38 @@
             "label": {
                 "en": "Multiple partner programs",
                 "de_DE": "Mehrere Partnerprogramme",
-                "de_DE_formal": "Mehrere Partnerprogramme"
+                "de_DE_formal": "Mehrere Partnerprogramme",
+                "de_CH": "Mehrere Partnerprogramme"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "affiliate.automation",
+            "label": {
+                "en": "Automation rules for partners and commissions",
+                "de_DE": "Automatik-Regeln für Partner und Provisionen",
+                "de_DE_formal": "Automatik-Regeln für Partner und Provisionen",
+                "de_CH": "Automatik-Regeln für Partner und Provisionen"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "affiliate.fraud_rules",
+            "label": {
+                "en": "Extended fraud rules",
+                "de_DE": "Erweiterte Betrugsregeln",
+                "de_DE_formal": "Erweiterte Betrugsregeln",
+                "de_CH": "Erweiterte Betrugsregeln"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "affiliate.accounting_export",
+            "label": {
+                "en": "Accounting export (DATEV, lexoffice, sevDesk)",
+                "de_DE": "Buchhaltungs-Export (DATEV, lexoffice, sevDesk)",
+                "de_DE_formal": "Buchhaltungs-Export (DATEV, lexoffice, sevDesk)",
+                "de_CH": "Buchhaltungs-Export (DATEV, lexoffice, sevDesk)"
             },
             "status": "planned"
         }

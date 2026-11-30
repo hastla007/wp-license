@@ -12,7 +12,8 @@
             "label": {
                 "en": "Official platform connections and sync",
                 "de_DE": "Offizielle Plattform-Verbindungen und Synchronisierung",
-                "de_DE_formal": "Offizielle Plattform-Verbindungen und Synchronisierung"
+                "de_DE_formal": "Offizielle Plattform-Verbindungen und Synchronisierung",
+                "de_CH": "Offizielle Plattform-Verbindungen und Synchronisierung"
             },
             "status": "available"
         },
@@ -21,7 +22,8 @@
             "label": {
                 "en": "Automated review requests",
                 "de_DE": "Automatische Bewertungsanfragen",
-                "de_DE_formal": "Automatische Bewertungsanfragen"
+                "de_DE_formal": "Automatische Bewertungsanfragen",
+                "de_CH": "Automatische Bewertungsanfragen"
             },
             "status": "available"
         },
@@ -30,7 +32,8 @@
             "label": {
                 "en": "Advanced widgets and social proof",
                 "de_DE": "Erweiterte Widgets und Social Proof",
-                "de_DE_formal": "Erweiterte Widgets und Social Proof"
+                "de_DE_formal": "Erweiterte Widgets und Social Proof",
+                "de_CH": "Erweiterte Widgets und Social Proof"
             },
             "status": "available"
         },
@@ -39,7 +42,8 @@
             "label": {
                 "en": "Review analytics",
                 "de_DE": "Bewertungsauswertungen",
-                "de_DE_formal": "Bewertungsauswertungen"
+                "de_DE_formal": "Bewertungsauswertungen",
+                "de_CH": "Bewertungsauswertungen"
             },
             "status": "available"
         },
@@ -48,7 +52,8 @@
             "label": {
                 "en": "Captain Suite integrations",
                 "de_DE": "Captain-Suite-Integrationen",
-                "de_DE_formal": "Captain-Suite-Integrationen"
+                "de_DE_formal": "Captain-Suite-Integrationen",
+                "de_CH": "Captain-Suite-Integrationen"
             },
             "status": "available"
         },
@@ -57,7 +62,8 @@
             "label": {
                 "en": "Custom project connectors",
                 "de_DE": "Kundenspezifische Projekt-Connectoren",
-                "de_DE_formal": "Kundenspezifische Projekt-Connectoren"
+                "de_DE_formal": "Kundenspezifische Projekt-Connectoren",
+                "de_CH": "Kundenspezifische Projekt-Connectoren"
             },
             "status": "available"
         }

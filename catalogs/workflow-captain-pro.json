@@ -1,86 +1,102 @@
 {
-  "format": 1,
-  "product_key": "workflow-captain-pro",
-  "prefix": "workflow",
-  "name": "Workflow Captain Pro",
-  "status": "planned",
-  "entitlements": [
-    {
-      "key": "workflow.suite_integrations",
-      "label": {
-        "en": "Suite integrations",
-        "de_DE": "Suite-Integrationen",
-        "de_DE_formal": "Suite-Integrationen"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.webhooks",
-      "label": {
-        "en": "Webhooks",
-        "de_DE": "Webhooks",
-        "de_DE_formal": "Webhooks"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.event_correlation",
-      "label": {
-        "en": "Event correlation",
-        "de_DE": "Ereigniskorrelation",
-        "de_DE_formal": "Ereigniskorrelation"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.advanced_logic",
-      "label": {
-        "en": "Advanced logic",
-        "de_DE": "Erweiterte Logik",
-        "de_DE_formal": "Erweiterte Logik"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.recipe_templates",
-      "label": {
-        "en": "Recipe templates",
-        "de_DE": "Rezeptvorlagen",
-        "de_DE_formal": "Rezeptvorlagen"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.extended_logs",
-      "label": {
-        "en": "Extended logs",
-        "de_DE": "Erweiterte Protokolle",
-        "de_DE_formal": "Erweiterte Protokolle"
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.custom_connectors",
-      "label": {
-        "en": "Runtime for custom connectors",
-        "de_DE": "Laufzeit für eigene Connectoren",
-        "de_DE_formal": "Laufzeit für eigene Connectoren"
-      },
-      "description": {
-        "en": "The runtime only. Connectors of customer projects are products of their own.",
-        "de_DE": "Nur die Laufzeit. Connectoren für Kundenprojekte sind eigene Produkte.",
-        "de_DE_formal": "Nur die Laufzeit. Connectoren für Kundenprojekte sind eigene Produkte."
-      },
-      "status": "planned"
-    },
-    {
-      "key": "workflow.multisite_network",
-      "label": {
-        "en": "Network-wide workflows in a multisite network",
-        "de_DE": "Netzwerkweite Workflows in einem Multisite-Netzwerk",
-        "de_DE_formal": "Netzwerkweite Workflows in einem Multisite-Netzwerk"
-      },
-      "status": "planned"
-    }
-  ]
+    "format": 1,
+    "product_key": "workflow-captain-pro",
+    "prefix": "workflow",
+    "name": "Workflow Captain Pro",
+    "status": "planned",
+    "generator": "captain-pro build/build.php",
+    "addon": "0.1.0",
+    "held": "Workflow Captain Pro is built but not released: the specification of the suite events is a draft (R-13.2), the split between the free core and Pro is open (D3), and the add-ons of the products come first (D12).",
+    "entitlements": [
+        {
+            "key": "workflow.suite_integrations",
+            "label": {
+                "en": "Suite integrations: events of Pass, Voucher and Affiliate Captain for workflows",
+                "de_DE": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows",
+                "de_DE_formal": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows",
+                "de_CH": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.webhooks",
+            "label": {
+                "en": "Signed incoming and outgoing webhooks (also for n8n)",
+                "de_DE": "Signierte ein- und ausgehende Webhooks (auch für n8n)",
+                "de_DE_formal": "Signierte ein- und ausgehende Webhooks (auch für n8n)",
+                "de_CH": "Signierte ein- und ausgehende Webhooks (auch für n8n)"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.multisite_network",
+            "label": {
+                "en": "Network-wide workflows in a multisite network",
+                "de_DE": "Netzwerkweite Workflows in einem Multisite-Netzwerk",
+                "de_DE_formal": "Netzwerkweite Workflows in einem Multisite-Netzwerk",
+                "de_CH": "Netzwerkweite Workflows in einem Multisite-Netzwerk"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.custom_connectors",
+            "label": {
+                "en": "Runtime for custom connectors",
+                "de_DE": "Laufzeit für eigene Connectoren",
+                "de_DE_formal": "Laufzeit für eigene Connectoren",
+                "de_CH": "Laufzeit für eigene Connectoren"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.advanced_logic",
+            "label": {
+                "en": "Advanced logic: approval steps",
+                "de_DE": "Erweiterte Logik: Freigabeschritte",
+                "de_DE_formal": "Erweiterte Logik: Freigabeschritte",
+                "de_CH": "Erweiterte Logik: Freigabeschritte"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.event_correlation",
+            "label": {
+                "en": "Event correlation across several events",
+                "de_DE": "Verknüpfung mehrerer Ereignisse",
+                "de_DE_formal": "Verknüpfung mehrerer Ereignisse",
+                "de_CH": "Verknüpfung mehrerer Ereignisse"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.recipe_templates",
+            "label": {
+                "en": "Recipe templates for the Captain suite",
+                "de_DE": "Rezeptvorlagen für die Captain Suite",
+                "de_DE_formal": "Rezeptvorlagen für die Captain Suite",
+                "de_CH": "Rezeptvorlagen für die Captain Suite"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.extended_logs",
+            "label": {
+                "en": "Extended logs and longer retention",
+                "de_DE": "Erweiterte Protokolle und längere Aufbewahrung",
+                "de_DE_formal": "Erweiterte Protokolle und längere Aufbewahrung",
+                "de_CH": "Erweiterte Protokolle und längere Aufbewahrung"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "workflow.branding",
+            "label": {
+                "en": "Own branding of messages and pages",
+                "de_DE": "Eigenes Erscheinungsbild für Nachrichten und Seiten",
+                "de_DE_formal": "Eigenes Erscheinungsbild für Nachrichten und Seiten",
+                "de_CH": "Eigenes Erscheinungsbild für Nachrichten und Seiten"
+            },
+            "status": "planned"
+        }
+    ]
 }

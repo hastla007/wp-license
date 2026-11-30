@@ -1,6 +1,6 @@
 # Entitlements
 
-Entitlements are the feature rights a license grants. The server stores them per license and sends them, signed, in the `entitlements` object of an activation and of every entitlement check ([API-V1.md](API-V1.md)). A premium add-on asks `LicenseManager::is_entitled( 'pass.card_terminal' )` ([CLIENT-INTEGRATION.md](CLIENT-INTEGRATION.md)).
+Entitlements are the feature rights a license grants. The server stores them per license and sends them, signed, in the `entitlements` object of an activation and of every entitlement check ([API-V1.md](API-V1.md)). A premium add-on asks `LicenseManager::is_entitled( 'pass.waiting_room' )` ([CLIENT-INTEGRATION.md](CLIENT-INTEGRATION.md)).
 
 ## Core plugins are free and ungated
 
@@ -16,7 +16,7 @@ Decision of 13 Nov 2026: the core plugin of each product stays completely free, 
 
 | Value | Example | How a client reads it |
 | --- | --- | --- |
-| `true` | `"pass.card_terminal": true` | The feature is granted. This is what a ticked feature of a plan becomes. |
+| `true` | `"pass.waiting_room": true` | The feature is granted. This is what a ticked feature of a plan becomes. |
 | number | `"sites.live_limit": 3` | A limit. `is_entitled()` is true for a number above zero; read the number with `status()->entitlement( $key )`. |
 | string | `"support.level": "standard"` | Information. `is_entitled()` is false for a string; read it with `entitlement()`. |
 | `false`, `0`, `null`, absent key | | Not granted. |
@@ -109,7 +109,7 @@ The keys below are the ones the product editor offers as tick boxes (`WPLC\Catal
 | Product (product key) | Keys in every plan (`single`, `business`, `agency`) | State of the add-on (captain-pro) |
 |---|---|---|
 | Affiliate Captain Pro (`affiliate-captain-pro`) | `affiliate.webhooks`, `affiliate.automated_payouts`, `affiliate.white_label_portal`, `affiliate.extended_api` | Built. Five further functions are built in captain-pro `main` but held back by the owner (status `planned`, next section). |
-| Pass Captain Pro (`pass-captain-pro`) | `pass.e_invoicing`, `pass.card_terminal`, `pass.waiting_room`, `pass.write_api`, `pass.white_label` | Built. `pass.e_invoicing` delivers XRechnung 3.0 XML (UBL and CII) and, since captain-pro `e54eda9` (16 Nov 2026), a ZUGFeRD PDF/A-3 with the CII XML embedded; the external validations of the PDF are still open there (captain-pro `docs/PASS-E-INVOICE.md`). |
+| Pass Captain Pro (`pass-captain-pro`) | `pass.e_invoicing`, `pass.waiting_room`, `pass.write_api`, `pass.white_label` | Built. The card terminals are built too, but held back in the build of captain-pro since `0eeaf23` until a test with real providers has passed (see the planned keys below). `pass.e_invoicing` delivers XRechnung 3.0 XML (UBL and CII) and, since captain-pro `e54eda9` (16 Nov 2026), a ZUGFeRD PDF/A-3 with the CII XML embedded; the external validations of the PDF are still open there (captain-pro `docs/PASS-E-INVOICE.md`). |
 | Form Captain Pro (`form-captain-pro`) | `form.webhooks`, `form.advanced_logic`, `form.pdf`, `form.uploads`, `form.multi_step`, `form.woocommerce_questionnaires` | Built and released by the owner (catalog file from the captain-pro build). |
 | Review Captain Pro (`review-captain-pro`) | `review.platform_sync`, `review.review_requests`, `review.advanced_widgets`, `review.analytics`, `review.suite_integrations`, `review.custom_connectors` | Built and released by the owner (catalog file from the captain-pro build); replies on the platforms follow after the MVP. |
 | Voucher Captain Pro (`voucher-captain-pro`) | none yet | Company orders, wallet passes, SMS delivery and white label are built in captain-pro, but the owner holds the add-on back (decision H1): product status `planned`, the four keys `planned` (next section). Nothing can be sold for it yet. |
@@ -130,10 +130,21 @@ These keys are reserved for functions that are planned but that no released add-
 | `affiliate.leaderboard` | Leaderboard and milestone e-mails; built, held back by the owner (H1) |
 | `affiliate.multi_tier` | Sub-affiliates with team commissions; built, held back by the owner (H1) |
 | `affiliate.multiple_programs` | Multiple partner programs; built, held back by the owner (H1) |
+| `affiliate.automation` | Affiliate Captain Pro: automation rules for partners and commissions |
+| `affiliate.fraud_rules` | Affiliate Captain Pro: extended fraud rules |
+| `affiliate.accounting_export` | Affiliate Captain Pro: accounting export (DATEV, lexoffice, sevDesk) |
+| `pass.card_terminal` | Pass Captain Pro: card terminals at the box office (Stripe Terminal, SumUp); built, held back by the owner until a test with real providers has passed (captain-pro decision P6-03) |
+| `pass.template_designer` | Pass Captain Pro: designer for tickets, documents and emails |
+| `pass.cancellation_rules` | Pass Captain Pro: cancellation rules (tiers, fees, exceptions) |
+| `pass.accounting_exports` | Pass Captain Pro: accounting exports for further programs |
+| `pass.settings_sync` | Pass Captain Pro: settings for several sites (distribute and lock) |
+| `pass.e_invoice_network` | Pass Captain Pro: e-invoices through a network (Peppol, SdI) |
 | `voucher.bulk_orders` | Voucher Captain Pro: company orders (many vouchers from a CSV list); built, held back (H1) |
 | `voucher.wallet_passes` | Voucher Captain Pro: Apple and Google Wallet passes for vouchers; built, held back (H1) |
 | `voucher.sms_delivery` | Voucher Captain Pro: voucher link by SMS; built, held back (H1) |
 | `voucher.white_label` | Voucher Captain Pro: white label, own product name and logo (owner decision E2 of 16 Nov 2026); built, held back (H1) |
+| `voucher.accounting_exports` | Voucher Captain Pro: accounting exports (DATEV, lexoffice, sevDesk) |
+| `voucher.network_settings` | Voucher Captain Pro: settings for several sites (distribute and lock) |
 | `workflow.suite_integrations` | Workflow Captain Pro: integrations with the other Captain plugins |
 | `workflow.webhooks` | Workflow Captain Pro: webhooks |
 | `workflow.event_correlation` | Workflow Captain Pro: event correlation |
@@ -142,6 +153,7 @@ These keys are reserved for functions that are planned but that no released add-
 | `workflow.extended_logs` | Workflow Captain Pro: extended logs |
 | `workflow.custom_connectors` | Workflow Captain Pro: runtime for custom connectors (the connectors of customer projects are products of their own) |
 | `workflow.multisite_network` | Workflow Captain Pro: network-wide workflows in a multisite network |
+| `workflow.branding` | Workflow Captain Pro: own branding of messages and pages |
 
 The eight `workflow.*` keys are boolean and belong to every plan (`single`, `business`, `agency`) once the add-on is released; captain-pro uses the same names (its TODO, WFC-PRO-03). `workflow.custom_connectors` and `workflow.multisite_network` were reserved on 16 Nov 2026 (F-01 of the suite specification in wp-workflowmaster); there is no entitlement for delays, waiting steps stay in the free Workflow core. The add-on exists in captain-pro but is held back (not released); `workflow-captain-pro` stays a planned product key that the product editor does not suggest. On a multisite network every participating subsite of `workflow.multisite_network` holds its own activation and uses one live site (`MULTISITE.md`, "Add-ons on a customer network").
 
@@ -180,7 +192,7 @@ Signed data of a license with access:
   "license_status": "active",
   "entitlements": {
     "pass.e_invoicing": true,
-    "pass.card_terminal": true,
+    "pass.waiting_room": true,
     "sites.live_limit": 5,
     "support.level": "standard"
   },

@@ -65,7 +65,7 @@ final class EntitlementCatalogTest extends TestCase {
 		}
 		sort( $planned );
 		$this->assertSame(
-			array( 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'affiliate.store_credit', 'affiliate.stripe_connect', 'voucher.bulk_orders', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
+			array( 'affiliate.accounting_export', 'affiliate.automation', 'affiliate.fraud_rules', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'affiliate.store_credit', 'affiliate.stripe_connect', 'pass.accounting_exports', 'pass.cancellation_rules', 'pass.card_terminal', 'pass.e_invoice_network', 'pass.settings_sync', 'pass.template_designer', 'voucher.accounting_exports', 'voucher.bulk_orders', 'voucher.network_settings', 'voucher.sms_delivery', 'voucher.wallet_passes', 'voucher.white_label', 'workflow.advanced_logic', 'workflow.branding', 'workflow.custom_connectors', 'workflow.event_correlation', 'workflow.extended_logs', 'workflow.multisite_network', 'workflow.recipe_templates', 'workflow.suite_integrations', 'workflow.webhooks' ),
 			$planned
 		);
 		$this->assertSame( $this->documented_keys( '## Planned, not deliverable yet', '## Contract examples' ), $planned );
@@ -98,11 +98,11 @@ final class EntitlementCatalogTest extends TestCase {
 		foreach ( (array) $product['entitlements'] as $entitlement ) {
 			$entitlements[ (string) $entitlement['key'] ] = $entitlement;
 		}
-		$this->assertCount( 8, $entitlements );
+		$this->assertCount( 9, $entitlements ); // Since captain-pro 0eeaf23 also workflow.branding.
 		foreach ( array( 'workflow.custom_connectors', 'workflow.multisite_network' ) as $key ) {
 			$this->assertArrayHasKey( $key, $entitlements );
 			$this->assertSame( 'planned', $entitlements[ $key ]['status'] );
-			$this->assertSame( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( (array) $entitlements[ $key ]['label'] ) );
+			$this->assertSame( array(), array_diff( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( (array) $entitlements[ $key ]['label'] ) ) );
 			$this->assertNotContains( $key, EntitlementCatalog::known_keys(), 'A planned key is not offered.' );
 		}
 		$this->assertSame( 'Laufzeit für eigene Connectoren', CatalogStore::text( $entitlements['workflow.custom_connectors']['label'], 'de_DE' ) );
@@ -273,11 +273,11 @@ final class EntitlementCatalogTest extends TestCase {
 				'voucher.location_limit'  => 3,
 				'voucher.multi_location'  => true,
 				'affiliate.program_limit' => 3,
-				'pass.card_terminal'      => true,
+				'pass.e_invoicing'        => true,
 			)
 		);
 
-		$this->assertSame( array( 'affiliate.webhooks', 'pass.card_terminal' ), $split['checked'] );
+		$this->assertSame( array( 'affiliate.webhooks', 'pass.e_invoicing' ), $split['checked'] );
 		$this->assertSame(
 			array(
 				'pass.write_api'          => false,
@@ -292,7 +292,7 @@ final class EntitlementCatalogTest extends TestCase {
 
 	public function test_merge_combines_checklist_and_advanced_json(): void {
 		$merged = EntitlementCatalog::merge(
-			array( 'pass.card_terminal', 'pass.write_api' ),
+			array( 'pass.e_invoicing', 'pass.write_api' ),
 			array(
 				'voucher.location_limit' => 3,
 				'pass.write_api'         => false,
@@ -303,7 +303,7 @@ final class EntitlementCatalogTest extends TestCase {
 			array(
 				'voucher.location_limit' => 3,
 				'pass.write_api'         => true,
-				'pass.card_terminal'     => true,
+				'pass.e_invoicing'       => true,
 			),
 			$merged
 		);
@@ -341,8 +341,8 @@ final class EntitlementCatalogTest extends TestCase {
 	}
 
 	public function test_unticking_a_box_removes_the_entitlement(): void {
-		$split   = EntitlementCatalog::split( array( 'pass.card_terminal' => true, 'pass.seating' => true ) );
-		$checked = array_values( array_diff( $split['checked'], array( 'pass.card_terminal' ) ) );
+		$split   = EntitlementCatalog::split( array( 'pass.e_invoicing' => true, 'pass.seating' => true ) );
+		$checked = array_values( array_diff( $split['checked'], array( 'pass.e_invoicing' ) ) );
 
 		$this->assertSame( array( 'pass.seating' => true ), EntitlementCatalog::merge( $checked, $split['advanced'] ) );
 	}
