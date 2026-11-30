@@ -18,6 +18,11 @@ Owner decisions K1 to K3 of 30 Nov 2026. This replaces the behaviour described i
 - For a shop that runs the shipped Captain files: after this update the product editor no longer offers `pass.e_invoicing` and `affiliate.automated_payouts` for new plans and offers the three released Affiliate keys, without a manual import, provided the Pass and Affiliate products still come from the shipped files. A plan that already grants one of the two held keys keeps it and is named in the warnings.
 - No schema step, no change to the REST API or the client library. The filter `wplc_schema_can_migrate` now also decides whether a request may import the shipped files. 21 new texts, translated to German (informal and formal).
 
+### Documentation (30 Nov 2026: task list brought up to date)
+
+- docs/TODO.md: status notes of PROD-02, PROD-12, R-31, FR-LIC-01, FR-LIC-02, WFC-LIC-01 to -03 and A-136 follow what is built and decided; each now says what is still missing and who has to deliver it. No task was ticked, no code changed.
+- docs/ENTITLEMENTS.md: nine reserved `workflow.*` keys, not eight (`workflow.branding` came with the catalog file of 30 Nov 2026).
+
 ### Changed (30 Nov 2026: catalog files from the captain-pro build after the owner decisions of 30 Nov)
 
 - The shipped catalog files of Affiliate and Pass Captain Pro are byte-identical copies of the build of captain-pro `94a0cd0` (PROD-02; the files of Form, Review, Voucher and Workflow did not change). Held back there and so reserved (`planned`) here, no longer offered in the product editor of a new installation: `pass.e_invoicing` (until the core fix for the VAT per rate in invoice corrections is released and the legal review is done) and `affiliate.automated_payouts` (until a test in the PayPal sandbox has run and the tax question of payouts is answered). Released and now offered: `affiliate.leaderboard`, `affiliate.multi_tier`, `affiliate.multiple_programs`. The product editor of a new installation offers 21 keys (before: 20); 28 are reserved (before: 29). No label changed.
