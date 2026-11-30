@@ -95,6 +95,32 @@ final class ReleasePackageTest extends TestCase {
 		}
 	}
 
+	/**
+	 * PROD-13: the package sold to other vendors carries no catalog file of the first tenant.
+	 */
+	public function test_the_package_for_buyers_of_the_server_has_no_catalog_files(): void {
+		$options = array(
+			'manual'          => self::chapters(),
+			'require_mo'      => true,
+			'forbid_catalogs' => true,
+		);
+
+		$problems = wplc_zip_contents_problems( array_merge( self::valid_entries(), array( 'wp-license/catalogs/' ) ), $options );
+		$this->assertCount( 2, $problems );
+		$this->assertStringContainsString( 'wp-license/catalogs/acme-reports-pro.json', implode( "\n", $problems ) );
+
+		$without = array_values( preg_grep( '#^wp-license/catalogs(/|$)#', self::valid_entries(), PREG_GREP_INVERT ) );
+		$this->assertSame( array(), wplc_zip_contents_problems( $without, $options ) );
+		// The build of the first tenant still needs them.
+		$this->assertCount( 1, wplc_zip_contents_problems( $without, self::options() ) );
+
+		// The build script knows the variant and names its file differently.
+		$script = (string) file_get_contents( dirname( __DIR__, 2 ) . '/bin/build-zip.sh' );
+		$this->assertStringContainsString( '--without-catalogs) WITH_CATALOGS=0', $script );
+		$this->assertStringContainsString( 'CHECK_ARGS+=(--forbid-catalogs)', $script );
+		$this->assertStringContainsString( '-without-catalogs.zip', $script );
+	}
+
 	public function test_a_missing_chapter_and_the_other_rules_are_reported(): void {
 		$chapters = self::chapters();
 		$missing  = array_values( array_diff( self::valid_entries(), array( 'wp-license/docs/manual/' . end( $chapters ) ) ) );

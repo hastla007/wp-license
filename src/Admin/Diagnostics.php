@@ -404,6 +404,8 @@ final class Diagnostics {
 			'failed_jobs'                => count( \WPLC\Maintenance\DailyRunner::failures( DAY_IN_SECONDS ) ),
 			'release_problems'           => count( \WPLC\Update\ReleaseRegistry::problems( false ) ),
 			'unmapped_license_products'  => self::unmapped_license_products(),
+			// PROD-14: active plans that grant an entitlement their catalog file holds back (allowed, but said clearly).
+			'plans_with_held_back_entitlements' => count( \WPLC\Catalog\PlanKeyCheck::plans_with_held_back_keys() ),
 			'rejected_webhook_minutes'   => self::rejected_webhook_minutes(),
 			// SET-LIC-28: keys older than the setting "Remind to rotate keys after"; always 0 while it is off.
 			'keys_due_for_rotation'      => count( \WPLC\Security\KeyAge::due() ),
@@ -654,6 +656,9 @@ final class Diagnostics {
 	public static function screen_url( string $metric ): string {
 		if ( 'review_required_renewals' === $metric ) {
 			return RenewalReviewAdmin::list_url();
+		}
+		if ( 'plans_with_held_back_entitlements' === $metric ) {
+			return admin_url( 'admin.php?page=' . CatalogFileAdmin::PAGE );
 		}
 		if ( 'renewal_notice_disabled' === $metric ) {
 			return admin_url( 'admin.php?page=wc-settings&tab=email&section=' . strtolower( \WPLC\Notifications\Notifications::registry_key( 'renewal_notice' ) ) );
@@ -1153,6 +1158,7 @@ final class Diagnostics {
 
 		// Catalog and keys.
 		$count( __( 'License products without a plan', 'wp-license' ), $metrics['unmapped_license_products'], __( 'These products are ticked as license product but have no product key and plan. They are sold without a license. Open the product and complete the license fields.', 'wp-license' ) );
+		$count( __( 'Plans that sell entitlements which are held back', 'wp-license' ), $metrics['plans_with_held_back_entitlements'], __( 'These active plans grant entitlements that their catalog file marks as planned: the add-on does not deliver the function yet. Nothing is blocked. The plans and keys are listed under License catalog files; to stop selling one, delete the key from the JSON field of the plan in the product editor.', 'wp-license' ) );
 		if ( self::orders_with_issuance_problem() >= 0 ) {
 			$count( __( 'Paid orders without their licenses', 'wp-license' ), $metrics['orders_with_issuance_problem'], __( 'A license could not be created for these orders; the reason is in the order notes. Issuing is retried daily.', 'wp-license' ) );
 		}

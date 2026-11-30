@@ -64,6 +64,34 @@
 	font-size: 11px;
 }
 
+/* PROD-14: a plan that grants entitlements the catalog holds back. Colour and a text label, not colour alone. */
+#woocommerce-product-data .wplc-held-back-entitlements {
+	padding: 0 20px 0 162px;
+	padding-inline: 162px 20px;
+	margin: 9px 0;
+}
+
+#woocommerce-product-data .woocommerce_variation .wplc-held-back-entitlements {
+	padding-left: 0;
+	padding-right: 0;
+	padding-inline: 0;
+}
+
+#woocommerce-product-data .wplc-held-back-entitlements__text {
+	margin: 0;
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	border-inline-start: 4px solid #dba617;
+	background: #fcf9e8;
+	color: #1d2327;
+}
+
+.rtl #woocommerce-product-data .wplc-held-back-entitlements__text {
+	border-left: 0;
+	border-right: 4px solid #dba617;
+	border-inline-start: 4px solid #dba617;
+}
+
 .wplc-license-detail .wplc-inline-form,
 .wplc-renewal-review .wplc-inline-form {
 	display: inline-flex;
@@ -135,6 +163,18 @@
 
 	#woocommerce-product-data .wplc-entitlements ul {
 		columns: auto;
+	}
+
+	/* The hint about held-back entitlements gives up the label column as well: at 375 px it was 94 px wide. */
+	#woocommerce-product-data .wplc-held-back-entitlements,
+	.rtl #woocommerce-product-data .wplc-held-back-entitlements {
+		padding: 0 12px;
+		padding-inline: 12px;
+	}
+
+	#woocommerce-product-data .woocommerce_variation .wplc-held-back-entitlements {
+		padding: 0;
+		padding-inline: 0;
 	}
 }
 

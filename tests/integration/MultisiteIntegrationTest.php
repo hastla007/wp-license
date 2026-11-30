@@ -13,6 +13,9 @@
 
 use WPLC\Api\V1\Routes;
 use WPLC\Billing\RenewalProcessor;
+use WPLC\Catalog\BundledCatalogs;
+use WPLC\Catalog\CatalogFile;
+use WPLC\Catalog\CatalogStore;
 use WPLC\Infrastructure\Database\Schema;
 use WPLC\Infrastructure\Database\SiteCleanupHelper;
 use WPLC\License\ActivationManager;
@@ -159,6 +162,52 @@ final class MultisiteIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( $site_tables, $this->existing_tables( $site_tables ) );
 		$this->assertSame( $main_tables, $this->existing_tables( $main_tables ), 'The main site lost tables.' );
 		$this->assertSame( Schema::VERSION, (string) get_option( Schema::VERSION_OPTION ) );
+	}
+
+	/**
+	 * PROD-14: the catalog, and the record of which shipped catalog files were read, belong to one site.
+	 * A site gets the shipped files with its first load; an update of the plugin is applied per site.
+	 */
+	public function test_the_shipped_catalog_files_are_imported_and_recorded_per_site(): void {
+		$site_id = $this->create_site();
+		$main    = get_option( CatalogStore::OPTION );
+		$record  = BundledCatalogs::state();
+		$this->assertSame( BundledCatalogs::hash(), $record['hash'], 'The main site read the shipped files when it was installed.' );
+
+		switch_to_blog( $site_id );
+		$this->assertFalse( get_option( BundledCatalogs::OPTION ) );
+		$this->assertSame( array(), CatalogStore::all(), 'The catalog of the main site is not the catalog of this site.' );
+		BundledCatalogs::maybe_sync();
+		$this->assertFalse( get_option( BundledCatalogs::OPTION ), 'Nothing is imported before the tables of the site exist.' );
+		$this->assertTrue( Schema::maybe_upgrade() );
+		$this->assertCount( 7, CatalogStore::all() );
+		$this->assertSame( array( WPLC_VERSION, BundledCatalogs::hash() ), array( BundledCatalogs::state()['version'], BundledCatalogs::state()['hash'] ) );
+
+		// This site imported the Pass file by hand; then an update of the plugin arrives on the network.
+		$file                = dirname( __DIR__, 2 ) . '/catalogs/pass-captain-pro.json';
+		$own                 = CatalogFile::parse( (string) file_get_contents( $file ) )['catalog'];
+		$own['entitlements'] = array_slice( $own['entitlements'], 0, 1 );
+		CatalogStore::import( $own, CatalogStore::SOURCE_CLI, 1 );
+		$older = array( 'version' => '0.1.0', 'hash' => str_repeat( 'a', 64 ) );
+		update_option( BundledCatalogs::OPTION, $older + BundledCatalogs::state() );
+		restore_current_blog();
+		$older_main                                = CatalogFile::parse( (string) file_get_contents( $file ) )['catalog'];
+		$older_main['entitlements'][0]['label']['en'] = 'Label of the earlier version';
+		CatalogStore::import( $older_main, CatalogStore::SOURCE_BUNDLED );
+		update_option( BundledCatalogs::OPTION, $older + BundledCatalogs::state() );
+
+		// The main site is loaded first: only its catalog follows.
+		BundledCatalogs::maybe_sync();
+		$this->assertSame( $main['products']['pass-captain-pro']['fingerprint'], CatalogStore::get( 'pass-captain-pro' )['fingerprint'] );
+		$this->assertSame( WPLC_VERSION, BundledCatalogs::state()['version'] );
+		switch_to_blog( $site_id );
+		$this->assertSame( '0.1.0', BundledCatalogs::state()['version'], 'The other site has its own record.' );
+		BundledCatalogs::maybe_sync();
+		$this->assertSame( WPLC_VERSION, BundledCatalogs::state()['version'] );
+		$this->assertCount( 1, CatalogStore::get( 'pass-captain-pro' )['entitlements'], 'The file this site imported by hand is not replaced.' );
+		$this->assertSame( CatalogStore::SOURCE_CLI, CatalogStore::get( 'pass-captain-pro' )['source'] );
+		restore_current_blog();
+		$this->assertGreaterThan( 1, count( CatalogStore::get( 'pass-captain-pro' )['entitlements'] ) );
 	}
 
 	public function test_network_activation_sets_up_the_current_site_and_the_others_on_their_first_load(): void {

@@ -208,6 +208,69 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertNotContains( 'acme.webhooks', EntitlementCatalog::known_keys() );
 	}
 
+	/**
+	 * PROD-14, owner decisions K2 and K3 of 30 Nov 2026: a key that stays in the file but becomes `planned`
+	 * (as `pass.e_invoicing` and `affiliate.automated_payouts` did in captain-pro 94a0cd0) is counted as
+	 * changed, and the import warns like for a removed key: the message next to the new release names key
+	 * and plan, and the audit log gets `catalog_keys_planned_in_use` for the release. Nothing is blocked:
+	 * plans and licenses keep the key, and the plan keeps selling it.
+	 */
+	public function test_a_key_that_becomes_planned_is_named_in_a_warning_with_its_plans(): void {
+		global $wpdb;
+		$this->release( '1.0.0', $this->catalog( array( 'pdf_export', 'webhooks' ) ) );
+		$this->assertSame( array(), ReleaseCatalog::last_result()['planned_in_use'] );
+		$product = $this->create_license_product( array( 'product_key' => 'acme-forms-pro', 'plan_key' => 'single', 'entitlements' => array( 'acme.pdf_export' => true, 'acme.webhooks' => true ) ) );
+		$order   = $this->create_paid_order( array( array( $product, 1 ) ), self::factory()->user->create() );
+		$license = $this->licenses_for_order( $order->get_id() )[0];
+		$plan    = static function () use ( $wpdb, $product ): string {
+			return (string) $wpdb->get_var( $wpdb->prepare( 'SELECT entitlements_json FROM %i WHERE woocommerce_product_id = %d', \WPLC\Infrastructure\Database\Schema::table_names()['plans'], $product->get_id() ) );
+		};
+		$granted = function ( int $license_id ) use ( $wpdb ): array {
+			return (array) $wpdb->get_col( $wpdb->prepare( 'SELECT entitlement_key FROM %i WHERE license_id = %d ORDER BY entitlement_key', $this->tables()['entitlements'], $license_id ) );
+		};
+		$plan_before    = $plan();
+		$granted_before = $granted( (int) $license['id'] );
+		$this->assertContains( 'acme.webhooks', EntitlementCatalog::known_keys() );
+
+		// Version 2 holds "webhooks" back.
+		$data                              = json_decode( $this->catalog( array( 'pdf_export', 'webhooks' ) ), true );
+		$data['entitlements'][1]['status'] = 'planned';
+		$id                                = $this->release( '2.0.0', (string) wp_json_encode( $data ), 'acme-forms-pro', 7 );
+		$this->assertIsInt( $id );
+		$result = ReleaseCatalog::last_result();
+		$this->assertSame( ReleaseCatalog::STATUS_IMPORTED, $result['status'] );
+		$this->assertSame( array( array(), array(), array( 'acme.webhooks' ) ), array( $result['added'], $result['removed'], $result['changed'] ) );
+		$this->assertSame( array(), $result['removed_in_use'] );
+		$this->assertSame( array( 'acme.webhooks' ), $result['planned_in_use'] );
+		$this->assertCount( 1, $result['plans_in_use'] );
+		$this->assertSame( array( 'single', $product->get_id(), array(), array( 'acme.webhooks' ) ), array( $result['plans_in_use'][0]['plan_key'], $result['plans_in_use'][0]['product_id'], $result['plans_in_use'][0]['removed'], $result['plans_in_use'][0]['planned'] ) );
+		$message = ReleaseCatalog::message( $result );
+		$this->assertStringContainsString( 'held back (planned, not available yet): acme.webhooks.', $message );
+		$this->assertStringContainsString( 'Plans: single (acme-forms-pro, #' . $product->get_id() . ').', $message );
+		$this->assertStringNotContainsString( 'left the catalog', $message );
+		$this->assertCount( 0, $this->audit( 'catalog_keys_removed_in_use' ) );
+		$warned = $this->audit( 'catalog_keys_planned_in_use' );
+		$this->assertCount( 1, $warned );
+		$this->assertSame( array( 'release', (string) $id, '7' ), array( $warned[0]['object_type'], (string) $warned[0]['object_id'], (string) $warned[0]['actor_user_id'] ) );
+		$after = json_decode( (string) $warned[0]['after_json'], true );
+		$this->assertSame( array( 'acme-forms-pro', array( 'acme.webhooks' ), 'release' ), array( $after['product_key'], $after['keys'], $after['source'] ) );
+		$this->assertSame( array( 'acme.webhooks' ), $after['plans'][0]['keys'] );
+
+		// No hard block (K3): nothing sold changes, and the plan keeps selling the held key.
+		$this->assertNotContains( 'acme.webhooks', EntitlementCatalog::known_keys(), 'No longer offered to new plans.' );
+		$this->assertSame( $plan_before, $plan(), 'The plan keeps its entitlements.' );
+		$this->assertSame( $granted_before, $granted( (int) $license['id'] ), 'The license keeps its entitlements.' );
+		$this->assertContains( 'acme.webhooks', $granted_before );
+		$again = $this->create_paid_order( array( array( wc_get_product( $product->get_id() ), 1 ) ), self::factory()->user->create() );
+		$this->assertContains( 'acme.webhooks', $granted( (int) $this->licenses_for_order( $again->get_id() )[0]['id'] ) );
+
+		// The key is released again with version 3: no warning.
+		$this->release( '3.0.0', $this->catalog( array( 'pdf_export', 'webhooks' ) ) );
+		$this->assertSame( array(), ReleaseCatalog::last_result()['planned_in_use'] );
+		$this->assertStringNotContainsString( 'held back', ReleaseCatalog::message( ReleaseCatalog::last_result() ) );
+		$this->assertCount( 1, $this->audit( 'catalog_keys_planned_in_use' ) );
+	}
+
 	public function test_the_import_can_be_switched_off(): void {
 		$settings                        = (array) get_option( 'wplc_settings', array() );
 		$settings['catalog_auto_import'] = 0;
@@ -243,11 +306,11 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 
 		$stored = CatalogStore::get( 'pass-captain-pro' );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, $stored['source'] );
-		$this->assertCount( 6, $stored['entitlements'] );
+		$this->assertCount( 11, $stored['entitlements'] ); // Ten keys of the shipped file (three available, seven planned) and the new one.
 		// From now on the shipped file no longer counts for this product: the upgrade step leaves it alone.
 		$this->assertTrue( \WPLC\Infrastructure\Database\Schema::run_registered_step( '24' ) );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, CatalogStore::get( 'pass-captain-pro' )['source'] );
-		$this->assertCount( 6, CatalogStore::get( 'pass-captain-pro' )['entitlements'] );
+		$this->assertCount( 11, CatalogStore::get( 'pass-captain-pro' )['entitlements'] );
 	}
 
 	/**
@@ -266,9 +329,11 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		}
 		$now      = gmdate( 'Y-m-d H:i:s' );
 		$expected = array(
-			'pass-captain-pro'      => array( 'available', 5, 0 ),
-			'affiliate-captain-pro' => array( 'available', 4, 5 ),
-			'voucher-captain-pro'   => array( 'planned', 0, 4 ),
+			// captain-pro 94a0cd0 (owner decisions of 30 Nov 2026): e-invoices, card terminals and the PayPal
+			// payouts are held back; leaderboard, sub-affiliates and several programs are released.
+			'pass-captain-pro'      => array( 'available', 3, 7 ),
+			'affiliate-captain-pro' => array( 'available', 6, 6 ),
+			'voucher-captain-pro'   => array( 'planned', 0, 6 ),
 			'form-captain-pro'      => array( 'available', 6, 0 ),
 			'review-captain-pro'    => array( 'available', 6, 0 ),
 		);
@@ -294,14 +359,14 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 			$this->assertSame( $want[1], (int) ( $statuses['available'] ?? 0 ), $product . ' available keys' );
 			$this->assertSame( $want[2], (int) ( $statuses['planned'] ?? 0 ), $product . ' planned keys' );
 			foreach ( $stored['entitlements'] as $entitlement ) {
-				$this->assertSame( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ), $entitlement['key'] );
+				$this->assertSame( array(), array_diff( array( 'en', 'de_DE', 'de_DE_formal' ), array_keys( $entitlement['label'] ) ), $entitlement['key'] );
 			}
 			$this->assertArrayNotHasKey( 'generator', $stored, 'Extra fields of the build are not stored.' );
 		}
 
 		// What the product editor offers afterwards.
 		$this->assertSame(
-			array( 'affiliate.webhooks', 'affiliate.automated_payouts', 'affiliate.white_label_portal', 'affiliate.extended_api', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.e_invoicing', 'pass.card_terminal', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
+			array( 'affiliate.webhooks', 'affiliate.white_label_portal', 'affiliate.extended_api', 'affiliate.leaderboard', 'affiliate.multi_tier', 'affiliate.multiple_programs', 'form.webhooks', 'form.advanced_logic', 'form.pdf', 'form.uploads', 'form.multi_step', 'form.woocommerce_questionnaires', 'pass.white_label', 'pass.waiting_room', 'pass.write_api', 'review.platform_sync', 'review.review_requests', 'review.advanced_widgets', 'review.analytics', 'review.suite_integrations', 'review.custom_connectors' ),
 			EntitlementCatalog::known_keys()
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ), 'Voucher Captain Pro is planned in its package: not suggested.' );

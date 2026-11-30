@@ -8,12 +8,14 @@
  * hook, the payment method of the automatic renewal through
  * `wplc_account_license_renewal`, co-users and the transfer through
  * `wplc_account_license_sharing` (a template copied before B-139 lacks this hook:
- * add it to show the co-user and transfer forms).
+ * add it to show the co-user and transfer forms). With the setting "Show the license key only on
+ * request" `key` is empty and `key_hidden` true until the customer pressed "Show license key"
+ * (CustomerPortal::render_show_key_form()); a template copied before that needs this branch.
  *
  * @package WPLC
  *
  * @var array<string,mixed> $view Display values, see CustomerPortal::license_view(): id, license (database row), title,
- *                                plan, reference, status, status_label, status_help, key, valid_until, sites_text,
+ *                                plan, reference, status, status_label, status_help, key, key_hidden, valid_until, sites_text,
  *                                running, renewal_text, renewal_terms, pay_url, can_renew, activations, transfer_targets,
  *                                download_hint, install_steps, docs_url, role ('owner' or 'member' for a shared license).
  */
@@ -61,6 +63,12 @@ do_action( 'wplc_before_account_license', $wplc_license, $view );
 			<?php // Announces the result of copying to screen readers; filled by wplc-ui.js. ?>
 			<span class="wplc-copy-status" role="status" aria-live="polite" data-wplc-copy-status="<?php echo esc_attr( $wplc_key_id ); ?>"></span>
 		</p>
+	<?php elseif ( ! empty( $view['key_hidden'] ) ) : ?>
+		<?php // UEB-12: setting "Show the license key only on request". The key is not part of this page. ?>
+		<div class="wplc-license-key wplc-license-key--on-request">
+			<p><strong><?php esc_html_e( 'License key:', 'wp-license' ); ?></strong> <?php esc_html_e( 'Hidden. Press the button to show it.', 'wp-license' ); ?></p>
+			<?php CustomerPortal::render_show_key_form( $wplc_license, (string) $view['title'] ); ?>
+		</div>
 	<?php else : ?>
 		<p><strong><?php esc_html_e( 'License key:', 'wp-license' ); ?></strong> <?php esc_html_e( 'Currently unavailable. Please contact support.', 'wp-license' ); ?></p>
 	<?php endif; ?>

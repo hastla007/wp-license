@@ -391,6 +391,8 @@ final class Plugin {
 		\WPLC\CLI\ReleaseCommand::register();
 		\WPLC\CLI\Commands::register();
 		Schema::maybe_upgrade();
+		// PROD-14: an update of the plugin imports the shipped catalog files again (one autoloaded option per request).
+		\WPLC\Catalog\BundledCatalogs::maybe_sync();
 		ReleaseRegistry::register_hooks();
 		PackageStream::register_hooks();
 		\WPLC\Update\S3Storage::register_hooks();

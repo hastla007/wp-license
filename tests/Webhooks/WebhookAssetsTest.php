@@ -28,6 +28,19 @@ final class WebhookAssetsTest extends TestCase {
 		$this->assertStringContainsString( "add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ) );", $this->file( 'src/Webhooks/Admin.php' ), 'The screen loads the admin stylesheet.' );
 	}
 
+	/**
+	 * PROD-14: the hint "Held back, not available yet" in the product editor kept its 162 px label
+	 * column on a narrow screen, where WooCommerce stacks label and field: measured in Chromium at
+	 * 375 px it was 94 px wide (30 Nov 2026). It follows the checklist above it.
+	 */
+	public function test_the_held_back_hint_gives_up_the_label_column_on_narrow_screens(): void {
+		$css = $this->file( 'assets/css/wplc-admin.css' );
+		$this->assertSame( 1, preg_match( '/@media \(max-width: 500px\) \{(.*?)\n\}/s', $css, $narrow ) );
+		$this->assertStringContainsString( '#woocommerce-product-data .wplc-entitlements,', $narrow[1], 'The block for the checklist.' );
+		$this->assertMatchesRegularExpression( '/#woocommerce-product-data \.wplc-held-back-entitlements,\s*\.rtl #woocommerce-product-data \.wplc-held-back-entitlements \{\s*padding: 0 12px;\s*padding-inline: 12px;/', $narrow[1] );
+		$this->assertMatchesRegularExpression( '/#woocommerce-product-data \.woocommerce_variation \.wplc-held-back-entitlements \{\s*padding: 0;/', $narrow[1], 'A variation has no label column at any width.' );
+	}
+
 	public function test_the_empty_copy_live_region_stays_rendered(): void {
 		$css = $this->file( 'assets/css/wplc-account.css' );
 		$this->assertSame( 1, preg_match( '/\.wplc-copy-status:empty\s*\{([^}]*)\}/', $css, $rule ) );

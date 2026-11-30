@@ -79,11 +79,12 @@ Announces a higher renewal price with notice, or withdraws an announcement (chap
 
 | Command | Purpose |
 | --- | --- |
-| `wp wplc catalog import <file>... [--dry-run]` | Import catalog files; `--dry-run` shows what would change. |
+| `wp wplc catalog import <file>... [--dry-run]` | Import catalog files; `--dry-run` shows what would change. Prints a warning with keys and plans when active plans grant keys the file removes or holds back. |
 | `wp wplc catalog validate <file>...` | Check files without importing. |
 | `wp wplc catalog list [--format=<format>]` | List the products of the catalog (`table`, `json`, `csv`). |
 | `wp wplc catalog export <product-key>` | Print the catalog file of one product (`> wplc-catalog.json`). |
 | `wp wplc catalog remove <product-key> [--yes]` | Remove a product; plans and licenses keep their entitlements. |
+| `wp wplc catalog sync [--adopt=<product-keys>]` | Read the catalog files shipped with the plugin (`catalogs/`) again, as an update does: only products whose catalog came from a shipped file are replaced. `--adopt` hands the named products (comma-separated) back to the shipped files, whatever their source is and also when they were removed (chapter 3); a key that no shipped file defines is an error and nothing is changed. While another request is importing the files, the command prints a warning and imports nothing. |
 
 ### `wp wplc project-product save`
 
@@ -171,7 +172,7 @@ Remaps licenses to a configured key ID whose secret reproduces their stored veri
 
 ### `wp wplc settings list [--group=<group>] [--format=<format>]`
 
-Lists every setting of **WooCommerce → License settings** with its stored value, its default, the value in effect after the filters of the shop (where it can be told) and the filter that belongs to it (chapter 13).
+Lists every setting of **WooCommerce → License settings** with its stored value, its default, the value in effect after the filters of the shop (where it can be told) and the filter that belongs to it (chapter 13). A group that does not exist is an error that names the groups.
 
 ### `wp wplc settings get <key>` / `wp wplc settings set <key> <value> [--yes]`
 

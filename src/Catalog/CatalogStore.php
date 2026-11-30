@@ -53,6 +53,13 @@ final class CatalogStore {
 	private static $cache = null;
 
 	/**
+	 * The site the cache was read on: on a network every site has its own catalog.
+	 *
+	 * @var int
+	 */
+	private static $cache_site = 0;
+
+	/**
 	 * The store when there is no WordPress to keep it (unit tests, command line tools).
 	 *
 	 * @var array<string,mixed>
@@ -66,9 +73,11 @@ final class CatalogStore {
 	 *         with `source`, `imported_at` (UTC) and `fingerprint`.
 	 */
 	public static function all(): array {
-		if ( null !== self::$cache ) {
+		$site = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0;
+		if ( null !== self::$cache && self::$cache_site === $site ) {
 			return self::$cache;
 		}
+		self::$cache_site = $site;
 		$stored   = function_exists( 'update_option' ) && function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : self::$memory;
 		$products = array();
 		foreach ( is_array( $stored ) && isset( $stored['products'] ) && is_array( $stored['products'] ) ? $stored['products'] : array() as $product_key => $product ) {
@@ -103,6 +112,27 @@ final class CatalogStore {
 	}
 
 	/**
+	 * Forget the stored catalog as this request read it, also the copy WordPress keeps of the option,
+	 * so that the next read asks the database. An import replaces one product in the whole catalog:
+	 * started from an old copy, it would take out what another request imported since.
+	 *
+	 * @return void
+	 */
+	public static function forget_stored(): void {
+		self::$cache = null;
+		if ( ! function_exists( 'wp_cache_delete' ) || ! function_exists( 'wp_cache_get' ) ) {
+			return;
+		}
+		wp_cache_delete( self::OPTION, 'options' );
+		// "This option does not exist" is remembered as well.
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $notoptions ) && isset( $notoptions[ self::OPTION ] ) ) {
+			unset( $notoptions[ self::OPTION ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+	}
+
+	/**
 	 * Import the content of a catalog file.
 	 *
 	 * Importing replaces the whole definition of that product: a key that is no longer in the
@@ -113,49 +143,73 @@ final class CatalogStore {
 	 * @param string $source        One of the SOURCE_* constants.
 	 * @param int    $actor_user_id Acting user, 0 for none.
 	 * @param bool   $dry_run       Validate and compare only.
-	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[]}
+	 * @param array{object_type?:string,object_id?:int,audit_bundled?:bool,take_over?:bool} $context See import().
+	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,removed:string[],planned:string[]}>}
 	 */
-	public static function import_json( string $json, string $source, int $actor_user_id = 0, bool $dry_run = false ): array {
+	public static function import_json( string $json, string $source, int $actor_user_id = 0, bool $dry_run = false, array $context = array() ): array {
 		$parsed = CatalogFile::parse( $json );
 		if ( ! $parsed['ok'] || ! is_array( $parsed['catalog'] ) ) {
 			return array(
-				'ok'          => false,
-				'errors'      => $parsed['errors'],
-				'result'      => '',
-				'product_key' => '',
-				'added'       => array(),
-				'removed'     => array(),
-				'changed'     => array(),
+				'ok'             => false,
+				'errors'         => $parsed['errors'],
+				'result'         => '',
+				'product_key'    => '',
+				'added'          => array(),
+				'removed'        => array(),
+				'changed'        => array(),
+				'removed_in_use' => array(),
+				'planned_in_use' => array(),
+				'plans_in_use'   => array(),
 			);
 		}
 
-		return self::import( $parsed['catalog'], $source, $actor_user_id, $dry_run );
+		return self::import( $parsed['catalog'], $source, $actor_user_id, $dry_run, $context );
 	}
 
 	/**
 	 * Store a validated product.
 	 *
+	 * Plans and licenses are never changed. The report names what active plans of the product
+	 * still grant although the catalog no longer offers it (PROD-14, owner decision K2 of
+	 * 30 Nov 2026):
+	 * - `removed_in_use`: keys this import takes out of the catalog,
+	 * - `planned_in_use`: keys the file holds back (`planned`, or every key of a planned product),
+	 *   whether this import or an earlier one held them back,
+	 * - `plans_in_use`: the plans, each with its keys of both kinds.
+	 * An import that writes also records them in the audit log (`catalog_keys_removed_in_use`,
+	 * `catalog_keys_planned_in_use`); a dry run and an unchanged file only report.
+	 *
 	 * @param array<string,mixed> $catalog       Normalized product from CatalogFile.
 	 * @param string              $source        One of the SOURCE_* constants.
 	 * @param int                 $actor_user_id Acting user, 0 for none.
 	 * @param bool                $dry_run       Compare only.
-	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[]}
+	 * @param array{object_type?:string,object_id?:int,audit_bundled?:bool,take_over?:bool} $context `object_type` and `object_id`: the object the
+	 *                                           two warnings are recorded for in the audit log (default: the catalog; a release
+	 *                                           package passes its release). `audit_bundled`: record an import of a shipped file
+	 *                                           (the first import by the migration is not recorded). `take_over`: a change of the
+	 *                                           source alone counts as an update.
+	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,removed:string[],planned:string[]}>}
 	 */
-	public static function import( array $catalog, string $source, int $actor_user_id = 0, bool $dry_run = false ): array {
-		self::reset_cache();
+	public static function import( array $catalog, string $source, int $actor_user_id = 0, bool $dry_run = false, array $context = array() ): array {
+		// From the database, not from what this request read before: see forget_stored().
+		self::forget_stored();
 		$products    = self::all();
 		$product_key = (string) $catalog['product_key'];
 		$fingerprint = CatalogFile::fingerprint( $catalog );
 		$existing    = $products[ $product_key ] ?? null;
 		$report      = array(
-			'ok'          => true,
-			'errors'      => array(),
-			'result'      => self::RESULT_CREATED,
-			'product_key' => $product_key,
-			'added'       => array(),
-			'removed'     => array(),
-			'changed'     => array(),
+			'ok'             => true,
+			'errors'         => array(),
+			'result'         => self::RESULT_CREATED,
+			'product_key'    => $product_key,
+			'added'          => array(),
+			'removed'        => array(),
+			'changed'        => array(),
+			'removed_in_use' => array(),
+			'planned_in_use' => array(),
+			'plans_in_use'   => array(),
 		);
+		$record_all  = ! empty( $context['audit_bundled'] );
 
 		// One prefix belongs to one product: two products sharing a prefix could redefine each other's keys.
 		foreach ( $products as $other_key => $other ) {
@@ -185,9 +239,12 @@ final class CatalogStore {
 			// A vendor's file takes a product over from the shipped copy even when the content is the same
 			// (the shipped copies are byte-for-byte copies of the add-on build, PROD-02): from then on
 			// import_bundled() leaves the product alone.
-			$takes_over       = self::SOURCE_BUNDLED === (string) ( $existing['source'] ?? '' ) && self::SOURCE_BUNDLED !== $source;
+			// `take_over`: the command line hands a product back to the shipped files (BundledCatalogs).
+			$takes_over       = ( self::SOURCE_BUNDLED === (string) ( $existing['source'] ?? '' ) && self::SOURCE_BUNDLED !== $source )
+				|| ( ! empty( $context['take_over'] ) && (string) ( $existing['source'] ?? '' ) !== $source );
 			$report['result'] = (string) ( $existing['fingerprint'] ?? '' ) === $fingerprint && ! $takes_over ? self::RESULT_UNCHANGED : self::RESULT_UPDATED;
 		}
+		$report = self::with_plans_in_use( $report, $catalog );
 		if ( $dry_run || self::RESULT_UNCHANGED === $report['result'] ) {
 			return $report;
 		}
@@ -207,8 +264,81 @@ final class CatalogStore {
 				'removed' => $report['removed'],
 				'changed' => $report['changed'],
 			),
-			$actor_user_id
+			$actor_user_id,
+			$record_all
 		);
+		// The two warnings are acts of the catalog change, whoever caused it: they are recorded for the shipped files, too.
+		foreach ( array( 'removed' => 'catalog_keys_removed_in_use', 'planned' => 'catalog_keys_planned_in_use' ) as $kind => $action ) {
+			if ( ! $report[ $kind . '_in_use' ] || ! self::can_audit() ) {
+				continue;
+			}
+			$plans = array();
+			foreach ( $report['plans_in_use'] as $plan ) {
+				if ( $plan[ $kind ] ) {
+					$plans[] = array(
+						'plan_id'      => $plan['plan_id'],
+						'plan_key'     => $plan['plan_key'],
+						'product_id'   => $plan['product_id'],
+						'variation_id' => $plan['variation_id'],
+						'keys'         => $plan[ $kind ],
+					);
+				}
+			}
+			AuditLog::record(
+				$action,
+				(string) ( $context['object_type'] ?? 'catalog' ),
+				(int) ( $context['object_id'] ?? 0 ),
+				'',
+				null,
+				array(
+					'product_key' => $product_key,
+					'keys'        => $report[ $kind . '_in_use' ],
+					'plans'       => $plans,
+					'source'      => $source,
+				),
+				$actor_user_id
+			);
+		}
+
+		return $report;
+	}
+
+	/**
+	 * Add to an import report what active plans of the product grant although the catalog does not offer it.
+	 *
+	 * @param array<string,mixed> $report  Report with `product_key` and `removed`.
+	 * @param array<string,mixed> $catalog The product as the file defines it.
+	 * @return array{ok:bool,errors:array<int,array{code:string,path:string}>,result:string,product_key:string,added:string[],removed:string[],changed:string[],removed_in_use:string[],planned_in_use:string[],plans_in_use:array<int,array{plan_id:int,product_key:string,plan_key:string,product_id:int,variation_id:int,removed:string[],planned:string[]}>}
+	 */
+	private static function with_plans_in_use( array $report, array $catalog ): array {
+		$product_key = (string) $report['product_key'];
+		$kinds       = array(
+			'removed' => (array) $report['removed'],
+			'planned' => PlanKeyCheck::held_back_keys_of( $catalog ),
+		);
+		$plans       = array();
+		foreach ( $kinds as $kind => $keys ) {
+			$used = array();
+			foreach ( PlanKeyCheck::plans_granting( $product_key, $keys ) as $plan ) {
+				$id = $plan['plan_id'];
+				if ( ! isset( $plans[ $id ] ) ) {
+					$plans[ $id ] = array(
+						'plan_id'      => $plan['plan_id'],
+						'product_key'  => $plan['product_key'],
+						'plan_key'     => $plan['plan_key'],
+						'product_id'   => $plan['product_id'],
+						'variation_id' => $plan['variation_id'],
+						'removed'      => array(),
+						'planned'      => array(),
+					);
+				}
+				$plans[ $id ][ $kind ] = $plan['keys'];
+				$used                 += array_flip( $plan['keys'] );
+			}
+			// In the order of the file (or of the former catalog), as the other lists of the report.
+			$report[ $kind . '_in_use' ] = array_values( array_intersect( $keys, array_keys( $used ) ) );
+		}
+		$report['plans_in_use'] = array_values( $plans );
 
 		return $report;
 	}
@@ -222,7 +352,7 @@ final class CatalogStore {
 	 * @return bool False when the product is not in the catalog.
 	 */
 	public static function remove( string $product_key, int $actor_user_id = 0, string $source = self::SOURCE_ADMIN ): bool {
-		self::reset_cache();
+		self::forget_stored();
 		$products = self::all();
 		if ( ! isset( $products[ $product_key ] ) ) {
 			return false;
@@ -238,45 +368,21 @@ final class CatalogStore {
 	/**
 	 * Import the catalog files shipped with this plugin (folder `catalogs/`).
 	 *
-	 * A product that an administrator or the command line imported is never replaced: the
-	 * vendor's own file wins over the bundled one. Idempotent.
+	 * A product that a release package, an administrator or the command line imported is never
+	 * replaced: the vendor's own file wins over the shipped one. Idempotent. The rules, and what an
+	 * update of the server does with the folder, are in BundledCatalogs.
 	 *
 	 * @param string|null $directory Folder with `*.json` files; default: `catalogs/` of this plugin.
 	 * @return array{imported:string[],skipped:string[],failed:string[]} Product keys or file names.
 	 */
 	public static function import_bundled( ?string $directory = null ): array {
-		$directory = null === $directory ? dirname( __DIR__, 2 ) . '/catalogs' : $directory;
-		$report    = array(
-			'imported' => array(),
-			'skipped'  => array(),
-			'failed'   => array(),
-		);
-		$files     = glob( rtrim( $directory, '/' ) . '/*.json' );
-		$files     = is_array( $files ) ? $files : array();
-		sort( $files );
-		foreach ( $files as $file ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file shipped with the plugin.
-			$parsed = CatalogFile::parse( (string) file_get_contents( $file ) );
-			if ( ! $parsed['ok'] || ! is_array( $parsed['catalog'] ) ) {
-				$report['failed'][] = basename( $file );
-				continue;
-			}
-			$existing = self::get( (string) $parsed['catalog']['product_key'] );
-			if ( $existing && self::SOURCE_BUNDLED !== (string) ( $existing['source'] ?? '' ) ) {
-				$report['skipped'][] = (string) $parsed['catalog']['product_key'];
-				continue;
-			}
-			$result = self::import( $parsed['catalog'], self::SOURCE_BUNDLED );
-			if ( ! $result['ok'] ) {
-				$report['failed'][] = basename( $file );
-			} elseif ( self::RESULT_UNCHANGED === $result['result'] ) {
-				$report['skipped'][] = $result['product_key'];
-			} else {
-				$report['imported'][] = $result['product_key'];
-			}
-		}
+		$report = BundledCatalogs::import_files( $directory );
 
-		return $report;
+		return array(
+			'imported' => $report['imported'],
+			'skipped'  => $report['skipped'],
+			'failed'   => $report['failed'],
+		);
 	}
 
 	/**
@@ -417,7 +523,8 @@ final class CatalogStore {
 		} else {
 			self::$memory = $value;
 		}
-		self::$cache = $products;
+		self::$cache      = $products;
+		self::$cache_site = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0;
 	}
 
 	/**
@@ -426,18 +533,28 @@ final class CatalogStore {
 	 * @param array<string,mixed>|null $before        State before.
 	 * @param array<string,mixed>|null $after         State after.
 	 * @param int                      $actor_user_id Acting user.
+	 * @param bool                     $bundled_too   Record a change by a shipped file as well.
 	 * @return void
 	 */
-	private static function audit( string $action, string $source, ?array $before, ?array $after, int $actor_user_id ): void {
-		// The files shipped with the plugin are part of an upgrade, not an act of a person: schema step 24
-		// imports them on every installation, and the audit log records what people and jobs change.
-		if ( self::SOURCE_BUNDLED === $source ) {
+	private static function audit( string $action, string $source, ?array $before, ?array $after, int $actor_user_id, bool $bundled_too = false ): void {
+		// The first import of the files shipped with the plugin is part of the installation, not an act
+		// of a person: schema step 24 runs it on every installation. A later update of the server that
+		// replaces a product with a changed shipped file is recorded (BundledCatalogs, PROD-14).
+		if ( self::SOURCE_BUNDLED === $source && ! $bundled_too ) {
 			return;
 		}
-		// Unit tests and very early calls have no database.
-		if ( ! isset( $GLOBALS['wpdb'] ) || ! is_object( $GLOBALS['wpdb'] ) || ! function_exists( 'sanitize_key' ) ) {
+		if ( ! self::can_audit() ) {
 			return;
 		}
 		AuditLog::record( $action, 'catalog', 0, '', $before, ( null === $after ? array() : $after ) + array( 'source' => $source ), $actor_user_id );
+	}
+
+	/**
+	 * Unit tests and very early calls have no database.
+	 *
+	 * @return bool
+	 */
+	private static function can_audit(): bool {
+		return isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) && function_exists( 'sanitize_key' );
 	}
 }

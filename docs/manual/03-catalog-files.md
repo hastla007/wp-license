@@ -76,11 +76,12 @@ Unknown fields are ignored, so your build may add its own (for example `generato
 
 - **One file, one product.** An import replaces the whole definition of that product. A key that is no longer in the file leaves the catalog.
 - **Plans and licenses are never changed by an import.** They store their entitlement keys themselves. A plan that still stores a removed key keeps it; the product editor shows it in the field "Advanced: additional entitlements (JSON)" instead of as a tick box.
+- **A key that is held back stays sellable, with a warning.** When a new file sets a key that was offered to `planned`, new plans can no longer tick it. A plan that already grants it keeps it and keeps selling it; nothing is blocked. You are told where it matters: the result of the import names the keys and the plans (admin notice, WP-CLI warning, message next to a new release; audit `catalog_keys_planned_in_use`), the product editor shows "Held back, not available yet:" at the plan, the screen **License catalog files** lists the plans, and the diagnostics page counts them (health figure `plans_with_held_back_entitlements`, setting "Alert from: Plans that sell entitlements which are held back", chapter 13). To stop selling such a key, delete it from the JSON field of the plan. Licenses that were issued keep it.
 - **Removing a product takes nothing away from what was sold.** Plans keep selling, licenses keep their rights, installations notice nothing.
 - **Idempotent.** Importing the same content again changes nothing and writes no audit entry.
 - **The product key selects the entitlement group, nothing else.** A license product is offered only the entitlements of the prefix its product key maps to in the catalog. A product key the catalog does not know is offered no group until its file is imported.
 - **Planned stays out.** Planned products and entitlements are not offered. A shop that already delivers such a function can offer planned keys with `add_filter( 'wplc_offer_planned_entitlements', '__return_true' );`.
-- **Audit.** Every import that changes something is recorded as `catalog_file_imported` (with the added, removed and changed keys), a removal as `catalog_product_removed`.
+- **Audit.** Every import that changes something is recorded as `catalog_file_imported` (with the added, removed and changed keys and the source), a removal as `catalog_product_removed`, keys that active plans still grant although the file removed them or holds them back as `catalog_keys_removed_in_use` and `catalog_keys_planned_in_use` (with the plans).
 
 ## Import
 
@@ -88,7 +89,7 @@ Unknown fields are ignored, so your build may add its own (for example `generato
 | --- | --- | --- |
 | Release package (automatic) | Upload the add-on ZIP as a release (admin or `wp wplc release create --zip=…`). The server reads `<plugin folder>/wplc-catalog.json` from the package and imports it. | Capability `wplc_publish_releases`; setting "Catalog file of release packages" on (default) |
 | Admin | **WooCommerce → License catalog files → Import a catalog file**. The screen lists every product with its entitlements, exports a product as a file and removes a product (with a confirmation box). | Capability `wplc_manage_catalog` |
-| WP-CLI | `wp wplc catalog import <file>... [--dry-run]`, `validate`, `list`, `export`, `remove` (chapter 10) | Shell access |
+| WP-CLI | `wp wplc catalog import <file>... [--dry-run]`, `validate`, `list`, `export`, `remove`, `sync` (chapter 10) | Shell access |
 
 ### Import from the release package
 
@@ -98,12 +99,22 @@ The normal way to keep the catalog current is to do nothing: build the add-on wi
 - The file is imported when the release is created from the ZIP, also as a draft: the statuses in the file decide what is offered, not the state of the release. A release registered by URL is not read; import its file by hand.
 - **A release never fails because of its catalog file.** An invalid file, a file whose `product_key` is not the product of the release, or a file larger than 256 KB is refused; the release is created anyway, the screen names the reason and the audit log gets `catalog_release_import_refused`.
 - An older package does not turn the catalog back: when the product already has a release with a higher version, the file is not imported.
-- When the new file removes keys that active plans still grant, the import is carried out and the message names those keys (audit `catalog_keys_removed_in_use`); plans and licenses keep them.
+- When the new file removes keys that active plans still grant, or holds such keys back, the import is carried out and the message names those keys and the plans (audit `catalog_keys_removed_in_use`, `catalog_keys_planned_in_use`); plans and licenses keep them.
 - Switch it off under **WooCommerce → License settings → Catalog file of release packages**, or with the filter `wplc_catalog_auto_import`.
 
 ### Shipped catalog files
 
-The plugin ZIP can contain catalog files under `catalogs/`. They are imported once when the database schema is installed. A product whose catalog was imported from a release package, in the admin or with WP-CLI is never replaced by a shipped file. If such a shipped product is not yours, remove it with `wp wplc catalog remove <product-key>` or on the catalog files screen; nothing that was sold depends on it.
+The plugin ZIP can contain catalog files under `catalogs/`. They are imported when the database schema is installed, and again with every update of the plugin that ships changed files:
+
+- A shipped file replaces a product only when the catalog of that product came from a shipped file (source "shipped with the plugin" in the list). A product whose catalog was imported from a release package, in the admin or with WP-CLI is never replaced by a shipped file. The format has no version or date that would tell which of two files is newer, so the source decides.
+- A product you removed stays removed.
+- After a rollback to an older plugin version the older files are not imported.
+- Plans and licenses are never changed. If an update holds back a key that one of your active plans grants, you are warned as described above.
+- The update does this in the first admin, cron or WP-CLI request after the new files are in place (and compares the folder once a day after that). It writes `catalog_file_imported` with the source `bundled` to the audit log for every product it changed. To read the files at once, use the button "Read the shipped catalog files now" on the catalog files screen or `wp wplc catalog sync`; both say per product what happened.
+- `wp wplc catalog sync --adopt=<product-key>` hands a product back to the shipped files, whatever its source is and also when it was removed. A key that no shipped file defines is an error; nothing is changed then.
+- A package built without the folder (`bin/build-zip.sh --without-catalogs`) imports nothing and shows no such section.
+
+If a shipped product is not yours, remove it with `wp wplc catalog remove <product-key>` or on the catalog files screen; nothing that was sold depends on it.
 
 ## Checklist for your build
 

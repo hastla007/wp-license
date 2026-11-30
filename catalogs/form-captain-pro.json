@@ -12,7 +12,8 @@
             "label": {
                 "en": "Webhooks: signed submissions to other systems",
                 "de_DE": "Webhooks: signierte Einsendungen an andere Systeme",
-                "de_DE_formal": "Webhooks: signierte Einsendungen an andere Systeme"
+                "de_DE_formal": "Webhooks: signierte Einsendungen an andere Systeme",
+                "de_CH": "Webhooks: signierte Einsendungen an andere Systeme"
             },
             "status": "available"
         },
@@ -21,7 +22,8 @@
             "label": {
                 "en": "Advanced conditions (AND/OR) and routing of notifications and confirmations",
                 "de_DE": "Erweiterte Bedingungen (UND/ODER) und Weiterleitung von Benachrichtigungen und Bestätigungen",
-                "de_DE_formal": "Erweiterte Bedingungen (UND/ODER) und Weiterleitung von Benachrichtigungen und Bestätigungen"
+                "de_DE_formal": "Erweiterte Bedingungen (UND/ODER) und Weiterleitung von Benachrichtigungen und Bestätigungen",
+                "de_CH": "Erweiterte Bedingungen (UND/ODER) und Weiterleitung von Benachrichtigungen und Bestätigungen"
             },
             "status": "available"
         },
@@ -30,7 +32,8 @@
             "label": {
                 "en": "PDF of an entry",
                 "de_DE": "PDF eines Eintrags",
-                "de_DE_formal": "PDF eines Eintrags"
+                "de_DE_formal": "PDF eines Eintrags",
+                "de_CH": "PDF eines Eintrags"
             },
             "status": "available"
         },
@@ -39,7 +42,8 @@
             "label": {
                 "en": "File uploads with content checks and protected downloads",
                 "de_DE": "Datei-Uploads mit Inhaltsprüfung und geschützten Downloads",
-                "de_DE_formal": "Datei-Uploads mit Inhaltsprüfung und geschützten Downloads"
+                "de_DE_formal": "Datei-Uploads mit Inhaltsprüfung und geschützten Downloads",
+                "de_CH": "Datei-Uploads mit Inhaltsprüfung und geschützten Downloads"
             },
             "status": "available"
         },
@@ -48,7 +52,8 @@
             "label": {
                 "en": "Multi-step forms with progress display and saved drafts",
                 "de_DE": "Mehrstufige Formulare mit Fortschrittsanzeige und gespeicherten Entwürfen",
-                "de_DE_formal": "Mehrstufige Formulare mit Fortschrittsanzeige und gespeicherten Entwürfen"
+                "de_DE_formal": "Mehrstufige Formulare mit Fortschrittsanzeige und gespeicherten Entwürfen",
+                "de_CH": "Mehrstufige Formulare mit Fortschrittsanzeige und gespeicherten Entwürfen"
             },
             "status": "available"
         },
@@ -57,7 +62,8 @@
             "label": {
                 "en": "WooCommerce buyer questionnaires after purchase",
                 "de_DE": "WooCommerce-Käuferfragebögen nach dem Kauf",
-                "de_DE_formal": "WooCommerce-Käuferfragebögen nach dem Kauf"
+                "de_DE_formal": "WooCommerce-Käuferfragebögen nach dem Kauf",
+                "de_CH": "WooCommerce-Käuferfragebögen nach dem Kauf"
             },
             "status": "available"
         }

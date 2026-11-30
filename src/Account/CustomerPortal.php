@@ -86,6 +86,20 @@ final class CustomerPortal {
 	private static $return_url = '';
 
 	/**
+	 * Address of the list page that is being rendered, for a form that shows its result on the same page.
+	 *
+	 * @var string
+	 */
+	private static $current_url = '';
+
+	/**
+	 * Licenses whose key the customer asked for in this request (UEB-12): license ID => true.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static $revealed = array();
+
+	/**
 	 * Register endpoint, menu, renderer and form handlers.
 	 *
 	 * @return void
@@ -445,7 +459,8 @@ final class CustomerPortal {
 		}
 		// phpcs:enable
 
-		$related = self::load_related( $licenses );
+		self::$current_url = self::page_url( $page, $standalone );
+		$related           = self::load_related( $licenses );
 		// A-22: newer licenses of the same product that can take over sites.
 		$related['transfer_candidates'] = $licenses ? ActivationTransfer::candidates_for_customer( $user_id ) : array();
 		$views   = array();
@@ -629,6 +644,11 @@ final class CustomerPortal {
 		$key_id = (string) ( $license['license_key_secret_id'] ?? 'legacy' );
 		// T-106: in the format the license was issued with (34 or, before 24.11.2026, 106 characters).
 		$key    = LicenseKey::verified_for_license( (string) $license['license_uuid'], $key_id, (string) ( $license['license_key_hash'] ?? '' ) );
+		// UEB-12: with the setting, a key leaves the server only for the license the customer asked for.
+		$key_hidden = '' !== $key && self::key_on_request() && empty( self::$revealed[ $license_id ] );
+		if ( $key_hidden ) {
+			$key = '';
+		}
 
 		// B-139: a co-user sees status, plan, term, key, sites and downloads; money matters stay with the owner.
 		$owner       = (int) ( $license['customer_id'] ?? 0 ) === get_current_user_id();
@@ -655,6 +675,8 @@ final class CustomerPortal {
 			'status_label'  => Format::license_status_label( $status ),
 			'status_help'   => self::status_help( $license, $can_renew, '' !== $pay_url ),
 			'key'           => $key,
+			// UEB-12: true when the key exists but is shown only after "Show license key".
+			'key_hidden'    => $key_hidden,
 			'valid_until'   => Format::date( $license['paid_until'], false, __( 'No expiry', 'wp-license' ) ),
 			'sites_text'    => $sites_text,
 			'running'       => $running,
@@ -1042,6 +1064,7 @@ final class CustomerPortal {
 			'wplc_download_package'   => 'wplc_download_package_',
 			'wplc_set_payment_method' => 'wplc_set_payment_method_',
 			'wplc_enable_renewal'     => 'wplc_enable_renewal_',
+			'wplc_show_key'           => 'wplc_show_key_',
 		) + LicenseSharing::ACTIONS;
 		if ( ! isset( $nonce_actions[ $action ] ) ) {
 			return;
@@ -1073,6 +1096,13 @@ final class CustomerPortal {
 		}
 
 		switch ( $action ) {
+			case 'wplc_show_key':
+				// UEB-12: no redirect. The page of this very request shows the key, and only this one.
+				if ( ! self::reveal_key( $object ) ) {
+					self::finish( 'license_not_found' );
+				}
+				break;
+
 			case 'wplc_deactivate_site':
 				self::finish( self::deactivate_site( $object ) );
 				break;
@@ -1105,6 +1135,60 @@ final class CustomerPortal {
 				// Handler of the update package; it verifies the same nonce and sends the file.
 				self::delegate( '\\WPLC\\Update\\CustomerDownload', 'handle' );
 				break;
+		}
+	}
+
+	/**
+	 * Remember that the current user asked for the key of a license (UEB-12).
+	 *
+	 * Only the owner and a co-user see a license, so only they can ask for its key.
+	 *
+	 * @param int $license_id License ID.
+	 * @return bool False when the license is not visible to the current user.
+	 */
+	public static function reveal_key( int $license_id ): bool {
+		global $wpdb;
+
+		$tables  = Schema::table_names();
+		$license = $license_id > 0 ? $wpdb->get_row( $wpdb->prepare( 'SELECT id, customer_id FROM %i WHERE id = %d LIMIT 1', $tables['licenses'], $license_id ), ARRAY_A ) : null;
+		if ( ! is_array( $license ) || ! LicenseMembers::can_view( $license, get_current_user_id() ) ) {
+			return false;
+		}
+		self::$revealed[ $license_id ] = true;
+
+		return true;
+	}
+
+	/**
+	 * Whether the license page hands out a key only after the customer asked for it (UEB-12).
+	 *
+	 * @return bool
+	 */
+	public static function key_on_request(): bool {
+		return \WPLC\Settings\Registry::bool( 'account_key_on_request' );
+	}
+
+	/**
+	 * Print the form that asks for the key of one license (UEB-12). Works without JavaScript.
+	 *
+	 * @param array<string,mixed> $license License row.
+	 * @param string              $title   Title of the license as shown above it.
+	 * @return void
+	 */
+	public static function render_show_key_form( array $license, string $title ): void {
+		$license_id = (int) ( $license['id'] ?? 0 );
+		$name       = self::accessible_name( $license, $title );
+		// The answer is the page itself, so the form posts to the page the license is listed on.
+		$previous = self::$form_url;
+		if ( '' !== self::$current_url ) {
+			self::$form_url = self::$current_url;
+		}
+		try {
+			self::open_form( 'wplc_show_key', array( 'license_id' => (string) $license_id ), 'wplc_show_key_' . $license_id, '', 'wplc-show-key' );
+			self::submit_button( __( 'Show license key', 'wp-license' ), $name );
+			echo '</form>';
+		} finally {
+			self::$form_url = $previous;
 		}
 	}
 

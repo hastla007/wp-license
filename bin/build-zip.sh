@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and verify the distributable plugin ZIP.
 #
-#   bin/build-zip.sh [version]
+#   bin/build-zip.sh [version] [--without-catalogs]
 #
 # Used by .github/workflows/release.yml (tag builds) and by the "Package" workflow on pull
 # requests, so every pull request exercises exactly the release build. It copies an
@@ -15,6 +15,13 @@
 # with its .sha256 (bin/package-client.php, PROD-08).
 # The checkout itself is not modified; everything happens in build/ and dist/.
 #
+# --without-catalogs builds the package for buyers of the server (PROD-13): the same files without
+# catalogs/, which holds the catalog files of the first tenant's own products. A server installed
+# from it starts with an empty catalog (schema step 24 finds nothing to import) and gets its
+# products from the vendor's catalog files (docs/manual/05-catalog-file.md). The file is named
+# wp-license-captain-<version>-without-catalogs.zip; bin/check-zip-contents.php then refuses any
+# entry under catalogs/. Each run empties build/ and dist/, so build one variant per run.
+#
 # Without an argument the version is read from wp-license.php. With an argument (the tag
 # without "v") it must equal the plugin header Version, WPLC_VERSION and the readme.txt
 # Stable tag. Needs php, composer (v2), zip, unzip and sha256sum.
@@ -26,7 +33,19 @@ cd "$(dirname "$0")/.."
 HEADER_VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' wp-license.php | head -n 1)"
 CONSTANT_VERSION="$(sed -n "s/^define([[:space:]]*'WPLC_VERSION',[[:space:]]*'\([^']*\)'.*$/\1/p" wp-license.php | head -n 1)"
 STABLE_TAG="$(sed -n 's/^Stable tag:[[:space:]]*\([^[:space:]]*\).*$/\1/p' readme.txt | head -n 1)"
-VERSION="${1:-${HEADER_VERSION}}"
+WITH_CATALOGS=1
+VERSION_ARG=""
+for ARG in "$@"; do
+	case "${ARG}" in
+		--without-catalogs) WITH_CATALOGS=0 ;;
+		--*)
+			echo "::error::Unknown option ${ARG}. Usage: bin/build-zip.sh [version] [--without-catalogs]"
+			exit 1
+			;;
+		*) VERSION_ARG="${ARG}" ;;
+	esac
+done
+VERSION="${VERSION_ARG:-${HEADER_VERSION}}"
 
 echo "Version: ${VERSION} / plugin header: ${HEADER_VERSION} / WPLC_VERSION: ${CONSTANT_VERSION} / readme.txt Stable tag: ${STABLE_TAG}"
 if [ -z "${VERSION}" ] || [ "${VERSION}" != "${HEADER_VERSION}" ] || [ "${VERSION}" != "${CONSTANT_VERSION}" ] || [ "${VERSION}" != "${STABLE_TAG}" ]; then
@@ -41,11 +60,17 @@ fi
 STAGE="build/wp-license"
 export COMPOSER_ROOT_VERSION="${VERSION}"
 ZIP="wp-license-captain-${VERSION}.zip"
+if [ "${WITH_CATALOGS}" -eq 0 ]; then
+	ZIP="wp-license-captain-${VERSION}-without-catalogs.zip"
+fi
 rm -rf build dist
 mkdir -p "${STAGE}" dist
 cp wp-license.php uninstall.php readme.txt composer.json "${STAGE}/"
 # catalogs/ holds the catalog files schema step 24 imports (docs/CATALOG-FILE.md).
-cp -R src mu-plugins catalogs "${STAGE}/"
+cp -R src mu-plugins "${STAGE}/"
+if [ "${WITH_CATALOGS}" -eq 1 ]; then
+	cp -R catalogs "${STAGE}/"
+fi
 for OPTIONAL in languages assets templates; do
 	if [ -d "${OPTIONAL}" ]; then
 		cp -R "${OPTIONAL}" "${STAGE}/"
@@ -116,7 +141,9 @@ CHECK_ARGS=(--manual-dir=docs/manual)
 if [ -d languages ]; then
 	CHECK_ARGS+=(--require-mo)
 fi
-if [ -d catalogs ]; then
+if [ "${WITH_CATALOGS}" -eq 0 ]; then
+	CHECK_ARGS+=(--forbid-catalogs)
+elif [ -d catalogs ]; then
 	CHECK_ARGS+=(--require-catalogs)
 fi
 php bin/check-zip-contents.php build/contents.txt "${CHECK_ARGS[@]}"

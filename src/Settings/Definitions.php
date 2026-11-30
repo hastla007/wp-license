@@ -510,6 +510,12 @@ final class Definitions {
 				'max'     => 365,
 				'group'   => 'account',
 			),
+			// UEB-12 (4): the key is put into the page only after the customer asked for it.
+			'account_key_on_request'    => array(
+				'type'    => 'bool',
+				'default' => 0,
+				'group'   => 'account',
+			),
 
 			// Legal and privacy.
 			'withdrawal_consent_mode'   => array(
@@ -771,6 +777,8 @@ final class Definitions {
 		'paid_without_extension'       => 1,
 		'failed_scheduled_actions'     => 1,
 		'unmapped_license_products'    => 1,
+		// PROD-14 (owner decision K3 of 30 Nov 2026): allowed, but the shop owner is told.
+		'plans_with_held_back_entitlements' => 1,
 		'review_required_renewals'     => 1,
 		'orders_with_issuance_problem' => 1,
 		'failed_jobs'                  => 1,
