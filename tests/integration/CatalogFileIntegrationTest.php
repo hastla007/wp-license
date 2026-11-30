@@ -90,7 +90,10 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		);
 		$this->assertSame( array( 'affiliate-captain-pro', 'form-captain-pro', 'pass-captain-pro', 'review-captain-pro' ), array_keys( EntitlementCatalog::known_product_keys() ) );
 		$this->assertSame( array( 'course-captain-pro', 'voucher-captain-pro', 'workflow-captain-pro' ), array_keys( EntitlementCatalog::planned_product_keys() ), 'Voucher Captain Pro is held back in its build.' );
-		$this->assertCount( 28, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Affiliate 6, Pass 7, Voucher 6, Workflow 9 (captain-pro 94a0cd0).
+		$this->assertCount( 30, array_merge( ...array_values( EntitlementCatalog::planned() ) ) ); // Affiliate 6, Course 2, Pass 7, Voucher 6, Workflow 9 (captain-pro 08e1c7c).
+		$this->assertSame( array( 'course.membership', 'course.commerce' ), array_column( EntitlementCatalog::planned()['course'], 'key' ), 'Course Captain Pro is held back as a whole: both keys reserved, none offered.' );
+		$this->assertSame( array( 'planned', array( 'planned', 'planned' ) ), array( $products['course-captain-pro']['status'], array_column( $products['course-captain-pro']['entitlements'], 'status' ) ) );
+		$this->assertArrayNotHasKey( 'held', $products['course-captain-pro'], 'The note of the build why the add-on is held back is not stored.' );
 
 		// An installation on schema 23: no catalog yet. The step fills it and can run again.
 		delete_option( CatalogStore::OPTION );
@@ -533,6 +536,69 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 	 * imported, a removed product stays removed, an older plugin version does not turn the catalog back,
 	 * and a package without the folder (PROD-13) changes nothing.
 	 */
+	/**
+	 * K1 on an existing installation, with the catalog file of Course Captain Pro from the captain-pro
+	 * build 08e1c7c (30 Nov 2026): the product was shipped as an empty planned entry before, and
+	 * installations older than that have no such product at all.
+	 */
+	public function test_an_update_brings_the_course_catalog_to_an_existing_installation_once(): void {
+		global $wpdb;
+		$audit_rows = static function () use ( $wpdb ): int {
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE action = %s AND after_json LIKE %s', Schema::table_names()['audit_log'], 'catalog_file_imported', '%"course-captain-pro"%' ) );
+		};
+		$shipped    = CatalogFile::parse( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/course-captain-pro.json' ) )['catalog'];
+		$this->assertSame( array( 'course.membership', 'course.commerce' ), array_column( $shipped['entitlements'], 'key' ) );
+
+		// 1. The installation has the earlier shipped file: the product without any key (rule 2: it follows the shipped file).
+		$earlier                 = $shipped;
+		$earlier['entitlements'] = array();
+		$this->assertSame( CatalogStore::RESULT_UPDATED, CatalogStore::import( $earlier, CatalogStore::SOURCE_BUNDLED )['result'] );
+		$this->shipped_files_read_by_an_earlier_version( array( 'course-captain-pro' => CatalogFile::fingerprint( $earlier ) ) );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$this->assertSame( array( 'course-captain-pro' ), BundledCatalogs::state()['last']['imported'] );
+		$this->assertCount( 2, CatalogStore::get( 'course-captain-pro' )['entitlements'] );
+		$this->assertSame( 1, $audit_rows() );
+		$after = json_decode( (string) $this->audit_of( 'catalog_file_imported', 'course-captain-pro' )[0]['after_json'], true );
+		$this->assertSame( array( 'bundled', array( 'course.membership', 'course.commerce' ), array() ), array( $after['source'], $after['added'], $after['removed'] ) );
+		$this->assertSame( array(), BundledCatalogs::notice(), 'No plan grants a course key: no notice.' );
+		$this->assertNotContains( 'course.membership', EntitlementCatalog::known_keys(), 'Reserved, not offered.' );
+		$this->assertArrayNotHasKey( 'course-captain-pro', EntitlementCatalog::known_product_keys() );
+
+		// 2. The installation never had the product (it is missing in the catalog and no shipped file of it was read): imported once (rule 3).
+		$this->assertTrue( CatalogStore::remove( 'course-captain-pro', 1 ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE action IN ( %s, %s )', Schema::table_names()['audit_log'], 'catalog_file_imported', 'catalog_product_removed' ) );
+		$this->shipped_files_read_by_an_earlier_version( array_diff_key( BundledCatalogs::state()['products'], array( 'course-captain-pro' => true ) ) );
+		CatalogStore::reset_cache();
+		$this->assertNull( CatalogStore::get( 'course-captain-pro' ) );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$stored = CatalogStore::get( 'course-captain-pro' );
+		$this->assertSame( array( CatalogStore::SOURCE_BUNDLED, 'planned', 2 ), array( $stored['source'], $stored['status'], count( $stored['entitlements'] ) ) );
+		$this->assertSame( array( 'course-captain-pro' ), BundledCatalogs::state()['last']['imported'] );
+		$this->assertSame( 1, $audit_rows() );
+		$this->assertSame( CatalogFile::fingerprint( $shipped ), BundledCatalogs::state()['products']['course-captain-pro'] );
+
+		// Once: the next requests, the next day and the next version import nothing more.
+		$catalog = get_option( CatalogStore::OPTION );
+		BundledCatalogs::maybe_sync();
+		update_option( BundledCatalogs::OPTION, array( 'checked_at' => time() - 2 * DAY_IN_SECONDS ) + BundledCatalogs::state() );
+		BundledCatalogs::maybe_sync();
+		update_option( BundledCatalogs::OPTION, array( 'version' => '0.1.9', 'checked_at' => time() - 2 * DAY_IN_SECONDS ) + BundledCatalogs::state() );
+		BundledCatalogs::maybe_sync();
+		$this->assertSame( $catalog, get_option( CatalogStore::OPTION ) );
+		$this->assertSame( 1, $audit_rows() );
+
+		// 3. Removed by the shop owner after it was read: it stays removed with the next update.
+		$this->assertTrue( CatalogStore::remove( 'course-captain-pro', 1 ) );
+		update_option( BundledCatalogs::OPTION, array( 'version' => '0.1.0', 'hash' => str_repeat( 'a', 64 ) ) + BundledCatalogs::state() );
+		CatalogStore::reset_cache();
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$this->assertNull( CatalogStore::get( 'course-captain-pro' ) );
+		$this->assertSame( 1, $audit_rows() );
+	}
+
 	/**
 	 * The notice as the current user sees it on a screen.
 	 *

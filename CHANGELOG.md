@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Changed (30 Nov 2026: catalog file of Course Captain Pro from the captain-pro build)
+
+- The shipped catalog file of Course Captain Pro is a byte-identical copy of the build of captain-pro `08e1c7c` (PROD-02; the other six files are unchanged, compared byte by byte). It was an empty placeholder; it now reserves the two keys `course.membership` (memberships as access source) and `course.commerce` (WooCommerce orders and Voucher Captain codes as access source). The add-on is built but held back as a whole until the owner releases it: product status `planned`, both keys `planned`, so the product editor neither suggests the product key nor offers a key, and nothing can be sold for it. 21 keys offered as before, 30 reserved (28 before).
+- Existing installation: the next update imports the Course file once (the product followed the shipped file, or was never in the catalog); a shop that removed the product keeps it removed, and a product from another source is not touched. No plan can grant a course key yet, so no notice appears.
+
 ### Added (30 Nov 2026: the five proposals of the check on a real site)
 
 Evidence per point in `docs/TODO.md` ("Vorschläge der Nachprüfung, gebaut am 30.11.2026").

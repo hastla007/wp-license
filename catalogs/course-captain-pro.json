@@ -1,8 +1,32 @@
 {
-  "format": 1,
-  "product_key": "course-captain-pro",
-  "prefix": "course",
-  "name": "Course Captain Pro",
-  "status": "planned",
-  "entitlements": []
+    "format": 1,
+    "product_key": "course-captain-pro",
+    "prefix": "course",
+    "name": "Course Captain Pro",
+    "status": "planned",
+    "generator": "captain-pro build/build.php",
+    "addon": "0.1.0",
+    "held": "Course Captain nicht veröffentlicht; Freigabe durch die Inhaberin steht aus",
+    "entitlements": [
+        {
+            "key": "course.membership",
+            "label": {
+                "en": "Memberships as access source",
+                "de_DE": "Mitgliedschaften als Zugangsquelle",
+                "de_DE_formal": "Mitgliedschaften als Zugangsquelle",
+                "de_CH": "Mitgliedschaften als Zugangsquelle"
+            },
+            "status": "planned"
+        },
+        {
+            "key": "course.commerce",
+            "label": {
+                "en": "WooCommerce orders and Voucher Captain codes as access source",
+                "de_DE": "WooCommerce-Bestellungen und Codes von Voucher Captain als Zugangsquelle",
+                "de_DE_formal": "WooCommerce-Bestellungen und Codes von Voucher Captain als Zugangsquelle",
+                "de_CH": "WooCommerce-Bestellungen und Codes von Voucher Captain als Zugangsquelle"
+            },
+            "status": "planned"
+        }
+    ]
 }

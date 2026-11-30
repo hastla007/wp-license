@@ -66,7 +66,7 @@ The product key on a license product in the shop and the key the premium add-on 
 
 The product editor suggests these keys. The plan key (`single`, `business` or `agency`, see [Plans and entitlements](#plans-and-entitlements)) is set per product or variation and is independent of the product key.
 
-Planned add-ons, not released and not for sale yet (status `planned` in their catalog file): `voucher-captain-pro` (`voucher.`; built in captain-pro, but held back by the owner), `workflow-captain-pro` (`workflow.`), `course-captain-pro` (`course.`).
+Planned add-ons, not released and not for sale yet (status `planned` in their catalog file): `voucher-captain-pro` (`voucher.`; built in captain-pro, but held back by the owner), `workflow-captain-pro` (`workflow.`; built, held back), `course-captain-pro` (`course.`; built in captain-pro since `08e1c7c`, held back as a whole until the owner releases it).
 
 ## Identifier rules
 
@@ -113,7 +113,8 @@ The keys below are the ones the product editor offers as tick boxes (`WPLC\Catal
 | Form Captain Pro (`form-captain-pro`) | `form.webhooks`, `form.advanced_logic`, `form.pdf`, `form.uploads`, `form.multi_step`, `form.woocommerce_questionnaires` | Built and released by the owner (catalog file from the captain-pro build). |
 | Review Captain Pro (`review-captain-pro`) | `review.platform_sync`, `review.review_requests`, `review.advanced_widgets`, `review.analytics`, `review.suite_integrations`, `review.custom_connectors` | Built and released by the owner (catalog file from the captain-pro build); replies on the platforms follow after the MVP. |
 | Voucher Captain Pro (`voucher-captain-pro`) | none yet | Company orders, wallet passes, SMS delivery and white label are built in captain-pro, but the owner holds the add-on back (decision H1): product status `planned`, the four keys `planned` (next section). Nothing can be sold for it yet. |
-| Workflow Captain Pro (`workflow-captain-pro`), Course Captain Pro (`course-captain-pro`) | none yet | Planned (product status `planned` in the catalog file). The product keys resolve to the prefixes `workflow.` and `course.`; the product editor does not suggest them and offers no key for them. Eight `workflow.*` keys are reserved (next section). |
+| Workflow Captain Pro (`workflow-captain-pro`) | none yet | Built in captain-pro, held back by the owner (product status `planned` in the catalog file). The product key resolves to the prefix `workflow.`; the product editor does not suggest it and offers no key for it. Nine `workflow.*` keys are reserved (next section). |
+| Course Captain Pro (`course-captain-pro`) | none yet | Built in captain-pro since `08e1c7c` (30 Nov 2026), held back as a whole: Course Captain is not published and the release by the owner is pending (product status `planned`, field `held` of the catalog file). The product key resolves to the prefix `course.`; the product editor does not suggest it and offers no key for it. Its two keys (memberships, and WooCommerce orders and Voucher Captain codes, each as access source) are reserved (next section). Nothing can be sold for it yet. |
 
 Support is the plan attribute `support.level` (`standard` or `priority`) and nothing else (owner decision of 16 Nov 2026, R-24). The three former keys `*.priority_support` (one each for `affiliate.`, `voucher.` and `pass.`), which no add-on checked, are no longer in the catalog. A plan or license that still stores one keeps it in the advanced JSON field; it has no effect.
 
@@ -144,6 +145,8 @@ These keys are reserved for functions that are planned but that no released add-
 | `voucher.white_label` | Voucher Captain Pro: white label, own product name and logo (owner decision E2 of 16 Nov 2026); built, held back (H1) |
 | `voucher.accounting_exports` | Voucher Captain Pro: accounting exports (DATEV, lexoffice, sevDesk) |
 | `voucher.network_settings` | Voucher Captain Pro: settings for several sites (distribute and lock) |
+| `course.membership` | Course Captain Pro: memberships as access source; built, held back with the add-on until the owner releases it (catalog file from the captain-pro build `08e1c7c`) |
+| `course.commerce` | Course Captain Pro: WooCommerce orders and Voucher Captain codes as access source; built, held back with the add-on until the owner releases it |
 | `workflow.suite_integrations` | Workflow Captain Pro: integrations with the other Captain plugins |
 | `workflow.webhooks` | Workflow Captain Pro: webhooks |
 | `workflow.event_correlation` | Workflow Captain Pro: event correlation |
