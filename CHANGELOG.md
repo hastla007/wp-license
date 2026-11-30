@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Changed (30 Nov 2026: deprecation period of the hook contract; suite spec 1.0.0, R-3.7)
+
+- Documentation only: an action of the hook contract that is deprecated stays for at least two MINOR versions **and** at least six months, whichever ends later, and keeps firing through `do_action_deprecated()` (`docs/EXTENSION-POINTS.md`). The pattern `<PREFIX>_CONTRACT_VERSION` stays; `WPLC_CONTRACT_VERSION` is unchanged (1.0.0). No code change.
+
 ### Changed (30 Nov 2026: shipped catalog files follow a plugin update, warning for held-back keys; PROD-14)
 
 Owner decisions K1 to K3 of 30 Nov 2026. This replaces the behaviour described in the next section ("An existing installation keeps its catalog").
