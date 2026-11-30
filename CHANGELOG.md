@@ -13,6 +13,11 @@ Consolidation of all earlier development branches into one code base. Preview: c
 - `bin/install-test-env.sh` checks that `wp-tests-config.php` is a test configuration and runs the WordPress installer again (up to three times) when it is not. On 23 Nov 2026 one CI cell failed before any test ran because the download of the sample configuration was answered with an error page. New optional variables `WPLC_INSTALLER_FILE` and `WPLC_INSTALL_RETRY_WAIT`.
 - Removed the unused method `S3Presigner::is_path_style()` (A-136).
 
+### Changed (30 Nov 2026: catalog files from the captain-pro build, package without catalogs)
+
+- The shipped catalog files of Affiliate, Form, Pass, Review, Voucher and now also Workflow Captain Pro are byte-identical copies of the build of captain-pro `0eeaf23` (PROD-02). `pass.card_terminal` is held back in that build until a test with real providers has passed, so it is reserved (`planned`) and no longer offered in the product editor of a new installation; twelve further keys are reserved (three of Affiliate, five of Pass, two of Voucher, `workflow.branding`). The files carry labels in `de_CH` as well. An existing installation keeps its catalog until the release package of an add-on or `wp wplc catalog import` replaces it. `docs/ENTITLEMENTS.md` follows.
+- `bin/build-zip.sh --without-catalogs` builds the package for buyers of the server (PROD-13): the same files without `catalogs/`, named `wp-license-captain-<version>-without-catalogs.zip`; `bin/check-zip-contents.php --forbid-catalogs` refuses any entry under `catalogs/` in it. A server installed from it starts with an empty catalog. The release workflow is unchanged.
+
 ### Fixed (25 Nov 2026: Stripe test-mode run, T-12)
 
 Found by running the Stripe test plan against a Stripe test account with WooCommerce Stripe Gateway 11.2.0 and 9.6.0 (docs/LAUNCH-EVIDENCE.md, section T-12).
