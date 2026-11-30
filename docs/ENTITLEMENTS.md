@@ -108,8 +108,8 @@ The keys below are the ones the product editor offers as tick boxes (`WPLC\Catal
 
 | Product (product key) | Keys in every plan (`single`, `business`, `agency`) | State of the add-on (captain-pro) |
 |---|---|---|
-| Affiliate Captain Pro (`affiliate-captain-pro`) | `affiliate.webhooks`, `affiliate.automated_payouts`, `affiliate.white_label_portal`, `affiliate.extended_api` | Built. Five further functions are built in captain-pro `main` but held back by the owner (status `planned`, next section). |
-| Pass Captain Pro (`pass-captain-pro`) | `pass.e_invoicing`, `pass.waiting_room`, `pass.write_api`, `pass.white_label` | Built. The card terminals are built too, but held back in the build of captain-pro since `0eeaf23` until a test with real providers has passed (see the planned keys below). `pass.e_invoicing` delivers XRechnung 3.0 XML (UBL and CII) and, since captain-pro `e54eda9` (16 Nov 2026), a ZUGFeRD PDF/A-3 with the CII XML embedded; the external validations of the PDF are still open there (captain-pro `docs/PASS-E-INVOICE.md`). |
+| Affiliate Captain Pro (`affiliate-captain-pro`) | `affiliate.webhooks`, `affiliate.white_label_portal`, `affiliate.extended_api`, `affiliate.leaderboard`, `affiliate.multi_tier`, `affiliate.multiple_programs` | Built. Leaderboard, sub-affiliates and several partner programs are released since the build of captain-pro `94a0cd0` (owner decision F3 of 30 Nov 2026, after the check against the real core). Three further functions are built but held back (status `planned`, next section): the PayPal payouts (decision F4 of 30 Nov 2026; offered until `0eeaf23`), store credit and Stripe Connect. |
+| Pass Captain Pro (`pass-captain-pro`) | `pass.waiting_room`, `pass.write_api`, `pass.white_label` | Built. Two further functions are built but held back in the build of captain-pro (see the planned keys below): the card terminals since `0eeaf23`, until a test with real providers has passed, and the e-invoices since `94a0cd0` (owner decision F1 of 30 Nov 2026; offered until `0eeaf23`). |
 | Form Captain Pro (`form-captain-pro`) | `form.webhooks`, `form.advanced_logic`, `form.pdf`, `form.uploads`, `form.multi_step`, `form.woocommerce_questionnaires` | Built and released by the owner (catalog file from the captain-pro build). |
 | Review Captain Pro (`review-captain-pro`) | `review.platform_sync`, `review.review_requests`, `review.advanced_widgets`, `review.analytics`, `review.suite_integrations`, `review.custom_connectors` | Built and released by the owner (catalog file from the captain-pro build); replies on the platforms follow after the MVP. |
 | Voucher Captain Pro (`voucher-captain-pro`) | none yet | Company orders, wallet passes, SMS delivery and white label are built in captain-pro, but the owner holds the add-on back (decision H1): product status `planned`, the four keys `planned` (next section). Nothing can be sold for it yet. |
@@ -125,14 +125,13 @@ These keys are reserved for functions that are planned but that no released add-
 
 | Key | Planned function |
 |---|---|
-| `affiliate.store_credit` | Payouts as store credit (WooCommerce coupons); built, held back by the owner (H1) |
-| `affiliate.stripe_connect` | Payouts through Stripe Connect; built, held back by the owner (H1) |
-| `affiliate.leaderboard` | Leaderboard and milestone e-mails; built, held back by the owner (H1) |
-| `affiliate.multi_tier` | Sub-affiliates with team commissions; built, held back by the owner (H1) |
-| `affiliate.multiple_programs` | Multiple partner programs; built, held back by the owner (H1) |
+| `affiliate.automated_payouts` | Automatic payouts through PayPal; built, held back by the owner since captain-pro `94a0cd0` until a test in the PayPal sandbox has run and the tax question of payouts is answered (decision F4 of 30 Nov 2026). Offered until `0eeaf23`. |
+| `affiliate.store_credit` | Payouts as store credit (WooCommerce coupons); built, held back by the owner (H1) until the tax effect and the expiry of the credit are reviewed |
+| `affiliate.stripe_connect` | Payouts through Stripe Connect; built, held back by the owner (H1) until a test with a Stripe test key has run |
 | `affiliate.automation` | Affiliate Captain Pro: automation rules for partners and commissions |
 | `affiliate.fraud_rules` | Affiliate Captain Pro: extended fraud rules |
 | `affiliate.accounting_export` | Affiliate Captain Pro: accounting export (DATEV, lexoffice, sevDesk) |
+| `pass.e_invoicing` | Pass Captain Pro: e-invoices (XRechnung 3.0 as UBL and CII XML, ZUGFeRD PDF/A-3 with the XML embedded); built, held back by the owner since captain-pro `94a0cd0` until the core fix for the VAT per rate in invoice corrections is released and the legal review is done (decision F1 of 30 Nov 2026). Offered until `0eeaf23`. |
 | `pass.card_terminal` | Pass Captain Pro: card terminals at the box office (Stripe Terminal, SumUp); built, held back by the owner until a test with real providers has passed (captain-pro decision P6-03) |
 | `pass.template_designer` | Pass Captain Pro: designer for tickets, documents and emails |
 | `pass.cancellation_rules` | Pass Captain Pro: cancellation rules (tiers, fees, exceptions) |
@@ -191,8 +190,8 @@ Signed data of a license with access:
   "access": true,
   "license_status": "active",
   "entitlements": {
-    "pass.e_invoicing": true,
     "pass.waiting_room": true,
+    "pass.write_api": true,
     "sites.live_limit": 5,
     "support.level": "standard"
   },

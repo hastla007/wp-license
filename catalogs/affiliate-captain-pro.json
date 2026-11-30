@@ -6,7 +6,7 @@
     "status": "available",
     "generator": "captain-pro build/build.php",
     "addon": "0.1.0",
-    "held": "Built, but not yet released by the owner (decision H1): the scope of the four functions of pull request 7 and their acceptance are open (TODO.md, E5 b), and affiliate.multiple_programs was built after decision E3 without an acceptance.",
+    "held": "Built, but not yet released by the owner. affiliate.automated_payouts (decision F4 of 30 Nov 2026): waiting for a test in the PayPal sandbox (TODO.md, A31) and for the answer to the tax question of payouts (finding P3-11). affiliate.store_credit (decision H1, TODO.md E5 b): waiting for the review of the tax effect and the expiry of the credit (finding P3-12). affiliate.stripe_connect (decision H1, TODO.md E5 b): waiting for a test with a Stripe test key (findings P3-13 and P3-15).",
     "entitlements": [
         {
             "key": "affiliate.webhooks",
@@ -26,7 +26,7 @@
                 "de_DE_formal": "Automatische Auszahlungen über PayPal",
                 "de_CH": "Automatische Auszahlungen über PayPal"
             },
-            "status": "available"
+            "status": "planned"
         },
         {
             "key": "affiliate.white_label_portal",
@@ -76,7 +76,7 @@
                 "de_DE_formal": "Bestenliste und Meilenstein-E-Mails",
                 "de_CH": "Bestenliste und Meilenstein-E-Mails"
             },
-            "status": "planned"
+            "status": "available"
         },
         {
             "key": "affiliate.multi_tier",
@@ -86,7 +86,7 @@
                 "de_DE_formal": "Sub-Partner mit Team-Provisionen",
                 "de_CH": "Sub-Partner mit Team-Provisionen"
             },
-            "status": "planned"
+            "status": "available"
         },
         {
             "key": "affiliate.multiple_programs",
@@ -96,7 +96,7 @@
                 "de_DE_formal": "Mehrere Partnerprogramme",
                 "de_CH": "Mehrere Partnerprogramme"
             },
-            "status": "planned"
+            "status": "available"
         },
         {
             "key": "affiliate.automation",

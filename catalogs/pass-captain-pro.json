@@ -6,7 +6,7 @@
     "status": "available",
     "generator": "captain-pro build/build.php",
     "addon": "0.1.0",
-    "held": "Built, but not yet released by the owner (decision P6-03): waiting for a test with real providers (Stripe Terminal, SumUp).",
+    "held": "Built, but not yet released by the owner. pass.card_terminal (decision P6-03): waiting for a test with real providers (Stripe Terminal, SumUp). pass.e_invoicing (decision F1 of 30 Nov 2026): waiting for two things, (a) the release of the core fix for the VAT per rate in invoice corrections (wp-passmaster pull request 48, finding P2b-02: fixed in main of the core since ec175117 of 30 Nov 2026, waiting for a released version; released is 1.4.0) and (b) the legal review.",
     "entitlements": [
         {
             "key": "pass.e_invoicing",
@@ -22,7 +22,7 @@
                 "de_DE_formal": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML.",
                 "de_CH": "Rechnungen, Korrekturen und Veranstalter-Abrechnungen als XRechnung 3.0 (XML in UBL und CII) und als ZUGFeRD-PDF/A-3 mit eingebettetem XML."
             },
-            "status": "available"
+            "status": "planned"
         },
         {
             "key": "pass.card_terminal",
