@@ -752,7 +752,7 @@ final class LicenseClientTest extends TestCase {
 	 */
 	public static function provider_answers_of_something_else(): array {
 		return array(
-			'redirect after a domain move'      => array( WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://new-shop.example/wp-json/wplc/v1/activations' ) ), 'wplc_http_error' ),
+			'redirect after a domain move'      => array( WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://new-shop.example/wp-json/wplc/v1/activations' ) ), 'wplc_server_redirects' ),
 			'page of another web server'        => array( WPLC_Test_Server::json( 404, '<!DOCTYPE html><html><body>Not found</body></html>', array( 'content-type' => 'text/html' ) ), 'wplc_blocked_by_firewall' ),
 			'WordPress without the server'      => array( WPLC_Test_Server::error( 404, 'rest_no_route' ), 'rest_no_route' ),
 			'success page that is not the API'  => array( WPLC_Test_Server::json( 200, '<html><body>Parked domain</body></html>', array( 'content-type' => 'text/html' ) ), 'wplc_blocked_by_firewall' ),
@@ -981,6 +981,114 @@ final class LicenseClientTest extends TestCase {
 		$this->assertTrue( is_wp_error( $result ) );
 		$this->assertSame( 'wplc_server_signature_invalid', $result->get_error_code() );
 		$this->assertSame( array( 'license-2.example' ), $this->asked(), 'An answer in the form of the API is final, as before.' );
+	}
+
+	// ------------------------------------------------------------------
+	// 2.5.0: a server address that redirects has a text of its own.
+	// ------------------------------------------------------------------
+
+	/**
+	 * Redirect answers of an old address.
+	 *
+	 * @return array<string,array{0:array<string,mixed>}>
+	 */
+	public static function provider_redirects(): array {
+		$html = '<html><head><title>301 Moved Permanently</title></head><body>Moved</body></html>';
+
+		return array(
+			'301 with an HTML body' => array( WPLC_Test_Server::json( 301, $html, array( 'content-type' => 'text/html', 'Location' => 'https://new-shop.example/wp-json/wplc/v1/activations' ) ) ),
+			'302 without a body'    => array( WPLC_Test_Server::json( 302, '', array( 'Location' => 'https://new-shop.example/' ) ) ),
+			'307'                   => array( WPLC_Test_Server::json( 307, '', array( 'Location' => 'https://www.license.example/wp-json/wplc/v1/activations' ) ) ),
+			'308 with JSON'         => array( WPLC_Test_Server::json( 308, array( 'code' => 'moved', 'message' => 'x' ), array( 'Location' => 'https://new-shop.example/' ) ) ),
+		);
+	}
+
+	/**
+	 * @dataProvider provider_redirects
+	 * @param array<string,mixed> $redirect Answer of the configured address.
+	 */
+	public function test_redirect_of_the_server_address_has_its_own_text_and_is_not_followed( array $redirect ): void {
+		$client          = $this->kit->client();
+		$server          = $this->kit->server;
+		$server->queue[] = $redirect;
+
+		$result = $client->activate( self::KEY );
+		$this->assertTrue( is_wp_error( $result ) );
+		$this->assertSame( 'wplc_server_redirects', $result->get_error_code() );
+		$this->assertSame( $redirect['response']['code'], $result->get_error_data()['status'] );
+		$this->assertSame( 'https://license.example', $result->get_error_data()['server_address'] );
+		$message = $result->get_error_message();
+		$this->assertSame( 'The address of the license server (https://license.example) answers with a redirect to another address. This plugin does not follow redirects, so the license could not be checked. If the license server has moved, the new address has to be entered in this plugin: install the current version of the plugin or contact its vendor.', $message );
+		$this->assertStringNotContainsString( 'firewall', $message );
+		$this->assertStringNotContainsString( 'new-shop.example', $message . json_encode( $result->get_error_data() ), 'The target is chosen by whoever answers and is not named.' );
+
+		$this->assertCount( 1, $server->requests, 'The redirect is not followed and nothing is repeated.' );
+		$this->assertSame( 'license.example', parse_url( $server->requests[0]['url'], PHP_URL_HOST ) );
+		$this->assertFalse( $client->is_activated() );
+
+		// The same text when it is looked up later by its code (license screen, Site Health).
+		$this->assertSame( $message, $this->kit->client()->messages()->error( 'wplc_server_redirects' ) );
+	}
+
+	public function test_redirect_an_activated_site_keeps_its_license_and_releasing_asks_once(): void {
+		$client = $this->kit->client();
+		$server = $this->kit->server;
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$server->requests = array();
+
+		$server->hosts = array( 'license.example' => WPLC_Test_Server::json( 301, '<html>Moved</html>', array( 'content-type' => 'text/html', 'Location' => 'https://new-shop.example/' ) ) );
+		$this->assertSame( 'wplc_server_redirects', $client->check_entitlements()->get_error_code() );
+		$this->assertTrue( $client->is_activated(), 'A redirect never ends an activation.' );
+		$this->assertSame( 'wplc_server_redirects', $client->check_update()->get_error_code() );
+		$server->requests = array();
+		$this->assertSame( 'wplc_server_redirects', $client->deactivate()->get_error_code() );
+		$this->assertCount( 1, $server->requests, 'Not asked a second time with another method, as after the page of a firewall.' );
+		$this->assertTrue( $client->is_activated() );
+	}
+
+	public function test_redirect_text_names_the_address_that_redirected_and_can_be_replaced(): void {
+		// Two addresses: the first is dead, the second redirects. The text names the second.
+		$args          = array( 'fallback_urls' => array( 'https://license-2.example/shop' ) );
+		$client        = $this->kit->client( $args );
+		$server        = $this->kit->server;
+		$server->hosts = array(
+			'license.example'   => new WP_Error( 'http_request_failed', 'down' ),
+			'license-2.example' => WPLC_Test_Server::json( 302, '', array( 'Location' => 'https://elsewhere.example/' ) ),
+		);
+		$result        = $client->activate( self::KEY );
+		$this->assertSame( 'wplc_server_redirects', $result->get_error_code() );
+		$this->assertStringContainsString( '(https://license-2.example/shop)', $result->get_error_message() );
+		$this->assertSame( 1, $this->kit->store->data['test_addon_license_route']['redirect'] );
+		// A later page view shows the stored code: a new instance names the same address.
+		$this->assertStringContainsString( '(https://license-2.example/shop)', $this->kit->client( $args )->messages()->error( 'wplc_server_redirects' ) );
+		// Both redirect: the first configured address is named, as without a fallback.
+		$server->hosts['license.example'] = WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://elsewhere.example/' ) );
+		$this->assertStringContainsString( '(https://license.example)', $client->activate( self::KEY )->get_error_message() );
+		// The next good answer clears what was remembered about the redirect.
+		$server->hosts = array();
+		$this->assertIsArray( $client->activate( self::KEY ) );
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $this->kit->store->data );
+
+		// The setting `texts` replaces the text like every other one, with or without the address.
+		$kit                    = new WPLC_Client_Test_Kit();
+		$own                    = $kit->client( array( 'texts' => array( 'error.wplc_server_redirects' => 'Our license server moved away from %s. 100% no reason to worry: update the add-on.' ) ) );
+		$kit->server->queue[]   = WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://elsewhere.example/' ) );
+		$this->assertSame( 'Our license server moved away from https://license.example. 100% no reason to worry: update the add-on.', $own->activate( self::KEY )->get_error_message() );
+		$plain                  = $kit->client(
+			array(
+				'texts' => static function () {
+					return array( 'error.wplc_server_redirects' => 'The license server has moved. Please update the add-on.' );
+				},
+			)
+		);
+		$kit->server->queue[]   = WPLC_Test_Server::json( 301, '', array( 'Location' => 'https://elsewhere.example/' ) );
+		$this->assertSame( 'The license server has moved. Please update the add-on.', $plain->activate( self::KEY )->get_error_message() );
+
+		// Without a known address the brackets go, not the sentence.
+		$messages = new \WPLC\Client\Messages();
+		$this->assertStringStartsWith( 'The address of the license server answers with a redirect', $messages->error( 'wplc_server_redirects' ) );
+		$messages->set_server_address( 'https://shop.example' );
+		$this->assertStringStartsWith( 'The address of the license server (https://shop.example) answers', $messages->error( 'wplc_server_redirects' ) );
 	}
 
 	public function test_a108_rest_base_can_be_replaced(): void {

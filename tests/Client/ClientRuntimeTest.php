@@ -638,4 +638,87 @@ final class ClientRuntimeTest extends TestCase {
 		$this->assertSame( 'critical', $result['status'] );
 		$this->assertSame( 'Test Add-on: the license of this site was released', $result['label'] );
 	}
+
+	/**
+	 * 2.5.0: license screen, Site Health and the answer of "Check now" use the same wording when the
+	 * server address redirects; page views ask nobody and do not read what is remembered about addresses.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_redirecting_server_address_reads_the_same_on_the_license_screen_and_in_site_health(): void {
+		// phpcs:disable
+		eval(
+			'function current_user_can( $capability ) { return true; }
+			function delete_transient( $name ) { return true; }
+			function get_current_user_id() { return 1; }
+			function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
+			function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
+			function esc_url( $url ) { return (string) $url; }
+			function admin_url( $path = "" ) { return "https://shop.example/wp-admin/" . $path; }
+			function wp_nonce_field( $action ) { echo "<input type=\"hidden\" name=\"_wpnonce\" value=\"n\">"; }
+			function wp_create_nonce( $action ) { return "n"; }
+			function wp_referer_field() { echo "<input type=\"hidden\" name=\"_wp_http_referer\" value=\"/wp-admin/\">"; }
+			function wp_kses( $html, $allowed ) { return $html; }'
+		);
+		// phpcs:enable
+		$kit     = self::kit();
+		$config  = array( 'settings_parent' => false, 'fallback_urls' => array( 'https://license-2.example' ) );
+		$manager = $kit->manager( $config );
+		$this->assertInstanceOf( LicenseStatus::class, $manager->activate( self::KEY ) );
+		$wording = 'The address of the license server (https://license.example) answers with a redirect to another address. This plugin does not follow redirects, so the license could not be checked. If the license server has moved, the new address has to be entered in this plugin: install the current version of the plugin or contact its vendor.';
+
+		// The shop moved: the first address redirects, the second is gone.
+		$kit->advance( 3600 );
+		$kit->server->hosts = array(
+			'license.example'   => WPLC_Test_Server::json( 301, '<html>Moved</html>', array( 'content-type' => 'text/html', 'Location' => 'https://new-shop.example/' ) ),
+			'license-2.example' => new WP_Error( 'http_request_failed', 'down' ),
+		);
+		$result = $manager->refresh( true );
+		$this->assertTrue( is_wp_error( $result ) );
+		$this->assertSame( 'wplc_server_redirects', $result->get_error_code() );
+		$this->assertSame( $wording, $manager->error_text( $result ) );
+
+		// A later page view: a new manager, nothing but the stored state.
+		$kit->server->requests = array();
+		$kit->store->reads     = array();
+		$later                 = $kit->manager( $config );
+		$status                = $later->status();
+		$this->assertSame( LicenseStatus::STATE_ACTIVE, $status->state, 'The premium features keep working inside the offline window.' );
+		$this->assertSame( 'wplc_server_redirects', $status->last_error );
+		for ( $i = 0; $i < 20; $i++ ) {
+			$later->is_entitled( 'test.feature' );
+		}
+		$later->notice();
+		$this->assertSame( array(), $kit->server->requests, 'A page view asks no server.' );
+		$this->assertNotContains( 'test_addon_license_route', $kit->store->reads, 'A page view does not read the remembered address.' );
+
+		ob_start();
+		$later->render_settings();
+		$html = html_entity_decode( (string) ob_get_clean(), ENT_QUOTES );
+		$this->assertStringContainsString( $wording, $html );
+		$this->assertStringNotContainsString( 'firewall', $html );
+		$health = $later->site_health_test();
+		$this->assertSame( 'recommended', $health['status'] );
+		$this->assertStringContainsString( $wording, html_entity_decode( (string) $health['description'], ENT_QUOTES ) );
+		$info = $later->debug_information( array() )['test_addon_license']['fields'];
+		$this->assertStringContainsString( $wording, $info['last_error']['value'] );
+		$this->assertArrayNotHasKey( 'server_in_use', $info, 'The configured first address is still the one asked first.' );
+		$this->assertSame( array(), $kit->server->requests );
+
+		// The second address answers in place of a dead first one: Site Health → Info names it.
+		$kit->advance( 3600 );
+		$kit->server->hosts = array( 'license.example' => new WP_Error( 'http_request_failed', 'down' ) );
+		$this->assertInstanceOf( LicenseStatus::class, $later->refresh( true ) );
+		$info = $later->debug_information( array() )['test_addon_license']['fields'];
+		$this->assertSame( array( 'state', 'last_checked', 'last_error', 'offline_until', 'environment', 'channel', 'installation', 'server', 'server_in_use', 'signature', 'keys', 'version' ), array_keys( $info ) );
+		$this->assertSame( 'license.example', $info['server']['value'] );
+		$this->assertSame( 'license-2.example', $info['server_in_use']['value'] );
+		$this->assertSame( 'License server address asked first', $info['server_in_use']['label'] );
+
+		// The uninstall removes what was remembered.
+		$this->assertArrayHasKey( 'test_addon_license_route', $kit->store->data );
+		$later->uninstall();
+		$this->assertArrayNotHasKey( 'test_addon_license_route', $kit->store->data );
+	}
 }

@@ -241,6 +241,8 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 			$this->product_version = substr( trim( $product_version ), 0, 30 );
 			$this->option_key      = strtolower( preg_replace( '/[^A-Za-z0-9_]/', '', $option_key ) );
 			$this->messages        = new Messages( isset( $args['text_domain'] ) ? (string) $args['text_domain'] : '', $args['texts'] ?? null );
+			// Since 2.5.0: the text for a redirecting server address names that address; it is looked up when the text is built.
+			$this->messages->set_server_address( array( $this, 'redirecting_address' ) );
 			$this->store           = isset( $args['store'] ) && $args['store'] instanceof OptionStore ? $args['store'] : new OptionStore( ! empty( $args['network'] ) );
 			$this->transport       = isset( $args['transport'] ) && is_callable( $args['transport'] ) ? $args['transport'] : null;
 			$this->clock           = isset( $args['clock'] ) && is_callable( $args['clock'] ) ? $args['clock'] : null;
@@ -420,6 +422,28 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 			$index = null === $route ? 0 : $route['use'];
 
 			return isset( $this->api_bases[ $index ] ) ? (string) wp_parse_url( $this->api_bases[ $index ], PHP_URL_HOST ) : $this->server_host();
+		}
+
+		/**
+		 * The configured server address that answered with a redirect (since 2.5.0).
+		 *
+		 * The address of the redirect this instance reported, else the one remembered from the last
+		 * request, else the configured first address. Used by the text `error.wplc_server_redirects`.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @return string Address as configured (scheme, host and path), or '' when nothing is configured.
+		 */
+		public function redirecting_address(): string {
+			if ( '' !== $this->redirected_address ) {
+				return $this->redirected_address;
+			}
+			$route = $this->route();
+			if ( null !== $route && isset( $this->server_urls[ $route['redirect'] ] ) ) {
+				return $this->server_urls[ $route['redirect'] ];
+			}
+
+			return $this->server_urls[0] ?? '';
 		}
 
 		/**
@@ -1305,6 +1329,18 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 			$json   = json_decode( (string) $http['body'], true );
 			$html   = ! is_array( $json ) && ( false !== stripos( (string) $http['content_type'], 'html' ) || 0 === strpos( ltrim( (string) $http['body'] ), '<' ) );
 
+			if ( $status >= 300 && $status < 400 ) {
+				// Since 2.5.0: the configured address redirects (a domain move, http to https, www). Redirects are
+				// never followed: a request to the license API carries the signature of this site. The target is
+				// not named either, because whoever answers at the old address chooses it.
+				return $this->error(
+					'wplc_server_redirects',
+					array(
+						'status'         => $status,
+						'server_address' => $this->redirected_address,
+					)
+				);
+			}
 			if ( $status < 200 || $status >= 300 ) {
 				if ( ! is_array( $json ) || ! isset( $json['code'] ) || ! is_string( $json['code'] ) ) {
 					// Not an answer of the REST API: a firewall, a bot challenge, a maintenance page.

@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/Messages.php
- * (source sha256 f421c8719afe1df2631edd5dccaa3a4eaa07d4bcfa774d091c4e95e68731b287). Do not edit: change the server copy and re-vendor.
+ * (source sha256 941d4a5ac369b6f6a7d61cd67bc010b36d3f882419e7b1d623598693059a3268). Do not edit: change the server copy and re-vendor.
  *
  * Texts of the license client, by code.
  *
@@ -70,6 +70,14 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		private $overrides;
 
 		/**
+		 * Configured address of the license server for texts that name it: the address, or a
+		 * callable that returns it (asked when such a text is built).
+		 *
+		 * @var string|callable
+		 */
+		private $server_address = '';
+
+		/**
 		 * Constructor.
 		 *
 		 * @since 2.3.0 Second parameter.
@@ -83,6 +91,21 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		public function __construct( string $text_domain = '', $overrides = null ) {
 			$this->text_domain = '' === $text_domain ? self::SOURCE_DOMAIN : $text_domain;
 			$this->overrides   = is_array( $overrides ) || is_callable( $overrides ) ? $overrides : null;
+		}
+
+		/**
+		 * Set the configured address of the license server for the texts that name it (since 2.5.0).
+		 *
+		 * The LicenseClient passes a callable, so the address is only looked up when
+		 * `error.wplc_server_redirects` is shown.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string|callable $address Address, or a callable that returns it.
+		 * @return void
+		 */
+		public function set_server_address( $address ): void {
+			$this->server_address = is_string( $address ) || is_callable( $address ) ? $address : '';
 		}
 
 		/**
@@ -159,6 +182,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		 */
 		public function error( string $code ): string {
 			$text = $this->get( 'error.' . $code );
+			if ( '' !== $text && 'wplc_server_redirects' === $code ) {
+				// Since 2.5.0: this text names the configured address. A plain replacement, so that an own text
+				// of the product (setting `texts`) without the placeholder, or with a percent sign, works too.
+				$address = is_callable( $this->server_address ) ? (string) call_user_func( $this->server_address ) : (string) $this->server_address;
+
+				return '' === $address ? trim( str_replace( array( ' (%s)', '%s' ), '', $text ) ) : str_replace( '%s', $address, $text );
+			}
 			if ( '' !== $text ) {
 				return $text;
 			}
@@ -187,6 +217,8 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 				'error.wplc_http_error'               => __( 'The license server answered with an unexpected error.', 'premium-addon-starter' ),
 				'error.wplc_connection_failed'        => __( 'The license server could not be reached. Premium features keep working; the check is repeated automatically.', 'premium-addon-starter' ),
 				'error.wplc_blocked_by_firewall'      => __( 'The request was answered by a firewall or security service instead of the license server. Please ask your host to allow outgoing requests to the license server.', 'premium-addon-starter' ),
+				/* translators: %s: address of the license server as configured in the plugin, for example https://shop.example. */
+				'error.wplc_server_redirects'         => __( 'The address of the license server (%s) answers with a redirect to another address. This plugin does not follow redirects, so the license could not be checked. If the license server has moved, the new address has to be entered in this plugin: install the current version of the plugin or contact its vendor.', 'premium-addon-starter' ),
 				'error.wplc_response_invalid'         => __( 'The license server sent an answer this plugin cannot read.', 'premium-addon-starter' ),
 				'error.wplc_signature_invalid'        => __( 'The answer of the license server could not be verified and was ignored.', 'premium-addon-starter' ),
 				'error.wplc_server_signature_invalid' => __( 'The answer does not carry a valid signature of the license server and was ignored. Updating this plugin may solve this.', 'premium-addon-starter' ),
