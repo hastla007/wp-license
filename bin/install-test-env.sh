@@ -16,6 +16,8 @@
 # Environment (all optional, same meaning as in the WordPress installer script):
 #   WP_TESTS_DIR  test library target   (default: ${TMPDIR:-/tmp}/wordpress-tests-lib)
 #   WP_CORE_DIR   WordPress core target (default: ${TMPDIR:-/tmp}/wordpress)
+#   WPLC_INSTALLER_FILE      local copy of the pinned installer script (default: downloaded)
+#   WPLC_INSTALL_RETRY_WAIT  seconds to wait before the installer is run again (default: 10, then 20)
 #
 # Afterwards run:
 #   WP_TESTS_DIR=... WP_CORE_DIR=... WPLC_TEST_HPOS=1 composer test:integration
@@ -65,13 +67,54 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 echo "==> WordPress ${WP_VERSION} and the test library"
 # The pinned installer would otherwise compare itself with the unpinned main branch on every run.
 export WP_INSTALL_TESTS_SKIP_UPDATE_CHECK=true
-curl -fsSL --retry 3 "$INSTALLER_URL" -o "$WORK_DIR/install-wp-tests.sh"
-bash "$WORK_DIR/install-wp-tests.sh" "$DB_NAME" "$DB_USER" "$DB_PASS" "$DB_HOST" "$WP_VERSION" "$SKIP_DB_CREATE"
-
-if [ ! -f "$WP_TESTS_DIR/includes/bootstrap.php" ] || [ ! -f "$WP_CORE_DIR/wp-settings.php" ]; then
-	echo "WordPress or its test library was not installed into ${WP_CORE_DIR} / ${WP_TESTS_DIR}." >&2
-	exit 1
+if [ -n "${WPLC_INSTALLER_FILE:-}" ]; then
+	# A local copy of the pinned installer, for machines without access to raw.githubusercontent.com.
+	cp "$WPLC_INSTALLER_FILE" "$WORK_DIR/install-wp-tests.sh"
+else
+	curl -fsSL --retry 3 "$INSTALLER_URL" -o "$WORK_DIR/install-wp-tests.sh"
 fi
+
+# The installer fetches wp-tests-config-sample.php without checking the HTTP status. When the
+# server answers with an error page (CI run of 23 Nov 2026: "503 Backend.max_conn reached"), that
+# page becomes wp-tests-config.php and PHPUnit stops with "required constants are not defined"
+# before any test ran. So the result is checked here, and the installer is run again when the
+# configuration is not one.
+tests_config_is_valid() {
+	local config="$WP_TESTS_DIR/wp-tests-config.php"
+	[ -f "$config" ] || return 1
+	[ "$(head -c 5 "$config")" = "<?php" ] || return 1
+	local name
+	for name in WP_TESTS_DOMAIN WP_TESTS_EMAIL WP_TESTS_TITLE WP_PHP_BINARY DB_NAME; do
+		grep -q "define( *'${name}'" "$config" || return 1
+	done
+}
+
+INSTALL_ATTEMPTS=3
+attempt=1
+while :; do
+	installer_status=0
+	bash "$WORK_DIR/install-wp-tests.sh" "$DB_NAME" "$DB_USER" "$DB_PASS" "$DB_HOST" "$WP_VERSION" "$SKIP_DB_CREATE" || installer_status=$?
+	if [ "$installer_status" -eq 0 ] && tests_config_is_valid && [ -f "$WP_TESTS_DIR/includes/bootstrap.php" ] && [ -f "$WP_CORE_DIR/wp-settings.php" ]; then
+		break
+	fi
+	if [ "$attempt" -ge "$INSTALL_ATTEMPTS" ]; then
+		if [ -f "$WP_TESTS_DIR/wp-tests-config.php" ] && ! tests_config_is_valid; then
+			echo "wp-tests-config.php in ${WP_TESTS_DIR} is not a test configuration after ${attempt} attempts (the download answered with something else). Its first lines:" >&2
+			head -n 5 "$WP_TESTS_DIR/wp-tests-config.php" >&2
+		fi
+		echo "WordPress or its test library was not installed into ${WP_CORE_DIR} / ${WP_TESTS_DIR} (installer exit code ${installer_status})." >&2
+		exit 1
+	fi
+	echo "==> Attempt ${attempt} did not leave a usable test environment (installer exit code ${installer_status}); trying again" >&2
+	# The installer keeps a file that exists, also a broken one.
+	if ! tests_config_is_valid; then
+		rm -f "$WP_TESTS_DIR/wp-tests-config.php"
+	fi
+	# The database exists after the first attempt; the installer would stop to ask before replacing it.
+	SKIP_DB_CREATE=true
+	sleep "${WPLC_INSTALL_RETRY_WAIT:-$(( attempt * 10 ))}"
+	attempt=$(( attempt + 1 ))
+done
 
 echo "==> WooCommerce ${WC_VERSION}"
 PLUGINS_DIR="$WP_CORE_DIR/wp-content/plugins"
