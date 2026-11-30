@@ -47,7 +47,12 @@ final class SettingsCommand {
 	 * @return void
 	 */
 	public function list_( array $args, array $assoc_args ): void {
-		$rows = self::rows( (string) ( $assoc_args['group'] ?? '' ) );
+		$group = (string) ( $assoc_args['group'] ?? '' );
+		// Like "reset": a group that does not exist is an error, not an empty list.
+		if ( '' !== $group && ! in_array( $group, Registry::GROUPS, true ) ) {
+			\WP_CLI::error( 'Unknown group. Groups: ' . implode( ', ', Registry::GROUPS ) . '.' );
+		}
+		$rows = self::rows( $group );
 		\WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'key', 'group', 'value', 'default', 'effective', 'filter' ) );
 	}
 

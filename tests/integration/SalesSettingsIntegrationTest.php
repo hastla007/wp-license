@@ -82,6 +82,23 @@ final class SalesSettingsIntegrationTest extends WPLC_Integration_TestCase {
 
 	// ------------------------------------------------------------------ SET-LIC-07
 
+	/**
+	 * `wp wplc settings list --group=<group>` with a group that does not exist printed an empty table
+	 * and ended with success, while `reset --group` named the groups (real WP-CLI session, 30 Nov 2026).
+	 */
+	public function test_listing_an_unknown_group_on_the_command_line_is_an_error(): void {
+		if ( ! class_exists( 'WP_CLI' ) || ! class_exists( 'WPLC_Test_CLI_Stop' ) ) {
+			$this->markTestSkipped( 'Needs the WP-CLI stand-in of the integration suite (run the whole suite).' );
+		}
+		$message = '';
+		try {
+			( new SettingsCommand() )->list_( array(), array( 'group' => 'nope' ) );
+		} catch ( \Throwable $stop ) {
+			$message = $stop->getMessage();
+		}
+		$this->assertStringContainsString( 'Unknown group. Groups: updates, renewals,', $message );
+	}
+
 	/** SET-LIC-07: both settings of UEB-10/-11 travel through export, import and WP-CLI. */
 	public function test_suspended_period_and_largest_quantity_are_in_export_import_and_cli(): void {
 		$result = SettingsCommand::change( array( 'suspended_ends_after_days' => '400', 'max_quantity_per_line' => '25' ), 'settings_changed', 'Test.' );
