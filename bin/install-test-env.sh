@@ -101,6 +101,8 @@ while :; do
 		if [ -f "$WP_TESTS_DIR/wp-tests-config.php" ] && ! tests_config_is_valid; then
 			echo "wp-tests-config.php in ${WP_TESTS_DIR} is not a test configuration after ${attempt} attempts (the download answered with something else). Its first lines:" >&2
 			head -n 5 "$WP_TESTS_DIR/wp-tests-config.php" >&2
+			# An error page often ends without a line break; the next message starts on its own line.
+			echo >&2
 		fi
 		echo "WordPress or its test library was not installed into ${WP_CORE_DIR} / ${WP_TESTS_DIR} (installer exit code ${installer_status})." >&2
 		exit 1
