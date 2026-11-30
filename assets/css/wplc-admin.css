@@ -164,6 +164,18 @@
 	#woocommerce-product-data .wplc-entitlements ul {
 		columns: auto;
 	}
+
+	/* The hint about held-back entitlements gives up the label column as well: at 375 px it was 94 px wide. */
+	#woocommerce-product-data .wplc-held-back-entitlements,
+	.rtl #woocommerce-product-data .wplc-held-back-entitlements {
+		padding: 0 12px;
+		padding-inline: 12px;
+	}
+
+	#woocommerce-product-data .woocommerce_variation .wplc-held-back-entitlements {
+		padding: 0;
+		padding-inline: 0;
+	}
 }
 
 /*

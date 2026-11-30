@@ -122,6 +122,21 @@ final class BundledCatalogsTest extends TestCase {
 		$this->assertSame( CatalogStore::RESULT_UNCHANGED, CatalogStore::import_json( $json, CatalogStore::SOURCE_BUNDLED )['result'] );
 	}
 
+	/**
+	 * `wp wplc catalog sync --adopt=<keys>`: a key that no shipped file defines (a typing mistake) was
+	 * ignored without a word and the command said "Success" (found in a real WP-CLI session, 30 Nov 2026).
+	 */
+	public function test_product_keys_without_a_shipped_file_are_named(): void {
+		$this->ship( 'acme-pro', 'acme', array( 'pdf' => 'available' ) );
+		$this->ship( 'bolt-pro', 'bolt', array( 'sync' => 'available' ) );
+		file_put_contents( $this->directory . '/broken.json', '{"format":1,' );
+
+		$this->assertSame( array(), BundledCatalogs::without_shipped_file( array( 'acme-pro', 'bolt-pro' ), $this->directory ) );
+		$this->assertSame( array( 'acme-pr', 'broken' ), BundledCatalogs::without_shipped_file( array( 'acme-pr', 'bolt-pro', 'broken', 'acme-pr' ), $this->directory ) );
+		$this->assertSame( array(), BundledCatalogs::without_shipped_file( array(), $this->directory ) );
+		$this->assertSame( array( 'acme-pro' ), BundledCatalogs::without_shipped_file( array( 'acme-pro' ), $this->directory . '/missing' ) );
+	}
+
 	public function test_the_hash_follows_names_and_contents_and_an_invalid_file_is_reported(): void {
 		$this->assertSame( BundledCatalogs::NO_FILES, BundledCatalogs::hash( $this->directory ), 'An empty folder.' );
 		$this->assertSame( BundledCatalogs::NO_FILES, BundledCatalogs::hash( $this->directory . '/missing' ), 'No folder: the package for buyers of the server.' );

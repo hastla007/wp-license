@@ -35,6 +35,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * reads one autoloaded option and no file. A package without the folder (the package for buyers of
  * the server, PROD-13) records "no folder" and imports nothing. Every site of a network has its
  * own catalog and its own record.
+ *
+ * Several first requests after an update: one request per site imports at a time (a named database
+ * lock, claim()). A request that gets the lock reads the record again from the database, because
+ * its own copy was loaded with the autoloaded options when the request began and another request
+ * may have finished the import since; what that request recorded is kept, never written over.
  */
 final class BundledCatalogs {
 
@@ -103,7 +108,7 @@ final class BundledCatalogs {
 			}
 		} catch ( \Throwable $error ) {
 			// A catalog that cannot be refreshed must not take the admin down; the next day tries again.
-			self::remember( array( 'checked_at' => time() ) + $state );
+			self::remember( array( 'checked_at' => time() ) + self::state( true ) );
 			\WPLC\Maintenance\DailyRunner::record_failure( 'bundled_catalogs_sync', $error );
 		}
 	}
@@ -135,7 +140,7 @@ final class BundledCatalogs {
 		// Rule 4: the folder was last read by a newer server.
 		if ( '' !== $state['version'] && version_compare( $state['version'], $version, '>' ) ) {
 			$result['status'] = self::STATUS_DOWNGRADED;
-			self::remember( array( 'checked_at' => time() ) + $state );
+			self::remember( array( 'checked_at' => time() ) + self::state( true ) );
 			return $result;
 		}
 		if ( self::NO_FILES === $hash ) {
@@ -145,16 +150,17 @@ final class BundledCatalogs {
 					'version'    => $version,
 					'hash'       => $hash,
 					'checked_at' => time(),
-				) + $state
+				) + self::state( true )
 			);
 			return $result;
 		}
 		if ( $hash === $state['hash'] && ! $force && ! $adopt ) {
+			// Only the two fields change; what another request recorded meanwhile is kept.
 			self::remember(
 				array(
 					'version'    => $version,
 					'checked_at' => time(),
-				) + $state
+				) + self::state( true )
 			);
 			return $result;
 		}
@@ -164,6 +170,27 @@ final class BundledCatalogs {
 			return $result;
 		}
 		try {
+			// The record of this request was loaded with the autoloaded options when the request began.
+			// Another request may have imported the files since: read what the database holds now.
+			$state = self::state( true );
+			if ( '' !== $state['version'] && version_compare( $state['version'], $version, '>' ) ) {
+				$result['status'] = self::STATUS_DOWNGRADED;
+				return $result;
+			}
+			if ( $hash === $state['hash'] && ! $force && ! $adopt ) {
+				// The other request did the work; its record (`last`, the fingerprints) stays as it is.
+				if ( $state['version'] !== $version ) {
+					self::remember(
+						array(
+							'version'    => $version,
+							'checked_at' => time(),
+						) + $state
+					);
+				}
+				return $result;
+			}
+			// The catalog as well: not the copy this request may have read earlier.
+			CatalogStore::forget_stored();
 			$import = self::import_files( $directory, $state['products'], $adopt, $actor, true );
 			$result = array(
 				'status'   => $import['failed'] ? self::STATUS_FAILED : self::STATUS_SYNCED,
@@ -268,6 +295,34 @@ final class BundledCatalogs {
 	}
 
 	/**
+	 * The product keys among the given ones that no shipped file defines. `--adopt` with such a key
+	 * (a typing mistake, or a product this package does not ship) would otherwise do nothing and say
+	 * nothing.
+	 *
+	 * @param string[]    $product_keys Product keys.
+	 * @param string|null $directory    Folder; default: `catalogs/` of this plugin.
+	 * @return string[]
+	 */
+	public static function without_shipped_file( array $product_keys, ?string $directory = null ): array {
+		$shipped = array();
+		foreach ( self::files( $directory ) as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file shipped with the plugin.
+			$parsed = CatalogFile::parse( (string) file_get_contents( $file ) );
+			if ( $parsed['ok'] && is_array( $parsed['catalog'] ) ) {
+				$shipped[ (string) $parsed['catalog']['product_key'] ] = true;
+			}
+		}
+		$missing = array();
+		foreach ( $product_keys as $product_key ) {
+			if ( ! isset( $shipped[ (string) $product_key ] ) ) {
+				$missing[] = (string) $product_key;
+			}
+		}
+
+		return array_values( array_unique( $missing ) );
+	}
+
+	/**
 	 * SHA-256 over the names and contents of the shipped files.
 	 *
 	 * @param string|null $directory Folder; default: `catalogs/` of this plugin.
@@ -291,10 +346,26 @@ final class BundledCatalogs {
 	/**
 	 * What was read last.
 	 *
+	 * @param bool $fresh Read the record from the database, not from the options this request loaded
+	 *                    when it began (another request may have written it since).
 	 * @return array{version:string,hash:string,checked_at:int,products:array<string,string>,last:array<string,mixed>}
 	 */
-	public static function state(): array {
-		$stored   = function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : array();
+	public static function state( bool $fresh = false ): array {
+		$stored = function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : array();
+		if ( $fresh && function_exists( 'get_option' ) && self::has_database() ) {
+			global $wpdb;
+
+			$raw   = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s LIMIT 1', $wpdb->options, self::OPTION ) );
+			$in_db = is_string( $raw ) ? maybe_unserialize( $raw ) : array();
+			if ( $in_db !== $stored ) {
+				// The copy of this request is out of date. Drop it, or update_option() would compare the
+				// next write with it and could leave a changed row alone.
+				wp_cache_delete( 'alloptions', 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+				wp_cache_delete( self::OPTION, 'options' );
+				$stored = $in_db;
+			}
+		}
 		$stored   = is_array( $stored ) ? $stored : array();
 		$products = array();
 		foreach ( isset( $stored['products'] ) && is_array( $stored['products'] ) ? $stored['products'] : array() as $product_key => $fingerprint ) {
@@ -366,30 +437,52 @@ final class BundledCatalogs {
 	}
 
 	/**
-	 * One request per site imports at a time. The claim expires by itself after a minute.
+	 * One request per site imports at a time: a named lock of the database server, asked without
+	 * waiting. The database gives it to exactly one connection and takes it back when that
+	 * connection ends, so a request that died cannot block the import.
+	 *
+	 * (Until 30 Nov 2026 this was a row written with add_option(). That is not exclusive:
+	 * WordPress writes it with INSERT ... ON DUPLICATE KEY UPDATE, so a second request that had
+	 * looked for the row before the first one wrote it got "added" as well.)
 	 *
 	 * @return bool
 	 */
 	private static function claim(): bool {
-		if ( ! function_exists( 'add_option' ) ) {
+		if ( ! function_exists( 'get_option' ) || ! self::has_database() ) {
 			return true;
 		}
-		$name  = self::OPTION . '_claim';
-		$since = (int) get_option( $name, 0 );
-		if ( $since > 0 && time() - $since > MINUTE_IN_SECONDS ) {
-			delete_option( $name );
-		}
+		global $wpdb;
 
-		// add_option() is one INSERT: of two requests only one gets the row.
-		return (bool) add_option( $name, (string) time(), '', false );
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::lock_name() ) );
 	}
 
 	/**
 	 * @return void
 	 */
 	private static function release(): void {
-		if ( function_exists( 'delete_option' ) ) {
-			delete_option( self::OPTION . '_claim' );
+		if ( ! function_exists( 'get_option' ) || ! self::has_database() ) {
+			return;
 		}
+		global $wpdb;
+
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
+	}
+
+	/**
+	 * Name of the lock: locks are global to the database server, so the name carries the site.
+	 *
+	 * @return string
+	 */
+	public static function lock_name(): string {
+		return 'wplc_' . substr( hash( 'sha256', Schema::lock_scope() . '|bundled-catalogs' ), 0, 48 );
+	}
+
+	/**
+	 * Unit tests and command line tools run without a database.
+	 *
+	 * @return bool
+	 */
+	private static function has_database(): bool {
+		return isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) && method_exists( $GLOBALS['wpdb'], 'prepare' ) && method_exists( $GLOBALS['wpdb'], 'get_var' ) && isset( $GLOBALS['wpdb']->options );
 	}
 }

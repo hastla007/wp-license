@@ -588,6 +588,131 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 	}
 
 	/**
+	 * Several first requests after an update (found in a parallel run on a real site, 30 Nov 2026):
+	 * one request imports, and a request that arrives while it works does nothing. The lock is a named
+	 * lock of the database server; the row written with add_option() before was not exclusive.
+	 */
+	public function test_a_request_leaves_the_shipped_files_to_the_request_that_holds_the_lock(): void {
+		global $wpdb;
+		$this->import_older_shipped_file( 'voucher-captain-pro', array( 'voucher.white_label' => 'available' ) );
+		$this->shipped_files_read_by_an_earlier_version();
+		$record  = get_option( BundledCatalogs::OPTION );
+		$catalog = get_option( CatalogStore::OPTION );
+		$audit   = count( $this->audit_of( 'catalog_file_imported', 'voucher-captain-pro' ) );
+
+		// A second connection is the other request, in the middle of its import.
+		$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$this->assertSame( '1', (string) $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', BundledCatalogs::lock_name() ) ) );
+		try {
+			$sync = BundledCatalogs::sync();
+			$this->assertSame( BundledCatalogs::STATUS_BUSY, $sync['status'] );
+			$this->assertSame( array(), $sync['imported'] );
+			BundledCatalogs::maybe_sync();
+			$this->assertSame( BundledCatalogs::STATUS_BUSY, BundledCatalogs::sync( null, array( 'voucher-captain-pro' ), 1, true )['status'], 'Also the command line and the button wait their turn.' );
+		} finally {
+			$other->get_var( $other->prepare( 'SELECT RELEASE_LOCK(%s)', BundledCatalogs::lock_name() ) );
+			$other->close();
+		}
+		$this->assertSame( $catalog, get_option( CatalogStore::OPTION ), 'Nothing is imported next to the request that holds the lock.' );
+		$this->assertSame( $record, get_option( BundledCatalogs::OPTION ), 'The record is not touched either.' );
+		$this->assertCount( $audit, $this->audit_of( 'catalog_file_imported', 'voucher-captain-pro' ) );
+
+		// The lock is free again: the import runs, and gives the lock back.
+		$sync = BundledCatalogs::sync();
+		$this->assertSame( array( BundledCatalogs::STATUS_SYNCED, array( 'voucher-captain-pro' ) ), array( $sync['status'], $sync['imported'] ) );
+		$this->assertSame( '1', (string) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', BundledCatalogs::lock_name() ) ) );
+		$this->assertFalse( get_option( BundledCatalogs::OPTION . '_claim' ), 'No claim row is written any more.' );
+	}
+
+	/**
+	 * The record is an autoloaded option: a request holds the copy it loaded when it began. A request
+	 * that reaches the import after another one finished it must not import again and must not write
+	 * its old copy over what the other request recorded (the screen then named the wrong "last change").
+	 */
+	public function test_a_request_with_an_old_copy_of_the_record_keeps_what_another_request_recorded(): void {
+		global $wpdb;
+		$this->import_older_shipped_file( 'voucher-captain-pro', array( 'voucher.white_label' => 'available' ) );
+		$this->shipped_files_read_by_an_earlier_version();
+		$this->assertSame( '0.1.0', BundledCatalogs::state()['version'] );
+
+		// Another request imports the files now: its writes reach the database, not the copies of this request.
+		$voucher                 = CatalogFile::parse( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/voucher-captain-pro.json' ) )['catalog'];
+		$voucher['source']       = CatalogStore::SOURCE_BUNDLED;
+		$voucher['imported_at']  = gmdate( 'Y-m-d H:i:s' );
+		$voucher['fingerprint']  = CatalogFile::fingerprint( $voucher );
+		$stored                  = get_option( CatalogStore::OPTION );
+		$stored['products']['voucher-captain-pro'] = $voucher;
+		$theirs = array(
+			'version'    => WPLC_VERSION,
+			'hash'       => BundledCatalogs::hash(),
+			'checked_at' => time(),
+			'products'   => array( 'voucher-captain-pro' => $voucher['fingerprint'] ),
+			'last'       => array(
+				'time'     => time(),
+				'version'  => WPLC_VERSION,
+				'imported' => array( 'voucher-captain-pro' ),
+				'failed'   => array(),
+			),
+		);
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $stored ) ), array( 'option_name' => CatalogStore::OPTION ) );
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $theirs ) ), array( 'option_name' => BundledCatalogs::OPTION ) );
+		$this->assertSame( '0.1.0', BundledCatalogs::state()['version'], 'This request still holds its old copy.' );
+		$audit = count( $this->audit_of( 'catalog_file_imported', 'voucher-captain-pro' ) );
+
+		BundledCatalogs::maybe_sync();
+
+		$this->assertCount( $audit, $this->audit_of( 'catalog_file_imported', 'voucher-captain-pro' ), 'Nothing is imported a second time.' );
+		$this->assertSame( $theirs, maybe_unserialize( $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, BundledCatalogs::OPTION ) ) ), 'The record of the other request stays as it is.' );
+		$this->assertSame( array( 'voucher-captain-pro' ), BundledCatalogs::state()['last']['imported'] );
+
+		// The daily comparison of a request with an old copy changes two fields and keeps the rest.
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( array( 'checked_at' => time() - 2 * DAY_IN_SECONDS ) + $theirs ) ), array( 'option_name' => BundledCatalogs::OPTION ) );
+		wp_cache_delete( 'alloptions', 'options' );
+		$this->assertSame( array( 'voucher-captain-pro' ), BundledCatalogs::state()['last']['imported'] );
+		$newer = array( 'last' => array( 'time' => time(), 'version' => WPLC_VERSION, 'imported' => array( 'pass-captain-pro' ), 'failed' => array() ) ) + $theirs;
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( array( 'checked_at' => time() - 2 * DAY_IN_SECONDS ) + $newer ) ), array( 'option_name' => BundledCatalogs::OPTION ) );
+		BundledCatalogs::maybe_sync();
+		$this->assertSame( array( 'pass-captain-pro' ), BundledCatalogs::state( true )['last']['imported'] );
+		$this->assertGreaterThan( time() - 60, BundledCatalogs::state( true )['checked_at'] );
+	}
+
+	/**
+	 * An import replaces one product in the option that holds the whole catalog. It starts from the
+	 * catalog in the database, not from the copy the request read before: otherwise it takes out what
+	 * another request imported in between.
+	 */
+	public function test_an_import_keeps_what_another_request_imported_since_this_one_read_the_catalog(): void {
+		global $wpdb;
+		$this->assertNull( CatalogStore::get( 'acme-forms-pro' ) );
+		$before = get_option( CatalogStore::OPTION );
+
+		// Another request imports the product "other-pro".
+		$other                = CatalogFile::parse( (string) wp_json_encode( array( 'product_key' => 'other-pro', 'prefix' => 'other', 'name' => 'Other Pro' ) + $this->acme( array() ) ) )['catalog'];
+		$other['source']      = CatalogStore::SOURCE_ADMIN;
+		$other['imported_at'] = gmdate( 'Y-m-d H:i:s' );
+		$other['fingerprint'] = CatalogFile::fingerprint( $other );
+		$theirs               = $before;
+		$theirs['products']['other-pro'] = $other;
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $theirs ) ), array( 'option_name' => CatalogStore::OPTION ) );
+
+		$this->assertTrue( CatalogStore::import_json( (string) wp_json_encode( $this->acme( array() ) ), CatalogStore::SOURCE_CLI, 1 )['ok'] );
+		$in_database = maybe_unserialize( $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, CatalogStore::OPTION ) ) );
+		$this->assertArrayHasKey( 'acme-forms-pro', $in_database['products'] );
+		$this->assertArrayHasKey( 'other-pro', $in_database['products'], 'The product of the other request is still there.' );
+
+		// Removing a product starts from the database as well.
+		unset( $theirs['products']['other-pro'] );
+		$theirs['products']['third-pro'] = array( 'product_key' => 'third-pro', 'prefix' => 'third' ) + $other;
+		$theirs['products']['acme-forms-pro'] = $in_database['products']['acme-forms-pro'];
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $theirs ) ), array( 'option_name' => CatalogStore::OPTION ) );
+		$this->assertTrue( CatalogStore::remove( 'acme-forms-pro', 1 ) );
+		$in_database = maybe_unserialize( $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, CatalogStore::OPTION ) ) );
+		$this->assertArrayHasKey( 'third-pro', $in_database['products'] );
+		$this->assertArrayNotHasKey( 'other-pro', $in_database['products'] );
+		$this->assertArrayNotHasKey( 'acme-forms-pro', $in_database['products'] );
+	}
+
+	/**
 	 * K2 for an import by hand: the admin screen and the command line name plans and keys for keys that
 	 * left the catalog and for keys that are held back, also in a dry run, and write the audit entries.
 	 */

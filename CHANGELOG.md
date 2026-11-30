@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Fixed (30 Nov 2026: check of the four slices of that day on a real site)
+
+Found by running what the builders of pull requests 62 to 65 could not run: a real site (WordPress 7.1.5, WooCommerce 11.3.0, PHP 8.5.13, MariaDB 12.3.3) updated from the package of `ea395a14`, WP-CLI sessions, parallel requests, Chromium. Evidence per point in `docs/TODO.md` ("Nachprüfung auf einer echten Website").
+
+- Shipped catalog files, several first requests after an update (PROD-14): the import was guarded by a row written with `add_option()`. That is not exclusive (WordPress writes it with `INSERT … ON DUPLICATE KEY UPDATE`), so two requests could both import: with the timing widened, two real requests wrote `catalog_file_imported` twice for one product. And a request that reached the import after another one had finished it worked with the record it had loaded when it began (the record is an autoloaded option) and wrote that old copy back: in 37 of 40 parallel runs of an update the screen "License catalog files" afterwards named the previous import under "Last change". The catalog itself was right in every run. Now one request per site imports under a named lock of the database (`GET_LOCK`, asked without waiting), reads the record again once it has the lock, and leaves it alone when another request did the work. The row `wplc_bundled_catalogs_claim` is no longer written.
+- Every catalog import (shipped files, upload, command line, release package) and `wp wplc catalog remove` start from the catalog in the database, not from the copy the request read earlier. An import that ran next to another one could take out the product the other one had just imported.
+- `wp wplc catalog sync --adopt=<keys>` stops with an error when no shipped file defines one of the keys. A mistyped key was ignored and the command ended with "Success". When another request is importing right now, the command prints a warning instead of "Success".
+- `wp wplc settings list --group=<group>` with a group that does not exist is an error that names the groups (as `reset --group` already did), not an empty table.
+- Product editor, narrow screens: the hint "Held back, not available yet" kept the label column of 162 px below 500 px width and was 94 px wide at 375 px. It now uses the full width there, like the checklist above it.
+- `bin/install-test-env.sh`: the first lines of a wrong `wp-tests-config.php` end with a line break, so the next message starts on its own line.
+- One new text (the error of `--adopt`), translated to German (informal and formal). No schema step, no change to the REST API or the client library.
+
 ### Changed (30 Nov 2026: deprecation period of the hook contract; suite spec 1.0.0, R-3.7)
 
 - Documentation only: an action of the hook contract that is deprecated stays for at least two MINOR versions **and** at least six months, whichever ends later, and keeps firing through `do_action_deprecated()` (`docs/EXTENSION-POINTS.md`). The pattern `<PREFIX>_CONTRACT_VERSION` stays; `WPLC_CONTRACT_VERSION` is unchanged (1.0.0). No code change.

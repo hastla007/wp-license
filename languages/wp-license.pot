@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:45:46+00:00\n"
+"POT-Creation-Date: 2026-11-30T15:56:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-license\n"
@@ -6749,7 +6749,7 @@ msgid "--environment must be \"production\", \"staging\" or \"development\"."
 msgstr ""
 
 #: src/CLI/CatalogCommand.php:68
-#: src/CLI/CatalogCommand.php:102
+#: src/CLI/CatalogCommand.php:113
 msgid "At least one catalog file was not imported."
 msgstr ""
 
@@ -6761,14 +6761,20 @@ msgstr ""
 msgid "Catalog files imported."
 msgstr ""
 
+#. translators: %s: comma-separated product keys.
+#: src/CLI/CatalogCommand.php:101
+#, php-format
+msgid "No shipped catalog file defines: %s. Nothing was changed."
+msgstr ""
+
 #. translators: %s: product key.
-#: src/CLI/CatalogCommand.php:203
+#: src/CLI/CatalogCommand.php:214
 #, php-format
 msgid "Remove product %s from the catalog?"
 msgstr ""
 
 #. translators: 1: product key, 2: result (created, updated, unchanged), 3: number of added keys, 4: number of removed keys, 5: number of changed keys.
-#: src/CLI/CatalogCommand.php:247
+#: src/CLI/CatalogCommand.php:258
 #, php-format
 msgid "valid; product %1$s would be %2$s (%3$d added, %4$d removed, %5$d changed)."
 msgstr ""

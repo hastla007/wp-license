@@ -94,7 +94,18 @@ final class CatalogCommand {
 	 */
 	public function sync( array $args, array $assoc_args ): void {
 		$adopt = array_values( array_filter( array_map( 'trim', explode( ',', (string) ( $assoc_args['adopt'] ?? '' ) ) ) ) );
-		$sync  = BundledCatalogs::sync( null, $adopt, (int) get_current_user_id(), true );
+		// A key that no shipped file defines would be ignored without a word: stop before anything is read.
+		$unknown = BundledCatalogs::NO_FILES === BundledCatalogs::hash() ? array() : BundledCatalogs::without_shipped_file( $adopt );
+		if ( $unknown ) {
+			/* translators: %s: comma-separated product keys. */
+			\WP_CLI::error( sprintf( __( 'No shipped catalog file defines: %s. Nothing was changed.', 'wp-license' ), implode( ', ', $unknown ) ) );
+		}
+		$sync = BundledCatalogs::sync( null, $adopt, (int) get_current_user_id(), true );
+		if ( BundledCatalogs::STATUS_BUSY === $sync['status'] ) {
+			// Nothing was read: not a success message.
+			\WP_CLI::warning( implode( ' ', CatalogFileAdmin::bundled_lines( $sync ) ) );
+			return;
+		}
 		foreach ( CatalogFileAdmin::bundled_lines( $sync ) as $line ) {
 			\WP_CLI::log( $line );
 		}
