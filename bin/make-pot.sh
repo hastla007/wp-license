@@ -33,10 +33,10 @@ version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:
 "${wp_cli[@]}" --allow-root i18n make-pot . languages/wp-license.pot \
 	--slug=wp-license \
 	--domain=wp-license \
-	--package-name="WP License Captain" \
+	--package-name="License Captain" \
 	--include=src,templates,wp-license.php,assets/js \
 	--exclude=vendor,tests,tools,docs,bin,build,dist,examples,.github,.claude \
-	--headers="{\"Project-Id-Version\":\"WP License Captain ${version}\",\"Report-Msgid-Bugs-To\":\"\",\"Last-Translator\":\"\",\"Language-Team\":\"\"}"
+	--headers="{\"Project-Id-Version\":\"License Captain ${version}\",\"Report-Msgid-Bugs-To\":\"\",\"Last-Translator\":\"\",\"Language-Team\":\"\"}"
 
 # Merge new/changed strings into the translations (marks changed ones fuzzy).
 "${wp_cli[@]}" --allow-root i18n update-po languages/wp-license.pot languages/
@@ -46,7 +46,7 @@ pot_date="$(sed -n 's/^"POT-Creation-Date: \(.*\)\\n"$/\1/p' languages/wp-licens
 for po in languages/*.po; do
 	[ -e "$po" ] || continue
 	sed -i \
-		-e "s/^\"Project-Id-Version: .*\\\\n\"\$/\"Project-Id-Version: WP License Captain ${version}\\\\n\"/" \
+		-e "s/^\"Project-Id-Version: .*\\\\n\"\$/\"Project-Id-Version: License Captain ${version}\\\\n\"/" \
 		-e "s/^\"POT-Creation-Date: .*\\\\n\"\$/\"POT-Creation-Date: ${pot_date}\\\\n\"/" \
 		"$po"
 done

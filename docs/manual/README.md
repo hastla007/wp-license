@@ -1,6 +1,6 @@
-# WP License Captain – Vendor manual
+# License Captain – Vendor manual
 
-This manual is for software vendors who run WP License Captain to sell licenses for their own premium WordPress plugins, deliver updates to licensed sites and renew licenses. It ships with the plugin (folder `docs/manual/` of the plugin ZIP) and describes the version it ships with.
+This manual is for software vendors who run License Captain to sell licenses for their own premium WordPress plugins, deliver updates to licensed sites and renew licenses. It ships with the plugin (folder `docs/manual/` of the plugin ZIP) and describes the version it ships with.
 
 > **Language.** This is the English edition. A German edition will follow.
 
@@ -27,7 +27,7 @@ Throughout the manual the examples use an invented vendor, **Acme Plugins**, tha
 
 ## The first hour, in short
 
-1. Install WooCommerce and WP License Captain on a staging copy of your shop ([chapter 2](02-installation-and-keys.md)).
+1. Install WooCommerce and License Captain on a staging copy of your shop ([chapter 2](02-installation-and-keys.md)).
 2. **Secrets:** put the secret constants into `wp-config.php` before the first license is issued.
 3. **Public key:** generate the response signing key with `wp wplc signing-key --generate`, put it into `wp-config.php` as `WPLC_RESPONSE_SIGNING_KEY`, print the public key with `wp wplc signing-key --field=public_key` and pin it in your add-on ([chapter 6](06-client-integration.md)).
 4. **Catalog file:** add `wplc-catalog.json` to your add-on and import it ([chapter 3](03-catalog-files.md)).

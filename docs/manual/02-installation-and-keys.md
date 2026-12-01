@@ -99,7 +99,7 @@ wp wplc signing-key --field=public_key
 | `WPLC_RATE_LIMIT_KEY` | Key of the HMAC that hashes rate-limit buckets. Optional; derived from the WordPress auth salt otherwise. Changing it only resets the running buckets. |
 | `WPLC_PAUSE_BILLING` | `true` pauses all charges, expiries and reminder emails (staging copies, restores); `false` lets a non-production site bill test cards (chapter 9). |
 | `WPLC_DISABLE_UPDATE_CHECK` | `true` switches off the plugin's check for new versions of itself (chapter 12). |
-| `WPLC_VENDOR_SERVER_URL`, `WPLC_VENDOR_PRODUCT_KEY`, `WPLC_VENDOR_PUBLIC_KEYS`, `WPLC_VENDOR_ACCOUNT_URL` | Optional: lets this plugin receive its own updates from the license server of the vendor you bought it from (chapter 12). |
+| `WPLC_VENDOR_SERVER_URL`, `WPLC_VENDOR_PRODUCT_KEY`, `WPLC_VENDOR_PUBLIC_KEYS`, `WPLC_VENDOR_ACCOUNT_URL` | Optional: lets this plugin receive its own updates from the license server of the vendor you bought it from (chapter 12). The product key defaults to `license-captain-server`. |
 | `WPLC_DEBUG` | `true` writes additional debug messages to the WooCommerce log (source `wp-license`). |
 | `WPLC_REMOVE_ALL_DATA` | `true` before deleting the plugin removes its tables and options as well (chapter 12). |
 

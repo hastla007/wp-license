@@ -14,8 +14,10 @@
  *   with --forbid-catalogs (the package for buyers of the server, bin/build-zip.sh --without-catalogs)
  *   no entry under catalogs/ at all;
  * - everything lies in the one top-level folder wp-license/;
- * - no development files (tests, tools, bin, dotfiles, Composer, PHPUnit, PHPStan, PHPCS, README.md,
- *   CHANGELOG.md of the repository);
+ * - no development files (tests, tools, bin, packaging, dotfiles, Composer, PHPUnit, PHPStan, PHPCS,
+ *   README.md, CHANGELOG.md of the repository);
+ * - not the catalog file of the server itself (packaging/server-product/license-captain-server.json,
+ *   PROD-07): it belongs to the shop that sells the server, never to a buyer's installation;
  * - no internal document: below docs/ only the manual and the schema are allowed, and a file named
  *   like an internal document (to-do list, launch evidence, release readiness, plans, reviews,
  *   audits) is refused anywhere in the package.
@@ -82,7 +84,11 @@ if ( ! function_exists( 'wplc_zip_contents_problems' ) ) {
 				$problems[] = 'The ZIP contains an entry outside the wp-license/ folder: ' . $entry;
 				continue;
 			}
-			if ( preg_match( '#^wp-license/(tests|tools|bin)/|/\.[^/]+(/|$)|^wp-license/(composer\.(json|lock)|phpunit[^/]*|phpstan[^/]*|phpcs[^/]*|README\.md|CHANGELOG\.md)$#', $entry ) ) {
+			if ( preg_match( '#(^|/)license-captain-server\.json$#i', $entry ) ) {
+				$problems[] = 'The ZIP contains the catalog file of the server product, which belongs to the shop that sells the server only: ' . $entry;
+				continue;
+			}
+			if ( preg_match( '#^wp-license/(tests|tools|bin|packaging)/|/\.[^/]+(/|$)|^wp-license/(composer\.(json|lock)|phpunit[^/]*|phpstan[^/]*|phpcs[^/]*|README\.md|CHANGELOG\.md)$#', $entry ) ) {
 				$problems[] = 'The ZIP contains a development file: ' . $entry;
 				continue;
 			}

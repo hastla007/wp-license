@@ -120,6 +120,24 @@ Support is the plan attribute `support.level` (`standard` or `priority`) and not
 
 Plan keys and product keys are assigned in the product editor or by the catalog CSV ([CATALOG-CSV.md](CATALOG-CSV.md)). The server does not enforce the three plan keys: a shop can name plans differently, and a custom key is only a label. Clients must authorize by entitlement key, never by plan key.
 
+## License Captain as a product (PROD-07, INH-10)
+
+The license server itself is sold in the owner's shop (owner decisions of 25 Nov 2026, recorded in [TODO.md](TODO.md), section 14): name **License Captain** (PROD-05), product key **`license-captain-server`** (INH-07). It is the same plugin as every buyer gets; there is one edition (E-01).
+
+| Plan key | Name | Live shops (`sites.live_limit`) | Price per year |
+|---|---|---:|---:|
+| `single` | Single | 1 | 199 EUR |
+| `business` | Business | 5 | 399 EUR |
+| `agency` | Agency | 25 | 799 EUR |
+
+- **Prices** are net, plus VAT (as for all products since 16 Nov 2026). Billing interval: one year (E-03).
+- **Plan keys** are the three keys of [Plans and entitlements](#plans-and-entitlements) with the same site limits, so the server product needs no model of its own; the owner named prices and shop counts, no other plan names, so the names stay Single, Business and Agency. `support.level` follows the same model (`standard`, `standard`, `priority`) until the owner decides otherwise.
+- **What counts as a site:** one live installation of the server, i.e. one shop, is one live site of the license; each live shop may run one staging copy free of charge (E-02; global setting "Staging sites per live site", default `1`, or "Rules of this plan" on the product).
+- **No entitlements.** Every plan contains the whole server; the license of the server gates updates and support only, never a function (PROD-06/INH-06). The catalog file therefore lists no entitlement key.
+- **After expiry** the server keeps working unchanged; only updates and support end. This is the built rule of the server's own update path (INH-06): nothing in the server asks its own license (`SelfLicenseIntegrationTest::test_the_shop_works_fully_without_a_valid_own_license`), and the license screen says "the license has expired. The plugin keeps working with all its functions; updates and support are no longer available" (`SelfLicense::texts()`, `notice.expired`).
+- **Catalog file:** `packaging/server-product/license-captain-server.json` (format [CATALOG-FILE.md](CATALOG-FILE.md); product key, prefix `license_captain`, no entitlements, the three plan names in English and both German forms). Prices are not part of a catalog file; they are set on the WooCommerce products. The file is for the owner's shop only: it does not lie under `catalogs/`, so schema step 24 never imports it into a buyer's installation, and `bin/build-zip.sh` does not copy `packaging/`; `bin/check-zip-contents.php` refuses `packaging/` and any `license-captain-server.json` in a package (`ServerProductCatalogTest`, `ReleasePackageTest::test_no_package_carries_the_catalog_file_of_the_server_product`). The owner imports it by hand: `wp wplc catalog import packaging/server-product/license-captain-server.json` (or WooCommerce → License catalog files).
+- **In the owner's shop**, three WooCommerce products (or one variable product) with product key `license-captain-server`, plan keys `single`/`business`/`agency`, live site limit 1/5/25, interval one year, and the prices above. The sold copies ask that shop for updates once its address and public key are known (INH-08, INH-09; [PRODUCTION-OPERATIONS.md](PRODUCTION-OPERATIONS.md), "Updates of the plugin from a license server").
+
 ## Planned, not deliverable yet
 
 These keys are reserved for functions that are planned but that no released add-on checks. They are **not** offered in the product editor and not shown in the pricing table (status `planned` in the catalog file, `EntitlementCatalog::planned()`), so that a shop does not sell what does not exist. A shop that ships such a function itself can offer them with `add_filter( 'wplc_offer_planned_entitlements', '__return_true' );`.

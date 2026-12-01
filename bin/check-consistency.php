@@ -314,7 +314,7 @@ if ( ! function_exists( 'wplc_consistency_tasks' ) ) {
 		}
 		$pot     = wplc_consistency_parse_po( (string) file_get_contents( $pot_file ) );
 		$version = 1 === preg_match( '/^\s*\*\s*Version:\s*(\S+)/m', wplc_consistency_read( $root . '/wp-license.php' ), $match ) ? $match[1] : '';
-		if ( '' === $version || false === strpos( $pot['header'], 'Project-Id-Version: WP License Captain ' . $version . '\n' ) ) {
+		if ( '' === $version || false === strpos( $pot['header'], 'Project-Id-Version: License Captain ' . $version . '\n' ) ) {
 			$problems[] = "languages/wp-license.pot: the header does not carry the plugin version {$version}; run bin/make-pot.sh.";
 		}
 		$files = (array) glob( $root . '/languages/*.po' );
@@ -348,7 +348,7 @@ if ( ! function_exists( 'wplc_consistency_tasks' ) ) {
 			if ( 0 !== $empty || 0 !== $fuzzy || 0 !== $po['obsolete'] ) {
 				$problems[] = "{$name}: {$empty} untranslated, {$fuzzy} fuzzy and {$po['obsolete']} obsolete entries.";
 			}
-			if ( false === strpos( $po['header'], 'Project-Id-Version: WP License Captain ' . $version . '\n' ) ) {
+			if ( false === strpos( $po['header'], 'Project-Id-Version: License Captain ' . $version . '\n' ) ) {
 				$problems[] = "{$name}: the header does not carry the plugin version {$version}; run bin/make-pot.sh.";
 			}
 			if ( ! is_file( substr( $file, 0, -3 ) . '.mo' ) ) {

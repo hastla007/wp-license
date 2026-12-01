@@ -1,21 +1,20 @@
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: WP License Captain 0.2.0\n"
+"Project-Id-Version: License Captain 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01T09:57:47+00:00\n"
+"PO-Revision-Date: 2026-12-01 09:58+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
+"Language: de_DE_formal\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T17:26:39+00:00\n"
-"PO-Revision-Date: 2026-11-24 08:35+0000\n"
-"Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: wp-license\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
-#. Plugin Name of the plugin
-#: wp-license.php
 #: src/Admin/LicenseAdmin.php:92
 #: src/Admin/LicenseAdmin.php:101
 #: src/Compatibility/Requirements.php:244
@@ -9475,88 +9474,88 @@ msgstr "Lizenzprüfung und Updates"
 msgid "%1$s checks its license and looks for updates at %2$s. When the license is activated, once a day and when an update is checked or downloaded, this site sends: its address (URL), an installation ID created by this site, the product key of the plugin, the type of environment (live, staging or development site), the license key (once, on activation), for a staging site the installation ID of its live site, and the versions of the plugin, of the base plugin, of WordPress and of PHP. The license server sees the IP address of this web server. No data about visitors or customers of this site is sent. Legal basis: our legitimate interest in the use of licensed software and in security updates (Art. 6(1)(f) GDPR)."
 msgstr "%1$s prüft seine Lizenz und sucht nach Updates bei %2$s. Bei der Aktivierung der Lizenz, einmal täglich und beim Prüfen oder Herunterladen eines Updates sendet diese Website: ihre Adresse (URL), eine von dieser Website erzeugte Installations-ID, den Produktschlüssel des Plugins, die Art der Umgebung (Live-, Staging- oder Entwicklungswebsite), den Lizenzschlüssel (einmalig bei der Aktivierung), bei einer Staging-Website die Installations-ID ihrer Live-Website sowie die Versionen des Plugins, des Basis-Plugins, von WordPress und von PHP. Der Lizenzserver sieht die IP-Adresse dieses Webservers. Es werden keine Daten über Besucher oder Kunden dieser Website gesendet. Rechtsgrundlage: unser berechtigtes Interesse an der Nutzung lizenzierter Software und an Sicherheitsupdates (Art. 6 Abs. 1 lit. f DSGVO)."
 
-#: src/Infrastructure/SelfLicense.php:193
+#: src/Infrastructure/SelfLicense.php:214
 msgid "The license server could not be reached. The plugin keeps working; the check is repeated automatically."
 msgstr "Der Lizenzserver ist nicht erreichbar. Das Plugin arbeitet weiter; die Prüfung wird automatisch wiederholt."
 
-#: src/Infrastructure/SelfLicense.php:194
+#: src/Infrastructure/SelfLicense.php:215
 msgid "This web server cannot check the signature of the license server (the PHP sodium functions are missing). Updates stay off until PHP provides them; the plugin keeps working."
 msgstr "Dieser Webserver kann die Signatur des Lizenzservers nicht prüfen (die PHP-Funktionen von sodium fehlen). Updates bleiben ausgeschaltet, bis PHP sie bereitstellt; das Plugin arbeitet weiter."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:196
+#: src/Infrastructure/SelfLicense.php:217
 #, php-format
 msgid "%s: enter your license key to receive updates and support."
 msgstr "%s: Geben Sie Ihren Lizenzschlüssel ein, um Updates und Support zu erhalten."
 
 #. translators: 1: name of the plugin, 2: date.
-#: src/Infrastructure/SelfLicense.php:198
+#: src/Infrastructure/SelfLicense.php:219
 #, php-format
 msgid "%1$s: the renewal payment is overdue. Updates and support stay available until %2$s."
 msgstr "%1$s: Die Zahlung für die Verlängerung ist überfällig. Updates und Support bleiben bis %2$s verfügbar."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:200
+#: src/Infrastructure/SelfLicense.php:221
 #, php-format
 msgid "%s: the license has expired. The plugin keeps working with all its functions; updates and support are no longer available."
 msgstr "%s: Die Lizenz ist abgelaufen. Das Plugin arbeitet mit allen Funktionen weiter; Updates und Support gibt es nicht mehr."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:202
+#: src/Infrastructure/SelfLicense.php:223
 #, php-format
 msgid "%s: the license has been revoked. The plugin keeps working; updates and support are no longer available."
 msgstr "%s: Die Lizenz wurde widerrufen. Das Plugin arbeitet weiter; Updates und Support gibt es nicht mehr."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:204
+#: src/Infrastructure/SelfLicense.php:225
 #, php-format
 msgid "%s: the license is not active. The plugin keeps working; updates and support are not available."
 msgstr "%s: Die Lizenz ist nicht aktiv. Das Plugin arbeitet weiter; Updates und Support gibt es nicht."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:206
+#: src/Infrastructure/SelfLicense.php:227
 #, php-format
 msgid "%s: the license could not be verified for too long. The plugin keeps working; updates are not available until the license server can be reached again."
 msgstr "%s: Die Lizenz konnte zu lange nicht geprüft werden. Das Plugin arbeitet weiter; Updates gibt es erst wieder, wenn der Lizenzserver erreichbar ist."
 
 #. translators: %s: name of the plugin.
-#: src/Infrastructure/SelfLicense.php:208
+#: src/Infrastructure/SelfLicense.php:229
 #, php-format
 msgid "%s: the clock of this site is ahead, or the offline period has expired. The plugin keeps working; updates are not available until the license server confirms the license again. Please check the date and time of the web server."
 msgstr "%s: Die Uhr dieser Website geht vor, oder die Offline-Frist ist abgelaufen. Das Plugin arbeitet weiter; Updates gibt es erst wieder, wenn der Lizenzserver die Lizenz bestätigt. Bitte prüfen Sie Datum und Uhrzeit des Webservers."
 
 #. translators: 1: name of the plugin, 2: date.
-#: src/Infrastructure/SelfLicense.php:210
+#: src/Infrastructure/SelfLicense.php:231
 #, php-format
 msgid "%1$s: the license server cannot be reached. Updates stay available until %2$s; the check is repeated automatically."
 msgstr "%1$s: Der Lizenzserver ist nicht erreichbar. Updates bleiben bis %2$s verfügbar; die Prüfung wird automatisch wiederholt."
 
-#: src/Infrastructure/SelfLicense.php:211
+#: src/Infrastructure/SelfLicense.php:232
 msgid "Updates and support until"
 msgstr "Updates und Support bis"
 
-#: src/Infrastructure/SelfLicense.php:212
+#: src/Infrastructure/SelfLicense.php:233
 msgid "I confirm that this site gives up its license. The plugin keeps working; it receives no updates until the license key is entered again."
 msgstr "Ich bestätige, dass diese Website ihre Lizenz abgibt. Das Plugin arbeitet weiter; Updates erhält es erst wieder, wenn der Lizenzschlüssel neu eingegeben wird."
 
-#: src/Infrastructure/SelfLicense.php:213
+#: src/Infrastructure/SelfLicense.php:234
 msgid "not available: updates stay off"
 msgstr "nicht verfügbar: Updates bleiben aus"
 
 #. translators: 1: date and time of the last check, 2: date until which the confirmation is valid.
-#: src/Infrastructure/SelfLicense.php:215
+#: src/Infrastructure/SelfLicense.php:236
 #, php-format
 msgid "The license server confirmed the license on %1$s. Updates stay available without a connection until %2$s; the check runs once a day."
 msgstr "Der Lizenzserver hat die Lizenz am %1$s bestätigt. Updates bleiben ohne Verbindung bis %2$s verfügbar; die Prüfung läuft einmal am Tag."
 
 #. translators: 1: reason, 2: date and time of the last successful check, 3: date, 4: host name of the license server.
-#: src/Infrastructure/SelfLicense.php:217
+#: src/Infrastructure/SelfLicense.php:238
 #, php-format
 msgid "The last check failed: %1$s Last successful check: %2$s. Updates stay available until %3$s; the check is repeated automatically. If this persists, make sure that this site can reach %4$s."
 msgstr "Die letzte Prüfung ist fehlgeschlagen: %1$s Letzte erfolgreiche Prüfung: %2$s. Updates bleiben bis %3$s verfügbar; die Prüfung wird automatisch wiederholt. Wenn das so bleibt, prüfen Sie bitte, ob Ihre Website %4$s erreichen kann."
 
 #. translators: 1: date and time of the last successful check, 2: date, 3: host name of the license server.
-#: src/Infrastructure/SelfLicense.php:219
+#: src/Infrastructure/SelfLicense.php:240
 #, php-format
 msgid "Last successful check: %1$s. Updates stay available until %2$s, unless the license server confirms the license before then. Make sure that WP-Cron runs and that this site can reach %3$s, or check the license now."
 msgstr "Letzte erfolgreiche Prüfung: %1$s. Updates bleiben bis %2$s verfügbar, sofern der Lizenzserver die Lizenz nicht vorher bestätigt. Stellen Sie sicher, dass WP-Cron läuft und diese Website %3$s erreichen kann, oder prüfen Sie die Lizenz jetzt."
@@ -12100,3 +12099,8 @@ msgstr "Die Datei existiert nicht oder kann nicht gelesen werden."
 #: src/CLI/CatalogCommand.php:151
 msgid "Dry run: nothing was changed."
 msgstr "Probelauf: Es wurde nichts geändert."
+
+#. Plugin Name of the plugin
+#: wp-license.php
+msgid "License Captain"
+msgstr "License Captain"

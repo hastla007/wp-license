@@ -1,5 +1,4 @@
-=== WP License Captain ===
-Contributors: hastla007
+=== License Captain ===
 Tags: woocommerce, license-manager, software-updates
 Requires at least: 7.0
 Requires PHP: 8.5
@@ -11,7 +10,7 @@ WooCommerce license server for premium WordPress products. Engineering preview, 
 
 == Description ==
 
-WP License Captain turns a WooCommerce shop into a license server for premium WordPress plugins: it issues licenses from paid orders, tracks site activations, tells the product which features are licensed, and authorizes update downloads.
+License Captain turns a WooCommerce shop into a license server for premium WordPress plugins: it issues licenses from paid orders, tracks site activations, tells the product which features are licensed, and authorizes update downloads.
 
 = Status: engineering preview =
 
@@ -58,7 +57,7 @@ Install it in a staging or test shop only.
 
 1. Install and activate WooCommerce.
 2. Define the secret constants described in chapter 2 of the vendor manual (`docs/manual/02-installation-and-keys.md`) in `wp-config.php` before issuing the first license, and keep them stable.
-3. Upload the WP License Captain ZIP and activate the plugin.
+3. Upload the License Captain ZIP and activate the plugin.
 4. Edit a WooCommerce product and map it to a license product and plan.
 5. Place a test order and check the license under My Account → Licenses.
 6. Exclude the API and account pages from page and CDN caches as described in chapter 9 of the vendor manual (`docs/manual/09-operations.md`).

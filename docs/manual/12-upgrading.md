@@ -1,18 +1,20 @@
 # 12. Upgrading the server plugin
 
-WP License Captain never installs updates of itself. Plan every update like a deployment: staging first, backup, then production.
+License Captain never installs updates of itself. Plan every update like a deployment: staging first, backup, then production.
 
 ## How you learn about a new version
 
 - **Release notice.** During the normal WordPress update check (twice a day) the plugin asks the release API of its distribution for the newest published version and shows it on the **Plugins** screen with "Automatic update is unavailable for this plugin": the answer never contains a package. The diagnostics row "Newest release" shows the cached result. The request sends no site data. Switch it off with `define( 'WPLC_DISABLE_UPDATE_CHECK', true );` (or the filter `wplc_self_update_check_enabled`).
-- **Updates through your vendor's license server (optional).** If the vendor you bought the plugin from gave you the address, product key and public key of their license server, enter them in `wp-config.php`:
+- **Updates through your vendor's license server (optional).** If the vendor you bought the plugin from gave you the address and public key of their license server, enter them in `wp-config.php`:
 
   ```php
   define( 'WPLC_VENDOR_SERVER_URL', 'https://licenses.vendor.example' ); // HTTPS, never this site
-  define( 'WPLC_VENDOR_PRODUCT_KEY', 'product-key-of-the-server' );
   define( 'WPLC_VENDOR_PUBLIC_KEYS', array( 'key-id' => 'base64 public key of that server' ) );
+  define( 'WPLC_VENDOR_PRODUCT_KEY', 'license-captain-server' ); // optional: this is the default
   define( 'WPLC_VENDOR_ACCOUNT_URL', 'https://vendor.example/my-account/' ); // optional
   ```
+
+  The product key is built in: `license-captain-server`, the key under which License Captain is sold. Set `WPLC_VENDOR_PRODUCT_KEY` only if your vendor names another one. The product key alone switches nothing on.
 
   A license screen then appears under Settings, where you enter the key you bought; WordPress offers updates of the plugin through that server, and the release notice above is switched off. **Your own license never gates function:** with a missing or expired license, or an unreachable vendor server, the shop sells, checks and renews your customers' licenses exactly as before; only updates of the plugin itself stop. An address whose host is this site is refused. Without these constants nothing of this is active.
 
