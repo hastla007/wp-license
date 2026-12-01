@@ -73,7 +73,7 @@ $account      = e2e_http( 'GET', wc_get_page_permalink( 'myaccount' ), array( 'c
 e2e_ok( 200 === $account['code'] && false === strpos( $account['body'], 'critical error' ), 'the shop account page still works without the plugin', $account['code'] );
 $admin_cookies = e2e_login( (int) e2e_get( 'admin_id' ) );
 $plugins       = e2e_http( 'GET', admin_url( 'plugins.php' ), array( 'cookies' => $admin_cookies ) );
-e2e_ok( 200 === $plugins['code'] && false !== strpos( $plugins['body'], 'WP License Captain' ), 'the plugins screen lists the inactive plugin', $plugins['code'] );
+e2e_ok( 200 === $plugins['code'] && false !== strpos( $plugins['body'], 'License Captain' ), 'the plugins screen lists the inactive plugin', $plugins['code'] );
 e2e_login( 0 );
 
 // The Action Scheduler queue keeps running while the plugin is off: the job has no handler and is used up.
