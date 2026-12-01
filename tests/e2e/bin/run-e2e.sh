@@ -18,6 +18,7 @@
 #   WPLC_E2E_PORT        local HTTP port           (default: 8765)
 #   WPLC_E2E_SERVER_WORKERS  worker processes of the PHP server (default: 8; flow 11 needs >= 4)
 #   WPLC_E2E_KEEP_DB=1   do not reset the database (re-run flows on the existing state)
+#   WPLC_E2E_CAPTAIN_PRO_DIST  dist/ folder of a captain-pro build: flow 14 runs the real add-on ZIPs (skipped without it)
 #
 # Needs: bash, php (with mysqli, curl, zip), curl, tar, a mysql/mariadb client, and
 # either access to wordpress.org or composer + git (fallback sources, see README).

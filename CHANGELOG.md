@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Added (1 Dec 2026: end-to-end run with the real captain-pro add-on packages, FR-LIC-05, WFC-LIC-06)
+
+- E2E flow `14-captain-pro-packages` installs the unchanged Form, Review and Workflow Captain Pro ZIPs of a captain-pro build with the WordPress installer, publishes them as releases (their catalog files are imported) and runs them against the server: purchase, refund, activation through the add-on's own license manager, site limits (Workflow `single`/`business`/`agency` with 1/5/25 live sites), staging, entitlement change, offline cache, update through the add-on's updater, response key rotation, deactivation with `uninstall.php`, and expiry of every Workflow plan. It runs only with `WPLC_E2E_CAPTAIN_PRO_DIST=<captain-pro>/dist` and is skipped otherwise, so CI does not depend on another repository. Checked locally with captain-pro `ecea120`: 108 of 108 assertions.
+- `docs/SHOP-PRODUCTS-CAPTAIN.md`: what the owner creates in the real shop for the seven Captain Pro products (plans, live sites, price status, order of the steps, catalog CSV templates with exactly the keys that are available in the build).
+- The catalog files under `catalogs/` are unchanged: all seven are byte-identical to the build of captain-pro `ecea120`.
+
 ### Changed (30 Nov 2026: catalog file of Course Captain Pro from the captain-pro build)
 
 - The shipped catalog file of Course Captain Pro is a byte-identical copy of the build of captain-pro `08e1c7c` (PROD-02; the other six files are unchanged, compared byte by byte). It was an empty placeholder; it now reserves the two keys `course.membership` (memberships as access source) and `course.commerce` (WooCommerce orders and Voucher Captain codes as access source). The add-on is built but held back as a whole until the owner releases it: product status `planned`, both keys `planned`, so the product editor neither suggests the product key nor offers a key, and nothing can be sold for it. 21 keys offered as before, 30 reserved (28 before).
