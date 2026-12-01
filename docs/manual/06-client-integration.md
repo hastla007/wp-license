@@ -264,7 +264,7 @@ It runs the unchanged library without WordPress over real HTTPS: activate (as a 
 
 ## Test checklist before the first release of an add-on
 
-On a test shop with WP License Captain:
+On a test shop with License Captain:
 
 1. `wp wplc signing-key --field=public_key` → `public_keys` of the add-on.
 2. Import the catalog file, create a test product with a plan (chapter 4), buy it with a test payment method. `wp wplc license show <ID or key>` shows the license.

@@ -26,7 +26,7 @@ Only users with `wplc_manage_catalog` see and save these fields; being allowed t
 
 **What the client receives.** A ticked entitlement becomes `"acme_reports.pdf_export": true` in the signed answer. Two keys are part of every plan: `sites.live_limit` (number) and `support.level` (string). The answer is empty whenever the license grants no access.
 
-**Products that cannot be license products:** WooCommerce Subscriptions products. WP License Captain renews licenses itself; mapping a subscription product is refused ("WooCommerce Subscriptions products cannot be license products"), and renewal orders created by WooCommerce Subscriptions never issue a license.
+**Products that cannot be license products:** WooCommerce Subscriptions products. License Captain renews licenses itself; mapping a subscription product is refused ("WooCommerce Subscriptions products cannot be license products"), and renewal orders created by WooCommerce Subscriptions never issue a license.
 
 ## How a license is issued
 

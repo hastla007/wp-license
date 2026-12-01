@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: WP License Captain
+ * Plugin Name: License Captain
  * Description: License and update management for WP product plugins sold through WooCommerce.
  * Version: 0.2.0
  * Requires at least: 7.0

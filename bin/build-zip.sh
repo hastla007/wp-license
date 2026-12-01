@@ -10,7 +10,10 @@
 # schema docs/catalog-file.schema.json it links to; PROD-10) into build/wp-license/, generates vendor/
 # there and writes dist/wp-license-captain-<version>.zip (one top-level wp-license/ folder) plus a
 # .sha256 file. No other document of docs/ is copied: the to-do list, plans, reviews and evidence
-# are internal. bin/check-zip-contents.php verifies the entries.
+# are internal. bin/check-zip-contents.php verifies the entries. packaging/ is never copied: it holds
+# the client package sources and the catalog file of the server product itself
+# (packaging/server-product/license-captain-server.json, PROD-07), which belongs to the shop that
+# sells the server and must not reach a buyer's installation (schema step 24 reads catalogs/ only).
 # It also writes the client library package for vendors, dist/license-client-<library version>.zip
 # with its .sha256 (bin/package-client.php, PROD-08).
 # The checkout itself is not modified; everything happens in build/ and dist/.

@@ -4,7 +4,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * PROD-04: the server is sold to other vendors, so its code, templates and assets must not name
  * the owner's own add-ons ("Voucher Captain", `voucher-captain-pro`, `pass.waiting_room`, ...).
- * The plugin's own name ("WP License Captain", `wp-license-captain`) is allowed.
+ * The plugin's own name ("License Captain", formerly "WP License Captain", `wp-license-captain`) and
+ * its own product key (`license-captain-server`, INH-07) are allowed.
  *
  * What is scanned: every text file under src/, templates/ and assets/.
  *
@@ -135,7 +136,9 @@ final class VendorNeutralSourceTest extends TestCase {
 		foreach (
 			array(
 				'WP License Captain',
+				'License Captain',
 				'wp-license-captain',
+				"const DEFAULT_PRODUCT_KEY = 'license-captain-server';",
 				"'placeholder' => 'acme-pro'",
 				'{"acme.project_limit":3}',
 				'acme_reports.scheduled_exports',

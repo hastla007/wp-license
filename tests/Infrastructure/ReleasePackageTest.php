@@ -121,6 +121,28 @@ final class ReleasePackageTest extends TestCase {
 		$this->assertStringContainsString( '-without-catalogs.zip', $script );
 	}
 
+	/**
+	 * PROD-07: the catalog file of the server product is for the shop that sells the server; no package carries it.
+	 */
+	public function test_no_package_carries_the_catalog_file_of_the_server_product(): void {
+		$this->assertFileExists( self::root() . '/packaging/server-product/license-captain-server.json' );
+		$buyers = array(
+			'manual'          => self::chapters(),
+			'require_mo'      => true,
+			'forbid_catalogs' => true,
+		);
+		foreach ( array( 'wp-license/packaging/server-product/license-captain-server.json', 'wp-license/catalogs/license-captain-server.json', 'wp-license/license-captain-server.json', 'wp-license/packaging/client/README.md' ) as $entry ) {
+			$problems = wplc_zip_contents_problems( array_merge( self::valid_entries(), array( $entry ) ), self::options() );
+			$this->assertCount( 1, $problems, $entry );
+			$this->assertStringContainsString( $entry, $problems[0] );
+			$without = array_values( preg_grep( '#^wp-license/catalogs/acme#', array_merge( self::valid_entries(), array( $entry ) ), PREG_GREP_INVERT ) );
+			$this->assertNotSame( array(), wplc_zip_contents_problems( $without, $buyers ), $entry );
+		}
+		// The build copies an allow-list that does not contain packaging/.
+		$script = (string) file_get_contents( self::root() . '/bin/build-zip.sh' );
+		$this->assertSame( 0, preg_match( '#^\s*cp[^\n]*packaging#m', $script ) );
+	}
+
 	public function test_a_missing_chapter_and_the_other_rules_are_reported(): void {
 		$chapters = self::chapters();
 		$missing  = array_values( array_diff( self::valid_entries(), array( 'wp-license/docs/manual/' . end( $chapters ) ) ) );
@@ -185,6 +207,7 @@ final class ReleasePackageTest extends TestCase {
 		foreach ( self::internal_documents() as $internal ) {
 			$this->assertSame( array(), preg_grep( '#(^|/)' . preg_quote( $internal, '#' ) . '$#i', $entries ), $internal . ' must not ship.' );
 		}
+		$this->assertSame( array(), preg_grep( '#license-captain-server\.json$|^wp-license/packaging/#', $entries ), 'The catalog file of the server product does not ship (PROD-07).' );
 		$this->assertSame( array(), wplc_zip_contents_problems( $entries, self::options() ) );
 	}
 }

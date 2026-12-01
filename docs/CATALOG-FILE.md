@@ -10,6 +10,8 @@ This page is the contract for whoever generates the file, for example the build 
 - **In the shop:** the vendor imports the file when a version of the add-on is released that adds, renames or releases an entitlement (see "Import"). The add-on itself does not read the file at run time.
 - **In this repository, for now:** the files of the seven Captain products lie under `catalogs/<product-key>.json`. Since 30 Nov 2026 all seven are byte-identical copies of `dist/<product-key>-catalog.json` of the captain-pro build (`08e1c7c`; `course-captain-pro.json` was an empty placeholder before and now carries the two reserved keys `course.membership` and `course.commerce`, product status `planned`): 21 keys offered, 30 reserved. The field `held` that the build writes for an add-on held back as a whole is ignored like `generator` and `addon`. An existing installation gets the changed Course file with the next update by rule 2 below, or by rule 3 when it never had the product (`CatalogFileIntegrationTest::test_an_update_brings_the_course_catalog_to_an_existing_installation_once`). Schema step 24 imports them on a new installation, and every update of the server reads the folder again (see "The copies under `catalogs/`"). They move to the build of `hastla007/captain-pro` (PROD-02 in [PRODUCT-PLAN.md](PRODUCT-PLAN.md)).
 
+- **The server product itself** (PROD-07): the catalog file of License Captain, `license-captain-server`, lies under `packaging/server-product/license-captain-server.json`, not under `catalogs/`. It is for the shop that sells the server and is imported there by hand; it is not in the plugin ZIP and never reaches a buyer's installation ([ENTITLEMENTS.md](ENTITLEMENTS.md#license-captain-as-a-product-prod-07-inh-10)).
+
 ## Example
 
 ```json

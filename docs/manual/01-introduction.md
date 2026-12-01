@@ -1,11 +1,11 @@
 # 1. Introduction and requirements
 
-WP License Captain turns a WooCommerce shop into a license server for premium WordPress plugins. It sells licenses, tracks the sites a license is activated on, tells your add-on which features the customer has paid for, renews licenses and delivers updates to licensed sites.
+License Captain turns a WooCommerce shop into a license server for premium WordPress plugins. It sells licenses, tracks the sites a license is activated on, tells your add-on which features the customer has paid for, renews licenses and delivers updates to licensed sites.
 
 ## How the parts fit together
 
 ```
- Your shop (WordPress + WooCommerce + WP License Captain)
+ Your shop (WordPress + WooCommerce + License Captain)
    ├─ WooCommerce products mapped to license plans   ← chapter 4
    ├─ Catalog of products and entitlements           ← chapter 3 (wplc-catalog.json)
    ├─ Releases (ZIP packages)                         ← chapter 5

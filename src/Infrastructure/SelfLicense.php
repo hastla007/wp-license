@@ -20,8 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Rules (docs/PRODUCT-PLAN.md, PROD-06):
  *
  * - **Off by default.** Without a configured vendor endpoint nothing is registered: no screen,
- *   no cron event, no option and no request. Product key, server address and public keys of the
- *   sold product are not decided yet (INH-07 to INH-09), so they are configuration only.
+ *   no cron event, no option and no request. The product key has a default, the key under which
+ *   the server is sold (`license-captain-server`, owner decision of 25 Nov 2026, INH-07); the
+ *   address and the public keys of the vendor's license server are not known yet (INH-08,
+ *   INH-09), so they stay configuration, and the product key alone switches nothing on.
  * - **The license gates updates and support, never function.** Nothing in the plugin asks this
  *   class whether the license is valid. Issuing, checking and renewing the licenses of the shop
  *   work the same with a valid, an expired, a missing or an unreachable own license.
@@ -31,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Configuration in wp-config.php:
  *
  *     define( 'WPLC_VENDOR_SERVER_URL', 'https://licenses.vendor.example' );
- *     define( 'WPLC_VENDOR_PRODUCT_KEY', 'the-product-key-of-the-server' );
+ *     define( 'WPLC_VENDOR_PRODUCT_KEY', 'license-captain-server' ); // optional, this is the default
  *     define( 'WPLC_VENDOR_PUBLIC_KEYS', array( 'key-id' => 'base64 public key' ) );
  *     define( 'WPLC_VENDOR_ACCOUNT_URL', 'https://vendor.example/my-account/' ); // optional
  *
@@ -43,6 +45,16 @@ final class SelfLicense {
 	 * Option, hook and form prefix of the own license (client library).
 	 */
 	public const PREFIX = 'wplc_vendor';
+
+	/**
+	 * Product key of the server in the shop of its vendor (INH-07): used when no other key is configured.
+	 */
+	public const DEFAULT_PRODUCT_KEY = 'license-captain-server';
+
+	/**
+	 * Name of the sold product (PROD-05), shown on the license screen and in the notices of the client library.
+	 */
+	public const NAME = 'License Captain';
 
 	public const STATE_OFF     = 'off';
 	public const STATE_INVALID = 'invalid';
@@ -87,10 +99,12 @@ final class SelfLicense {
 			/**
 			 * Filters where this plugin gets its own updates from (the license server of its vendor).
 			 *
-			 * Empty values switch the feature off. The server address must use HTTPS and must not be
-			 * this site. The license only gates updates and support; the plugin works without it.
+			 * Without a server address and public keys the feature is off. The server address must use
+			 * HTTPS and must not be this site. An empty product key means the default key
+			 * (SelfLicense::DEFAULT_PRODUCT_KEY). The license only gates updates and support; the plugin
+			 * works without it.
 			 *
-			 * @param mixed $config Array with `server_url`, `product_key`, `public_keys` (key ID => base64 key) and `account_url`: the values of the constants WPLC_VENDOR_*. What a callback returns is checked field by field.
+			 * @param mixed $config Array with `server_url`, `product_key`, `public_keys` (key ID => base64 key) and `account_url`: the values of the constants WPLC_VENDOR_* (`product_key` empty when the constant is not set). What a callback returns is checked field by field.
 			 */
 			$filtered = apply_filters( 'wplc_vendor_license_config', $config );
 			$config   = is_array( $filtered ) ? array_merge( $config, array_intersect_key( $filtered, $config ) ) : $config;
@@ -102,9 +116,11 @@ final class SelfLicense {
 			}
 		}
 
+		$product_key = is_string( $config['product_key'] ) ? trim( $config['product_key'] ) : '';
+
 		return array(
 			'server_url'  => is_string( $config['server_url'] ) ? trim( $config['server_url'] ) : '',
-			'product_key' => is_string( $config['product_key'] ) ? trim( $config['product_key'] ) : '',
+			'product_key' => '' === $product_key ? self::DEFAULT_PRODUCT_KEY : $product_key,
 			'public_keys' => $keys,
 			'account_url' => is_string( $config['account_url'] ) ? trim( $config['account_url'] ) : '',
 		);
@@ -113,12 +129,15 @@ final class SelfLicense {
 	/**
 	 * State of the feature for a configuration. Pure apart from the list of own hosts.
 	 *
+	 * Off while neither a server address nor a public key is configured, whatever the product key
+	 * (it has a default, so it configures nothing on its own).
+	 *
 	 * @param array{server_url:string,product_key:string,public_keys:array<string,string>,account_url:string} $config    Configuration.
 	 * @param string[]                                                                                        $own_hosts Hosts of this installation.
 	 * @return string One of the STATE_* constants.
 	 */
 	public static function state_for( array $config, array $own_hosts ): string {
-		if ( '' === $config['server_url'] && '' === $config['product_key'] && array() === $config['public_keys'] ) {
+		if ( '' === $config['server_url'] && array() === $config['public_keys'] ) {
 			return self::STATE_OFF;
 		}
 		$host = self::host( $config['server_url'] );
@@ -165,13 +184,15 @@ final class SelfLicense {
 						'version'       => defined( 'WPLC_VERSION' ) ? (string) WPLC_VERSION : '0',
 						'server_url'    => $config['server_url'],
 						'public_keys'   => $config['public_keys'],
-						'name'          => 'WP License Captain',
+						'name'          => self::NAME,
 						'text_domain'   => 'wp-license',
 						// The license of the server only decides about updates and support, never about a function.
 						'texts'         => array( self::class, 'texts' ),
 						'option_prefix' => self::PREFIX,
 						'account_url'   => $config['account_url'],
-						// The header of the plugin file; WordPress asks the filter of its host for updates.
+						// The header of the plugin file; WordPress asks the filter of its host for updates. It moves
+						// to the vendor's license server (license.<shop domain>) together with the header once that
+						// address exists (INH-08, PROD-13).
 						'update_uri'    => 'https://github.com/hastla007/wp-license',
 					)
 				);

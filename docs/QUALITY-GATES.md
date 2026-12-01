@@ -26,7 +26,7 @@ Every action in `.github/workflows/` is named by its commit hash with the versio
 | PHPCS coding standard | `quality.yml` / `phpcs` | no (report only) | WordPress-Extra and WordPress-Docs style |
 | PHPStan level 5 | `quality.yml` / `phpstan` | yes (new errors) | Undefined methods/variables, wrong argument counts and types in `src/` and `wp-license.php` |
 | Plugin ZIP | `package.yml` / `zip` | yes | `bin/build-zip.sh` (the release build) on PHP 8.5: versions agree, ZIP contents, class map covers `src/` |
-| End-to-end run | `e2e.yml` / `e2e (WP latest, WC 11.2.2, PHP 8.5)` | yes | The 16 flows of `tests/e2e/` in a real WordPress + WooCommerce shop with MySQL 9.7, including concurrent requests ([tests/e2e/README.md](../tests/e2e/README.md)) |
+| End-to-end run | `e2e.yml` / `e2e (WP latest, WC 11.2.2, PHP 8.5)` | yes | The 17 flows of `tests/e2e/` in a real WordPress + WooCommerce shop with MySQL 9.7, including concurrent requests; flow 14 (real captain-pro packages) only runs with `WPLC_E2E_CAPTAIN_PRO_DIST` and is skipped in CI ([tests/e2e/README.md](../tests/e2e/README.md)) |
 
 `wordpress-integration` is a single job that fails unless every integration cell passed; use it (and `unit (8.5)`, `unit (8.6)`, `phpcs`, `phpstan`, `zip`, `e2e (…)`) as required checks.
 

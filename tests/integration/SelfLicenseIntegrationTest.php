@@ -41,13 +41,13 @@ final class SelfLicenseIntegrationTest extends WPLC_Integration_TestCase {
 		parent::tear_down();
 	}
 
-	private function configure( string $server_url ): void {
+	private function configure( string $server_url, string $product_key = 'license-server' ): void {
 		add_filter(
 			'wplc_vendor_license_config',
-			static function ( $config ) use ( $server_url ) {
+			static function ( $config ) use ( $server_url, $product_key ) {
 				return array(
 					'server_url'  => $server_url,
-					'product_key' => 'license-server',
+					'product_key' => $product_key,
 					'public_keys' => array( 'k1' => base64_encode( str_repeat( 'k', 32 ) ) ),
 					'account_url' => 'https://vendor.example/my-account/',
 				);
@@ -61,6 +61,8 @@ final class SelfLicenseIntegrationTest extends WPLC_Integration_TestCase {
 	}
 
 	public function test_without_a_vendor_endpoint_nothing_new_happens_and_no_request_is_made(): void {
+		// INH-07: the product key of the server is built in; it alone switches nothing on.
+		$this->assertSame( 'license-captain-server', SelfLicense::raw_config()['product_key'] );
 		$this->assertSame( SelfLicense::STATE_OFF, SelfLicense::state() );
 		$this->assertNull( SelfLicense::manager() );
 		$this->assertFalse( SelfLicense::active() );
@@ -164,6 +166,22 @@ final class SelfLicenseIntegrationTest extends WPLC_Integration_TestCase {
 		SelfLicense::manager()->refresh( true );
 		$this->assertNotContains( $own, $this->requests, 'No request to itself.' );
 		remove_all_filters( 'wplc_vendor_license_server_url' );
+	}
+
+	/**
+	 * INH-07: with the address and the public key of the vendor's server, the built-in product key and name are used.
+	 */
+	public function test_the_built_in_product_key_and_name_are_used_when_no_key_is_configured(): void {
+		$this->configure( 'https://licenses.vendor.example', '' );
+		$this->assertSame( SelfLicense::STATE_ON, SelfLicense::state() );
+		$manager = SelfLicense::manager();
+		$this->assertInstanceOf( \WPLC\Client\LicenseManager::class, $manager );
+		$this->assertSame( 'license-captain-server', $manager->config( 'product_key' ) );
+		$this->assertSame( 'License Captain', $manager->config( 'name' ) );
+		$this->assertSame( 'https://github.com/hastla007/wp-license', $manager->config( 'update_uri' ), 'Same as the plugin header until the address of the vendor server exists (INH-08).' );
+		$headers = get_file_data( WPLC_FILE, array( 'name' => 'Plugin Name', 'uri' => 'Update URI' ), 'plugin' );
+		// WooCommerce adds its own headers through a filter; only these two matter here.
+		$this->assertSame( array( 'name' => 'License Captain', 'uri' => $manager->config( 'update_uri' ) ), array_intersect_key( $headers, array_flip( array( 'name', 'uri' ) ) ) );
 	}
 
 	public function test_an_insecure_or_incomplete_configuration_stays_off(): void {

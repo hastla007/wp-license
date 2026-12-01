@@ -1,0 +1,31 @@
+{
+    "format": 1,
+    "product_key": "license-captain-server",
+    "prefix": "license_captain",
+    "name": "License Captain",
+    "status": "available",
+    "entitlements": [],
+    "plans": {
+        "single": {
+            "name": {
+                "en": "Single (1 shop)",
+                "de_DE": "Single (1 Shop)",
+                "de_DE_formal": "Single (1 Shop)"
+            }
+        },
+        "business": {
+            "name": {
+                "en": "Business (5 shops)",
+                "de_DE": "Business (5 Shops)",
+                "de_DE_formal": "Business (5 Shops)"
+            }
+        },
+        "agency": {
+            "name": {
+                "en": "Agency (25 shops)",
+                "de_DE": "Agency (25 Shops)",
+                "de_DE_formal": "Agency (25 Shops)"
+            }
+        }
+    }
+}

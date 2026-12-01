@@ -8,6 +8,8 @@ Dieses Dokument beschreibt, was dafür zu tun ist. Es ist ein Plan, keine Zusage
 
 > **Zweiter Nachtrag vom Abend des 16.11.2026 (Entscheidungen PROD-Q4, PROD-Q8, PROD-Q10):** (1) Die Katalogdatei wird automatisch aus dem hochgeladenen Release-Paket eingespielt; PROD-03 rückt damit vor den ersten Verkauf der Add-ons und ist gebaut. (2) Käufer des Servers bekommen den Client als Bibliothek mit Exportskript; ein eigenes Client-Plugin gibt es nicht (PROD-08). (3) Die Dokumentation für Hersteller erscheint auf Englisch und Deutsch (PROD-10, nach dem Verkaufsstart). Die Fragen 4, 8 und 10 in Abschnitt 5 sind damit beantwortet.
 
+> **Nachtrag vom 25.11.2026 (Antworten des Inhabers zu INH-07, INH-08 und INH-10):** Der verkaufte Server heißt **„License Captain“**, Produktschlüssel **`license-captain-server`** (Fragen 2 und 5, PROD-05, INH-07); Präfix `wplc`, REST-Namensraum, Ordner, Hauptdatei und Textdomain `wp-license` bleiben. Der Lizenzserver des Inhabers läuft unter der Subdomain **`license.<Shop-Domain>`**; die Shop-Domain steht noch nicht fest (INH-08, B-15). Lizenzmodell (Frage 3, PROD-07, INH-10): Jahreslizenz, netto zzgl. USt., Tarife nach Zahl der Live-Shops mit je einer freien Staging-Kopie: 199 € (`single`, 1 Shop), 399 € (`business`, 5 Shops), 799 € (`agency`, 25 Shops); nach Ablauf arbeitet der Server unverändert weiter, nur Updates und Support enden (die gebaute Regel aus PROD-06/INH-06). Umgesetzt: Plugin-Kopf und `readme.txt` heißen „License Captain“, der Produktschlüssel ist die Vorgabe des eigenen Updatewegs (`SelfLicense::DEFAULT_PRODUCT_KEY`, weiter aus bis Adresse und öffentlicher Schlüssel feststehen), die Katalogdatei des Servers liegt unter `packaging/server-product/license-captain-server.json` (nicht im ZIP, nicht unter `catalogs/`), Tarife und Preise in `docs/ENTITLEMENTS.md` („License Captain as a product“). Offen: der Autor des Produkts (PROD-05), die Texte im Plugin, die noch „WP License Captain“ sagen (PROD-05), die Shop-Domain (INH-08, B-15), der öffentliche Schlüssel (INH-09, T-90) und damit der Kopf `Update URI` und das Release im Shop (PROD-13).
+
 ## 1. Ausgangslage
 
 - Der Lizenzserver ist ein WordPress-Plugin für einen WooCommerce-Shop. Eine Installation bedient genau einen Hersteller; mehrere Hersteller in einer Installation sind nicht vorgesehen und werden hier nicht geplant.
@@ -39,15 +41,15 @@ Größe: **S** bis etwa ein Arbeitstag, **M** einige Tage, **L** ein bis zwei Wo
 | PROD-02 | Captain-Katalog kommt aus captain-pro | S | PROD-01, captain-pro | vor dem Verkaufsstart | Pakete tragen die Datei, Import mit echten Paketen belegt; offen: erste Releases im Shop, dann `catalogs/` löschen |
 | PROD-03 | Katalogdatei mit dem Release einspielen | M | PROD-01 | vor dem Verkaufsstart (PROD-Q8) | erledigt am 16.11.2026 |
 | PROD-04 | Herstellerneutrale Texte, Platzhalter und Beispiele | M | PROD-01 | nach dem Verkaufsstart | offen |
-| PROD-05 | Name, Marke und Kennungen des Produkts | S | Entscheidung | nach dem Verkaufsstart (der Produktschlüssel schon vorher, INH-07) | offen |
-| PROD-06 | Eigener Updateweg des Servers | L | PROD-07, PROD-13 | vor dem Verkaufsstart | technischer Teil gebaut, Konfiguration offen |
-| PROD-07 | Lizenzmodell des Servers | S | Entscheidung | vor dem Verkaufsstart | offen (Entscheidung) |
+| PROD-05 | Name, Marke und Kennungen des Produkts | S | Entscheidung | nach dem Verkaufsstart (der Produktschlüssel schon vorher, INH-07) | Name und Produktschlüssel entschieden und eingetragen (25.11.2026); offen: Autor, Texte im Plugin |
+| PROD-06 | Eigener Updateweg des Servers | L | PROD-07, PROD-13 | vor dem Verkaufsstart | technischer Teil gebaut, Produktschlüssel als Vorgabe eingetragen; offen: Adresse und öffentlicher Schlüssel |
+| PROD-07 | Lizenzmodell des Servers | S | Entscheidung | vor dem Verkaufsstart | erledigt am 25.11.2026 (Entscheidung, Katalogdatei, Tarife und Preise dokumentiert) |
 | PROD-08 | Client für andere Hersteller als Bibliothek mit Exportskript (kein Plugin, PROD-Q4) | M | – | nach dem Verkaufsstart | offen |
 | PROD-09 | Einstieg für einen neuen Hersteller | M | PROD-01, PROD-04 | nach dem Verkaufsstart | offen |
 | PROD-10 | Dokumentation für Hersteller, Englisch und Deutsch (PROD-Q10) | M | PROD-04, PROD-08, PROD-09 | nach dem Verkaufsstart | offen |
 | PROD-11 | Captain-spezifisches auslagern | M | PROD-02, PROD-04 | nach dem Verkaufsstart | offen |
 | PROD-12 | Migration der bestehenden Installation | S | PROD-01, PROD-02 | vor dem Verkaufsstart | Teil 1 erledigt |
-| PROD-13 | Release des Servers als Produkt | S | PROD-05 | vor dem Verkaufsstart | offen |
+| PROD-13 | Release des Servers als Produkt | S | PROD-05 | vor dem Verkaufsstart | offen: `Update URI` und Release im Shop warten auf die Adresse (INH-08) und den Produktivserver (T-90) |
 
 ### PROD-01 · Katalog als Daten (erledigt)
 
@@ -83,6 +85,8 @@ Größe: **S** bis etwa ein Arbeitstag, **M** einige Tage, **L** ein bis zwei Wo
 - Heute: Plugin-Name „WP License Captain“, Ordner und Textdomain `wp-license`, Präfix `wplc` (Tabellen, Optionen, Hooks, REST-Namensraum `wplc/v1`), Composer-Name `wplc/wp-license-captain`.
 - Der Präfix `wplc` und der REST-Namensraum bleiben in jedem Fall: Ausgelieferte Add-ons und gespeicherte Daten hängen daran.
 - Zu entscheiden: Bleibt der Name, und unter welchem Autor erscheint das Produkt (siehe Fragen F1 und F4 der Entscheidungsvorlage)? Danach: Plugin-Kopf, `readme.txt`, Dokumente.
+- **Entschieden am 25.11.2026:** Name „License Captain“, Produktschlüssel `license-captain-server`. Eingetragen im Plugin-Kopf (`Plugin Name: License Captain`), in `readme.txt` (Titel, Beschreibung), im Handbuch (Kapitel 1, 4, 6, 7, 12 und Index), in `README.md`, im Namen der Lizenzseite des eigenen Updatewegs (`SelfLicense::NAME`) und im Kopf der Übersetzungen. Ordner, Hauptdatei und Textdomain `wp-license` bleiben: Eine Umbenennung bräche das Update bestehender Installationen (WordPress kennt das Plugin unter `wp-license/wp-license.php`). Der Dateiname des Pakets bleibt `wp-license-captain-<Version>.zip`.
+- `Contributors: hastla007` ist aus `readme.txt` entfernt: Das Feld nennt Benutzerkonten auf WordPress.org, und der Server wird dort nicht veröffentlicht; es wirkte nur als Hinweis auf ein GitHub-Konto. Der Kopf hat weiter keinen `Author`. Offen bleibt der Autor (F1/F4), und die rund 120 Texte im Plugin (Hinweise, Bestellnotizen, Menütitel, Datenschutz-Export), die „WP License Captain“ sagen; sie werden in einem Durchgang mit den E2E-Abläufen umbenannt, die sie prüfen.
 
 ### PROD-06 · Eigener Updateweg des Servers
 
@@ -98,10 +102,12 @@ Die Frage dahinter: Wer lizenziert den Server? Eine Lizenzprüfung des Servers g
 
 Ursprünglich zu bauen bei b: Einbau der eigenen Client-Bibliothek in den Server (Lizenzseite, Updater), Ausnahme für die Installation des Herstellers selbst, öffentlicher Schlüssel und Adresse des Lizenzservers des Inhabers im Build (dieselbe Abhängigkeit wie B-15), `SelfUpdateCheck` ersetzen oder daneben behalten, Tests für „Lizenz weg, Funktion bleibt“. Braucht PROD-07 (Lizenzmodell) und PROD-13 (Release).
 
-### PROD-07 · Lizenzmodell des Servers
+### PROD-07 · Lizenzmodell des Servers (entschieden am 25.11.2026)
 
 - Zu entscheiden: Produktschlüssel des Servers, Tarife und Preise, was als „Website“ zählt (ein Shop; die Staging-Regel des Servers gilt auch für ihn), Laufzeit und was nach Ablauf gilt (Empfehlung: keine Updates und kein Support mehr, Funktion bleibt).
 - Zu bauen: eine Katalogdatei für den Server selbst, Shop-Produkte und Tarife. Kein neuer Code im Server.
+- **Entschieden:** Produktschlüssel `license-captain-server`; Jahreslizenz, netto zzgl. USt.; Tarife nach Zahl der Live-Shops, je Live-Shop eine Staging-Kopie frei (E-01, E-02): `single` 1 Shop 199 €, `business` 5 Shops 399 €, `agency` 25 Shops 799 €. Nach Ablauf arbeitet der Server unverändert weiter; nur Updates und Support enden (gebaut mit INH-06).
+- **Gebaut:** die Katalogdatei `packaging/server-product/license-captain-server.json` (keine Rechte, drei Tarifnamen), geprüft von `ServerProductCatalogTest`; sie liegt bewusst nicht unter `catalogs/` (Schemaschritt 24 spielt diesen Ordner bei jedem Käufer ein) und nicht im ZIP (`bin/check-zip-contents.php` weist `packaging/` und jede `license-captain-server.json` ab). Tarife und Preise: `docs/ENTITLEMENTS.md`, „License Captain as a product“. Die drei Shop-Produkte legt der Inhaber im eigenen Shop an, sobald er steht (T-90).
 
 ### PROD-08 · Eigenständiger Client für andere Hersteller
 
@@ -139,6 +145,7 @@ Captain-spezifisch und kein Teil des Servers sind:
 ### PROD-13 · Release des Servers als Produkt
 
 - `bin/build-zip.sh` und der Workflow `release.yml` bauen heute ein ZIP und laden es zu einem GitHub Release hoch. Für den Verkauf wird das Release des Servers ein Release im Shop des Inhabers (Produktschlüssel aus PROD-07), mit Changelog für Käufer und ohne interne Dokumente.
+- **Stand 25.11.2026:** Produktschlüssel (`license-captain-server`) und Name stehen fest; verkauft wird das Paket ohne Katalogdateien (`bin/build-zip.sh --without-catalogs`), das auch die Katalogdatei des Servers nicht enthält. Der Kopf `Update URI` zeigt weiter auf GitHub und wird auf den Lizenzserver des Inhabers gestellt (`https://license.<Shop-Domain>/license-captain-server`, zusammen mit `update_uri` in `SelfLicense`), sobald die Shop-Domain feststeht (INH-08): Erst dann kann WordPress über diesen Host fragen, und eine verkaufte Kopie fragt ohnehin nur mit Adresse und öffentlichem Schlüssel (INH-09). Bis dahin bleibt GitHub der Host, damit WordPress das Plugin nie mit einem Plugin gleichen Ordners auf WordPress.org verwechselt (P-33). Changelog für Käufer: `readme.txt`, Abschnitt „Changelog“ (wird mitgeliefert); interne Dokumente bleiben draußen (`bin/check-zip-contents.php`).
 
 ## 4. Was das für die Reihenfolge kostet
 
@@ -153,10 +160,10 @@ Technisch braucht der erste Verkauf der Captain-Add-ons keines dieser Pakete: De
 ## 5. Fragen an den Inhaber
 
 1. **Umfang vor dem Verkaufsstart:** beantwortet am 16.11.2026 (E8b): Stufe 1 und der eigene Update- und Lizenzweg vorher, der Rest danach.
-2. **Lizenz des Servers:** Der Weg ist entschieden und gebaut (der Server holt seine Updates über die eigene Client-Bibliothek; die Lizenz steuert nur Updates und Support). Offen sind die Werte: Produktschlüssel und Name (INH-07), Adresse des Lizenzservers (INH-08), öffentlicher Schlüssel (INH-09).
-3. **Lizenzmodell und Preis des Servers:** Welche Tarife, was zählt als Website, welcher Produktschlüssel, welche Laufzeit?
+2. **Lizenz des Servers:** Der Weg ist entschieden und gebaut (der Server holt seine Updates über die eigene Client-Bibliothek; die Lizenz steuert nur Updates und Support). Werte: Produktschlüssel und Name beantwortet am 25.11.2026 (INH-07: „License Captain“, `license-captain-server`); Adresse des Lizenzservers als Regel beantwortet (INH-08: `license.<Shop-Domain>`, die Shop-Domain fehlt noch); öffentlicher Schlüssel offen (INH-09, entsteht auf dem Produktivserver).
+3. **Lizenzmodell und Preis des Servers:** beantwortet am 25.11.2026 (INH-10): Jahreslizenz, 199/399/799 € netto für 1/5/25 Live-Shops, je eine Staging-Kopie frei; nach Ablauf nur keine Updates und kein Support mehr.
 4. **Client:** beantwortet am 16.11.2026 (PROD-Q4): Bibliothek mit Exportskript, kein eigenes Client-Plugin.
-5. **Name und Marke:** Bleibt „WP License Captain“ der Name des verkauften Produkts, und unter welchem Autor erscheint es?
+5. **Name und Marke:** Name beantwortet am 25.11.2026: „License Captain“. Offen: Unter welchem Autor erscheint es?
 6. **GPL:** Der Server steht unter GPL-2.0-or-later. Ein Käufer darf ihn weitergeben. Ist das für den Verkauf so gewollt? (Geschäftliche und rechtliche Frage.)
 7. **Leistungsumfang für Käufer:** Welcher Support, welche unterstützten Versionen von WordPress, WooCommerce und PHP, und gilt „automatische Verlängerung nur mit Stripe“ auch als Produktgrenze für Käufer?
 8. **Einspielen des Captain-Katalogs:** beantwortet am 16.11.2026 (PROD-Q8): automatisch mit dem Release-Paket; gebaut (PROD-03).

@@ -80,7 +80,7 @@ Follow "Staging copies and the billing pause" above: environment type, `WPLC_PAU
 The plugin is not on WordPress.org and does not install its own updates (A-42). It tells the shop that a new release exists:
 
 - The header `Update URI: https://github.com/hastla007/wp-license` makes WordPress ask the filter `update_plugins_github.com` during its normal update check (twice a day). `WPLC\Infrastructure\SelfUpdateCheck` answers it from the latest published GitHub release of that repository (`https://api.github.com/repos/hastla007/wp-license/releases/latest`; drafts and pre-releases are not returned). The answer is cached for twelve hours (one hour after a failed check) in the site transient `wplc_self_update`.
-- **Plugins** then shows "There is a new version of WP License Captain available" with a link to the release, and "Automatic update is unavailable for this plugin": the answer never contains a package, so nothing is downloaded or installed without a person. **Diagnostics** shows the row "Newest release" from the cache (the diagnostics page itself makes no request).
+- **Plugins** then shows "There is a new version of License Captain available" with a link to the release, and "Automatic update is unavailable for this plugin": the answer never contains a package, so nothing is downloaded or installed without a person. **Diagnostics** shows the row "Newest release" from the cache (the diagnostics page itself makes no request).
 - To install: download `wp-license-captain-<version>.zip` and `.zip.sha256` from the release (built by `release.yml`), check `sha256sum -c`, take a backup, install on staging first, then upload the ZIP under **Plugins → Add New → Upload** and choose "Replace current with uploaded". Database migrations run on the next request (see "Database migrations").
 - The check sends one HTTPS request without site data to `api.github.com` (the IP address of the server and the user agent `wp-license-captain`). Switch it off with `define( 'WPLC_DISABLE_UPDATE_CHECK', true );` or the filter `wplc_self_update_check_enabled`; then watch the repository's releases instead. A fork or mirror can point the check elsewhere with `wplc_self_update_release_api` (the answer must have the GitHub release format).
 - If the repository is private, the API answers 404 and the row stays "Not known yet"; nothing else changes.
@@ -91,18 +91,18 @@ A copy of this plugin can get its own updates from the license server of its ven
 
 ```php
 define( 'WPLC_VENDOR_SERVER_URL', 'https://licenses.vendor.example' ); // HTTPS, never this site
-define( 'WPLC_VENDOR_PRODUCT_KEY', 'product-key-of-the-server' );
 define( 'WPLC_VENDOR_PUBLIC_KEYS', array( 'key-id' => 'base64 public key of that server' ) );
+define( 'WPLC_VENDOR_PRODUCT_KEY', 'license-captain-server' ); // optional: this is the default
 define( 'WPLC_VENDOR_ACCOUNT_URL', 'https://vendor.example/my-account/' ); // optional
 ```
 
-(or the filter `wplc_vendor_license_config`, for a build that ships the values). The product key, the address and the public key of the server that will sell this plugin are not decided yet (INH-07 to INH-09 in [TODO.md](TODO.md)); until then there is nothing to enter and the feature stays off.
+(or the filter `wplc_vendor_license_config`, for a build that ships the values). The product key is decided and built in (owner decision of 25 Nov 2026, INH-07): `license-captain-server` (`SelfLicense::DEFAULT_PRODUCT_KEY`); an empty or missing `WPLC_VENDOR_PRODUCT_KEY` means that key, and the key alone switches nothing on. The address of the owner's license server is decided as a rule only: the subdomain `license.<shop domain>`, and the shop domain is not decided yet (INH-08, B-15). Its public key is created on the production server (INH-09, T-90). Until both exist there is nothing to enter and the feature stays off.
 
 - **Not configured:** no screen, no scheduled event, no option, no request. The release notification from GitHub (above) works as before.
 - **Configured:** the license screen of the client library appears under Settings (the key bought from the vendor is entered there), a daily check is scheduled (`wplc_vendor_license_check`), WordPress offers updates through the vendor's server, and the GitHub notification is switched off. Options and hooks use the prefix `wplc_vendor`, apart from the shop's data. The texts of that screen are in English for now.
 - **The own license never gates function.** With a missing, expired or revoked own license, or an unreachable vendor server, the plugin sells, checks and renews the licenses of the shop exactly as before; only updates of the plugin itself stop (`SelfLicenseIntegrationTest::test_the_shop_works_fully_without_a_valid_own_license`).
 - **No loop.** An address whose host is this site (also with or without `www.`, also set later through a filter) is refused: a server never updates itself from itself. The installation that sells the plugin runs it without this configuration.
-- An address without HTTPS, an invalid product key or missing public keys leave the feature off.
+- An address without HTTPS, an invalid product key or missing public keys leave the feature off (state `invalid`); without an address and without public keys it is `off`, whatever the product key.
 
 ### Rolling back the plugin
 
