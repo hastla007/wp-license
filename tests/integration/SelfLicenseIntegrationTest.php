@@ -180,7 +180,8 @@ final class SelfLicenseIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( 'License Captain', $manager->config( 'name' ) );
 		$this->assertSame( 'https://github.com/hastla007/wp-license', $manager->config( 'update_uri' ), 'Same as the plugin header until the address of the vendor server exists (INH-08).' );
 		$headers = get_file_data( WPLC_FILE, array( 'name' => 'Plugin Name', 'uri' => 'Update URI' ), 'plugin' );
-		$this->assertSame( array( 'name' => 'License Captain', 'uri' => $manager->config( 'update_uri' ) ), $headers );
+		// WooCommerce adds its own headers through a filter; only these two matter here.
+		$this->assertSame( array( 'name' => 'License Captain', 'uri' => $manager->config( 'update_uri' ) ), array_intersect_key( $headers, array_flip( array( 'name', 'uri' ) ) ) );
 	}
 
 	public function test_an_insecure_or_incomplete_configuration_stays_off(): void {
