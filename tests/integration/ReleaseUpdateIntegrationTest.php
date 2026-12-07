@@ -191,8 +191,42 @@ final class ReleaseUpdateIntegrationTest extends WPLC_Integration_TestCase {
 		);
 		$response = $this->dispatch( $this->api_request( 'POST', '/wplc/v1/updates/check', $body, $site ) );
 		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->assertUpdateDataInContract( $response->get_data()['data'] );
 
 		return $response->get_data()['data'];
+	}
+
+	/**
+	 * AUD-04: every answer of the update check has only fields the published contract declares.
+	 *
+	 * @param array<string,mixed> $data Signed data of an update check.
+	 * @return void
+	 */
+	private function assertUpdateDataInContract( array $data ): void {
+		static $schema = null;
+		if ( null === $schema ) {
+			$contract = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/openapi-v1.json' ), true, 512, JSON_THROW_ON_ERROR );
+			$schema   = $contract['components']['schemas']['UpdateCheckData'];
+		}
+		$this->assertSame( array(), array_values( array_diff( array_keys( $data ), array_keys( $schema['properties'] ) ) ), 'Fields of the answer that docs/openapi-v1.json (UpdateCheckData) does not declare.' );
+		$this->assertSame( array(), array_values( array_diff( $schema['required'], array_keys( $data ) ) ), 'Required fields of UpdateCheckData missing in the answer.' );
+		foreach ( $data as $field => $value ) {
+			$declared = $schema['properties'][ $field ];
+			$type     = $declared['type'] ?? '';
+			if ( 'string' === $type ) {
+				$this->assertIsString( $value, $field );
+			} elseif ( 'boolean' === $type ) {
+				$this->assertIsBool( $value, $field );
+			} elseif ( 'array' === $type || 'object' === $type ) {
+				$this->assertIsArray( $value, $field );
+			}
+			if ( isset( $declared['enum'] ) ) {
+				$this->assertContains( $value, $declared['enum'], $field );
+			}
+		}
+		if ( isset( $data['blocked'] ) ) {
+			$this->assertSame( array_keys( $schema['properties']['blocked']['properties'] ), array_keys( $data['blocked'] ) );
+		}
 	}
 
 	/**
@@ -639,6 +673,7 @@ final class ReleaseUpdateIntegrationTest extends WPLC_Integration_TestCase {
 			$this->assertSame( 200, $response->get_status(), $reason );
 			$this->assertSame( hash_hmac( 'sha256', (string) wp_json_encode( $body['data'], JSON_UNESCAPED_SLASHES ), $installation['site']['secret'] ), $body['signature'], 'The answer is signed.' );
 			$data = $body['data'];
+			$this->assertUpdateDataInContract( $data );
 			$this->assertTrue( $data['update_available'], $reason );
 			$this->assertFalse( $data['license_active'], $reason );
 			$this->assertSame( $reason, $data['reason'] );
@@ -1468,5 +1503,56 @@ final class ReleaseUpdateIntegrationTest extends WPLC_Integration_TestCase {
 		$wpdb->update( $this->tables()['licenses'], array( 'status' => 'expired' ), array( 'id' => $license['id'] ) );
 		add_filter( 'wplc_expired_license_download', '__return_false' );
 		$this->assertSame( '', $this->button_html( $license['id'] ) );
+	}
+
+	// ------------------------------------------------------------------
+	// AUD-01: the download follows the grace period of the open renewal, like the update check.
+	// ------------------------------------------------------------------
+
+	public function test_aud01_download_in_the_stored_grace_period_after_the_setting_was_lowered(): void {
+		global $wpdb;
+		\WPLC\License\LicenseLifecycle::reset_grace_cache();
+		$paid_until   = gmdate( 'Y-m-d H:i:s', time() - 5 * DAY_IN_SECONDS );
+		$grace_end    = gmdate( 'Y-m-d H:i:s', strtotime( $paid_until . ' UTC' ) + 14 * DAY_IN_SECONDS );
+		$installation = $this->installation( array( 'status' => 'past_due', 'renewal_enabled' => 1, 'paid_until' => $paid_until, 'next_payment_at' => $paid_until ) );
+		$now          = gmdate( 'Y-m-d H:i:s' );
+		$wpdb->insert(
+			$this->tables()['renewals'],
+			array(
+				'license_id'      => $installation['license']['id'],
+				'period_start'    => $paid_until,
+				'period_end'      => gmdate( 'Y-m-d H:i:s', strtotime( $paid_until . ' UTC' ) + 365 * DAY_IN_SECONDS ),
+				'idempotency_key' => hash( 'sha256', 'aud01|' . $installation['license']['id'] ),
+				'status'          => 'failed',
+				'grace_ends_at'   => $grace_end,
+				'attempt_count'   => 1,
+				'created_at'      => $now,
+				'updated_at'      => $now,
+			)
+		);
+		$this->release( '1.1.0' );
+		// The renewal was scheduled with 14 days of grace; the shop lowers the setting to three days on day five.
+		update_option( \WPLC\Settings\Registry::OPTION, array( 'renewal_grace_days' => '3' ) );
+		$this->assertSame( 3, \WPLC\License\LicenseLifecycle::grace_days() );
+
+		$data = $this->check( $installation['site'], array( 'download' => true ) );
+		$this->assertTrue( $data['license_active'], 'The update check follows the stored grace period.' );
+		$this->assertNotSame( '', (string) $data['package_url'] );
+
+		// Probe and download of the grant, then the package stream it redirects to.
+		$head = $this->run_request( new WP_REST_Request( 'HEAD', '/wplc/v1/updates/download/' . $this->token_of( $data['package_url'] ) ) );
+		$this->assertSame( array( 'status', 200 ), array( $head->kind, $head->status ), 'The grant of the update check must be redeemable.' );
+		$token = $this->stream_token_for( $data['package_url'] );
+		$first = $this->run_request( new WP_REST_Request( 'GET', '/wplc/v1/packages/' . $token ) );
+		$this->assertInstanceOf( WPLC_Test_Halt::class, $first, 'The package stream follows the stored grace period.' );
+		$this->assertSame( array( 'status', 200 ), array( $first->kind, $first->status ) );
+
+		// After the stored grace period both ends refuse, as the update check does.
+		$wpdb->update( $this->tables()['renewals'], array( 'grace_ends_at' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'license_id' => $installation['license']['id'] ) );
+		\WPLC\License\LicenseLifecycle::reset_grace_cache();
+		$this->assertFalse( $this->check( $installation['site'], array( 'download' => true ) )['license_active'] );
+		$late = PackageStream::issue( ReleaseRegistry::latest_published( 'test-product' ), (int) $installation['license']['id'], PackageStream::SOURCE_UPDATE );
+		$this->assertSame( 404, $this->run_request( new WP_REST_Request( 'GET', '/wplc/v1/packages/' . $late ) )->get_status() );
+		\WPLC\License\LicenseLifecycle::reset_grace_cache();
 	}
 }

@@ -450,6 +450,16 @@ final class Definitions {
 				'capability' => 'manage_policy',
 				'filter'     => 'wplc_license_transfer_new_key',
 			),
+			// AUD-02: how many co-user invitations and transfer offers one owner account may send per hour; 0 = no limit.
+			'invitations_per_hour'      => array(
+				'type'       => 'int',
+				'default'    => 20,
+				'min'        => 0,
+				'max'        => 1000,
+				'group'      => 'sharing',
+				'capability' => 'manage_policy',
+				'filter'     => 'wplc_account_invitations_per_hour',
+			),
 
 			// Customer account (SET-LIC-25). A changed address rewrites the rules on the next request.
 			'account_licenses_slug'     => array(

@@ -324,7 +324,8 @@ final class BundledCatalogs {
 				// Rule 1.
 				$report['skipped'][]            = $product_key;
 				$report['kept'][ $product_key ] = (string) ( $existing['source'] ?? '' );
-				if ( (string) ( $existing['fingerprint'] ?? '' ) !== $report['fingerprints'][ $product_key ] ) {
+				// AUD-06: by content; the stored `fingerprint` of an earlier version was hashed in the order of the file.
+				if ( CatalogFile::fingerprint( $existing ) !== $report['fingerprints'][ $product_key ] ) {
 					// Said in the result: "the catalog matches the shipped files" would be wrong for this product.
 					$report['differs'][] = $product_key;
 				}

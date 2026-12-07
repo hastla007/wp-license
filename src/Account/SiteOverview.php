@@ -644,7 +644,7 @@ final class SiteOverview {
 		if ( ! isset( $cache[ $customer_id ] ) ) {
 			global $wpdb;
 			$tables                         = Schema::table_names();
-			list( $visible, $visible_args ) = LicenseMembers::visible_condition( '', $customer_id );
+			list( $visible, $visible_args ) = LicenseMembers::listing_condition( '', $customer_id );
 			$cache[ $customer_id ]          = (bool) $wpdb->get_var(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Table name from Schema::table_names(); fixed fragment with placeholders.
 				$wpdb->prepare( "SELECT 1 FROM {$tables['licenses']} WHERE {$visible} LIMIT 1", $visible_args )
@@ -673,7 +673,7 @@ final class SiteOverview {
 		global $wpdb;
 		$tables = Schema::table_names();
 		// Licenses the customer owns and licenses shared with them as a co-user (B-139).
-		list( $visible, $visible_args ) = LicenseMembers::visible_condition( 'l', $customer_id );
+		list( $visible, $visible_args ) = LicenseMembers::listing_condition( 'l', $customer_id );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Table names from Schema::table_names(); values are placeholders.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(

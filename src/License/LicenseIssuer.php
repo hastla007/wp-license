@@ -795,7 +795,7 @@ final class LicenseIssuer {
 		$entitlements = json_decode( (string) $plan['entitlements_json'], true );
 		if ( is_array( $entitlements ) ) {
 			foreach ( $entitlements as $entitlement_key => $value ) {
-				if ( ! is_string( $entitlement_key ) || ! preg_match( '/^[a-zA-Z0-9_.-]{1,120}$/', $entitlement_key ) ) {
+				if ( ! is_string( $entitlement_key ) || ! preg_match( \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN, $entitlement_key ) ) {
 					continue;
 				}
 

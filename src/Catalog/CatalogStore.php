@@ -226,8 +226,12 @@ final class CatalogStore {
 			}
 		}
 
-		$new = self::by_key( (array) $catalog['entitlements'] );
-		$old = $existing ? self::by_key( (array) $existing['entitlements'] ) : array();
+		// AUD-06: both sides in the normal form. A product stored by an earlier version has its texts in the
+		// order of its file; that order alone is no change.
+		$catalog  = CatalogFile::canonical( $catalog );
+		$existing = $existing ? CatalogFile::canonical( $existing ) : null;
+		$new      = self::by_key( (array) $catalog['entitlements'] );
+		$old      = $existing ? self::by_key( (array) $existing['entitlements'] ) : array();
 		$report['added']   = array_values( array_diff( array_keys( $new ), array_keys( $old ) ) );
 		$report['removed'] = array_values( array_diff( array_keys( $old ), array_keys( $new ) ) );
 		foreach ( $new as $key => $entitlement ) {
@@ -242,7 +246,9 @@ final class CatalogStore {
 			// `take_over`: the command line hands a product back to the shipped files (BundledCatalogs).
 			$takes_over       = ( self::SOURCE_BUNDLED === (string) ( $existing['source'] ?? '' ) && self::SOURCE_BUNDLED !== $source )
 				|| ( ! empty( $context['take_over'] ) && (string) ( $existing['source'] ?? '' ) !== $source );
-			$report['result'] = (string) ( $existing['fingerprint'] ?? '' ) === $fingerprint && ! $takes_over ? self::RESULT_UNCHANGED : self::RESULT_UPDATED;
+			// AUD-06: the fingerprint of the stored content, not the stored `fingerprint`: earlier versions
+			// hashed the texts in the order of the file, and an update must not report every product as changed.
+			$report['result'] = CatalogFile::fingerprint( $existing ) === $fingerprint && ! $takes_over ? self::RESULT_UNCHANGED : self::RESULT_UPDATED;
 		}
 		$report = self::with_plans_in_use( $report, $catalog );
 		if ( $dry_run || self::RESULT_UNCHANGED === $report['result'] ) {

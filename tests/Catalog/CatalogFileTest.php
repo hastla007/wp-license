@@ -11,6 +11,7 @@ use WPLC\Catalog\CatalogStore;
 use WPLC\Catalog\EntitlementCatalog;
 
 require_once dirname( __DIR__ ) . '/Admin/wp-function-stubs.php';
+require_once __DIR__ . '/LegacyCatalogFingerprint.php';
 
 final class CatalogFileTest extends TestCase {
 
@@ -380,6 +381,9 @@ final class CatalogFileTest extends TestCase {
 		$this->assertSame( array( CatalogFile::STATUS_AVAILABLE, CatalogFile::STATUS_PLANNED ), $schema['properties']['status']['enum'] );
 		$this->assertSame( CatalogFile::MAX_ENTITLEMENTS, $schema['properties']['entitlements']['maxItems'] );
 		$this->assertSame( array( 'key', 'label' ), $schema['$defs']['entitlement']['required'] );
+		// AUD-05: the validator and the schema use the same key pattern, anchored at the very end (no trailing line break).
+		$this->assertSame( trim( \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN, '/D' ), $schema['$defs']['entitlement']['properties']['key']['pattern'] );
+		$this->assertStringEndsWith( '$/D', \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN );
 		$this->assertSame( CatalogFile::MAX_LABEL_LENGTH, $schema['$defs']['label']['oneOf'][0]['maxLength'] );
 		$this->assertSame( CatalogFile::MAX_DESCRIPTION_LENGTH, $schema['$defs']['description']['oneOf'][0]['maxLength'] );
 		$this->assertSame( array( 'en' ), $schema['$defs']['label']['oneOf'][1]['required'] );
@@ -389,5 +393,106 @@ final class CatalogFileTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/```json\n(\{.*?\n\})\n```/s', $markdown, $match ) );
 		$example = CatalogFile::parse( $match[1] );
 		$this->assertTrue( $example['ok'], (string) json_encode( $example['errors'] ) );
+	}
+
+	/** AUD-05: `$` without the modifier D also matches before a final line break. */
+	public function test_aud05_an_entitlement_key_with_a_line_break_is_refused(): void {
+		$file = array(
+			'format'       => 1,
+			'product_key'  => 'acme-pro',
+			'name'         => 'Acme Pro',
+			'prefix'       => 'acme',
+			'entitlements' => array(
+				array(
+					'key'   => "acme.x\n",
+					'label' => 'X',
+				),
+			),
+		);
+		foreach ( array( "acme.x\n", "acme.x\r\n", "\nacme.x", "acme.x\n\n", 'acme.x ' ) as $key ) {
+			$file['entitlements'][0]['key'] = $key;
+			$result                         = CatalogFile::parse( (string) json_encode( $file ) );
+			$this->assertFalse( $result['ok'], 'Key ' . json_encode( $key ) );
+			$this->assertSame( array( 'key_invalid' ), array_column( $result['errors'], 'code' ), 'Key ' . json_encode( $key ) );
+		}
+		$file['entitlements'][0]['key'] = 'acme.x';
+		$this->assertTrue( CatalogFile::parse( (string) json_encode( $file ) )['ok'] );
+
+		// The same pattern guards the keys of a plan: the product editor and the rights copied to a license.
+		$this->assertSame( array( 'acme.y' => true ), \WPLC\Catalog\EntitlementCatalog::merge( array(), array( "acme.x\n" => true, 'acme.y' => true ) ) );
+		$this->assertSame( array( 'acme.y' => true ), \WPLC\License\EntitlementSync::plan_entitlements( array( 'entitlements_json' => (string) json_encode( array( "acme.x\n" => true, 'acme.y' => true ) ) ) ) );
+	}
+
+	/**
+	 * The same catalog as WPLC_Legacy_Catalog_Fingerprint::sample() with every object in another order.
+	 */
+	private function sample_in_another_order(): string {
+		return '{"plans":{"agency":{"name":"Agency"},"single":{"name":{"de_DE":"Einzel","en":"Single"}}},'
+			. '"install_steps":[{"de_CH":"Installiere das ZIP (CH).","de_DE":"Installiere das ZIP.","en":"Install the ZIP."}],'
+			. '"docs_url":{"de_DE":"https://example.org/de/docs","en":"https://example.org/docs"},'
+			. '"entitlements":[{"status":"available","description":{"de_DE":"Exportiert Daten.","en":"Exports data."},"label":{"de_CH":"Export (CH)","de_DE_formal":"Export (Sie)","de_DE":"Export (du)","en":"Export"},"key":"legacy.export"},'
+			. '{"status":"planned","label":{"en":"Sync"},"key":"legacy.sync"}],'
+			. '"name":{"de_DE_formal":"Legacy Pro (Sie)","de_CH":"Legacy Pro (CH)","de_DE":"Legacy Pro (du)","en":"Legacy Pro"},"prefix":"legacy","product_key":"legacy-pro","format":1}';
+	}
+
+	/** AUD-06: two files with the same meaning have one fingerprint, whatever the order of their locales. */
+	public function test_aud06_fingerprint_and_normal_form_do_not_depend_on_the_order_of_the_locales(): void {
+		$first  = CatalogFile::parse( WPLC_Legacy_Catalog_Fingerprint::sample() );
+		$second = CatalogFile::parse( $this->sample_in_another_order() );
+		$this->assertTrue( $first['ok'] && $second['ok'] );
+
+		$this->assertSame( CatalogFile::fingerprint( $first['catalog'] ), CatalogFile::fingerprint( $second['catalog'] ) );
+		$this->assertSame( $first['catalog'], $second['catalog'], 'One normal form: English first, the other locales in byte order.' );
+		$this->assertSame( array( 'en', 'de_CH', 'de_DE', 'de_DE_formal' ), array_keys( $first['catalog']['name'] ) );
+		$this->assertSame( array( 'en', 'de_CH', 'de_DE', 'de_DE_formal' ), array_keys( $first['catalog']['entitlements'][0]['label'] ) );
+		$this->assertSame( array( 'en', 'de_DE' ), array_keys( $first['catalog']['entitlements'][0]['description'] ) );
+		$this->assertSame( array( 'en', 'de_DE' ), array_keys( $first['catalog']['docs_url'] ) );
+		$this->assertSame( array( 'en', 'de_CH', 'de_DE' ), array_keys( $first['catalog']['install_steps'][0] ) );
+		$this->assertSame( array( 'agency', 'single' ), array_keys( $first['catalog']['plans'] ) );
+		$this->assertSame( CatalogFile::encode( $first['catalog'] ), CatalogFile::encode( $second['catalog'] ) );
+
+		// The second file is the same catalog for the store: nothing is written, nothing counts as changed.
+		$this->assertSame( CatalogStore::RESULT_CREATED, CatalogStore::import_json( WPLC_Legacy_Catalog_Fingerprint::sample(), CatalogStore::SOURCE_RELEASE )['result'] );
+		$imported_at = CatalogStore::get( 'legacy-pro' );
+		$again       = CatalogStore::import_json( $this->sample_in_another_order(), CatalogStore::SOURCE_RELEASE, 0, true );
+		$this->assertSame( array( CatalogStore::RESULT_UNCHANGED, array(), array(), array() ), array( $again['result'], $again['added'], $again['removed'], $again['changed'] ) );
+		$this->assertSame( CatalogStore::RESULT_UNCHANGED, CatalogStore::import_json( $this->sample_in_another_order(), CatalogStore::SOURCE_RELEASE )['result'] );
+		$this->assertSame( $imported_at, CatalogStore::get( 'legacy-pro' ) );
+
+		// A text that really differs is still a change.
+		$changed = str_replace( 'Export (du)', 'Export (Du)', $this->sample_in_another_order() );
+		$report  = CatalogStore::import_json( $changed, CatalogStore::SOURCE_RELEASE, 0, true );
+		$this->assertSame( array( CatalogStore::RESULT_UPDATED, array( 'legacy.export' ) ), array( $report['result'], $report['changed'] ) );
+	}
+
+	/**
+	 * AUD-06, existing installations: a product stored by an earlier version (texts in the order of the
+	 * file, fingerprint over that order) is the same catalog as its file, in any order of the locales.
+	 */
+	public function test_aud06_a_product_stored_by_an_earlier_version_is_not_reported_as_changed(): void {
+		$sample = WPLC_Legacy_Catalog_Fingerprint::sample();
+		$stored = WPLC_Legacy_Catalog_Fingerprint::stored( $sample, CatalogStore::SOURCE_RELEASE );
+		$this->assertSame( WPLC_Legacy_Catalog_Fingerprint::SAMPLE_FINGERPRINT, $stored['fingerprint'], 'The copy of the old rules gives the fingerprint the old code gave.' );
+		$this->assertSame( array( 'en', 'de_DE', 'de_DE_formal', 'de_CH' ), array_keys( $stored['name'] ), 'Stored in the order of the file.' );
+		$current = CatalogFile::fingerprint( CatalogFile::parse( $sample )['catalog'] );
+		$this->assertNotSame( $stored['fingerprint'], $current, 'The fingerprint of this file is another one now.' );
+
+		// The fingerprint is computed from the content, so the stored form of the earlier version has the same one.
+		$this->assertSame( $current, CatalogFile::fingerprint( $stored ) );
+		$this->assertSame( CatalogFile::parse( $sample )['catalog'], array_diff_key( CatalogFile::canonical( $stored ), array( 'source' => 1, 'imported_at' => 1, 'fingerprint' => 1 ) ) );
+
+		$write = new ReflectionMethod( CatalogStore::class, 'write' );
+		$write->setAccessible( true );
+		$write->invoke( null, array( 'legacy-pro' => $stored ) );
+		foreach ( array( $sample, $this->sample_in_another_order() ) as $file ) {
+			$report = CatalogStore::import_json( $file, CatalogStore::SOURCE_RELEASE );
+			$this->assertSame( array( CatalogStore::RESULT_UNCHANGED, array(), array(), array() ), array( $report['result'], $report['added'], $report['removed'], $report['changed'] ) );
+		}
+		$this->assertSame( $stored, CatalogStore::get( 'legacy-pro' ), 'Nothing was written: source, time and stored fingerprint are the earlier ones.' );
+
+		// A real change is found against the earlier form too, and names only what changed.
+		$report = CatalogStore::import_json( str_replace( '"Sync"', '"Synchronisation"', $sample ), CatalogStore::SOURCE_RELEASE );
+		$this->assertSame( array( CatalogStore::RESULT_UPDATED, array( 'legacy.sync' ) ), array( $report['result'], $report['changed'] ) );
+		$this->assertSame( array( 'en', 'de_CH', 'de_DE', 'de_DE_formal' ), array_keys( CatalogStore::get( 'legacy-pro' )['name'] ), 'What is written from now on has the normal form.' );
 	}
 }

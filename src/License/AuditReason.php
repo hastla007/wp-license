@@ -107,6 +107,7 @@ final class AuditReason {
 	public const MEMBER_REMOVED_BY_OWNER        = 'member_removed_by_owner';
 	public const MEMBER_LEFT                    = 'member_left';
 	public const MEMBERS_REMOVED_WITH_OWNER     = 'members_removed_with_owner';
+	public const INVITATION_LIMIT_REACHED       = 'invitation_limit_reached';
 	public const TRANSFER_STARTED               = 'transfer_started';
 	public const TRANSFER_CANCELLED             = 'transfer_cancelled';
 	public const LICENSE_TRANSFERRED_BY_CUSTOMER = 'license_transferred_by_customer';
@@ -311,6 +312,7 @@ final class AuditReason {
 			self::MEMBER_REMOVED_BY_OWNER        => array( __( 'The license owner removed a co-user or withdrew an invitation.', 'wp-license' ), array() ),
 			self::MEMBER_LEFT                    => array( __( 'A co-user left the license.', 'wp-license' ), array() ),
 			self::MEMBERS_REMOVED_WITH_OWNER     => array( __( 'Co-users and open invitations were removed because the license has a new owner.', 'wp-license' ), array() ),
+			self::INVITATION_LIMIT_REACHED       => array( __( 'The account reached the hourly limit of co-user invitations and transfer offers; no further email was sent.', 'wp-license' ), array() ),
 			self::TRANSFER_STARTED               => array( __( 'The license owner started a transfer to another customer. It takes effect when the recipient accepts it.', 'wp-license' ), array() ),
 			self::TRANSFER_CANCELLED             => array( __( 'The license owner cancelled the open transfer.', 'wp-license' ), array() ),
 			self::LICENSE_TRANSFERRED_BY_CUSTOMER => array( __( 'Transferred by the previous owner; the recipient accepted the transfer in their account.', 'wp-license' ), array() ),

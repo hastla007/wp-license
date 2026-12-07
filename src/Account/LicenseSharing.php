@@ -80,6 +80,7 @@ final class LicenseSharing {
 			'invitation_already_member' => array( 'notice', __( 'You are already a co-user of this license.', 'wp-license' ) ),
 			'invitation_own_license'   => array( 'notice', __( 'This license already belongs to your account.', 'wp-license' ) ),
 			'invitation_member_limit'  => array( 'error', __( 'This license has no free co-user place at the moment. Ask the license owner to free one; your invitation stays valid until it expires.', 'wp-license' ) ),
+			'invitation_rate_limited'  => array( 'error', __( 'Nothing was sent: this account has sent too many invitations and transfer offers within one hour. Please try again in the next hour.', 'wp-license' ) ),
 			'invitation_busy'          => array( 'notice', __( 'A renewal of this license is being processed. Please try again in a few minutes.', 'wp-license' ) ),
 		);
 	}
@@ -157,6 +158,7 @@ final class LicenseSharing {
 			LicenseMembers::RESULT_ALREADY_MEMBER    => 'invitation_already_member',
 			LicenseMembers::RESULT_IS_OWNER          => 'invitation_own_license',
 			LicenseMembers::RESULT_BUSY              => 'invitation_busy',
+			LicenseMembers::RESULT_RATE_LIMITED      => 'invitation_rate_limited',
 		);
 		if ( LicenseMembers::RESULT_NOT_FOUND === $result && 'member_removed' === $success ) {
 			return 'member_not_found';

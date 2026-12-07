@@ -210,9 +210,12 @@ final class UpdateService {
 		$now = gmdate( 'Y-m-d H:i:s' );
 		$reuse = PackageStream::reuse_seconds();
 		$reuse_cutoff = gmdate( 'Y-m-d H:i:s', time() - $reuse );
+		// AUD-01: l.id is read too, so that has_access() finds the grace period of the open renewal like the update check.
 		$grant = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT dt.package_url, dt.license_id, dt.activation_id, dt.consumed_at, l.product_key, l.status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end FROM {$tables['download_tokens']} dt INNER JOIN {$tables['licenses']} l ON l.id = dt.license_id WHERE dt.token_hash = %s AND ( ( dt.consumed_at IS NULL AND dt.expires_at > %s ) OR dt.consumed_at > %s ) LIMIT 1",
+				'SELECT dt.package_url, dt.license_id, dt.activation_id, dt.consumed_at, l.id, l.product_key, l.status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end FROM %i dt INNER JOIN %i l ON l.id = dt.license_id WHERE dt.token_hash = %s AND ( ( dt.consumed_at IS NULL AND dt.expires_at > %s ) OR dt.consumed_at > %s ) LIMIT 1',
+				$tables['download_tokens'],
+				$tables['licenses'],
 				$token_hash,
 				$now,
 				$reuse_cutoff

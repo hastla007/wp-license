@@ -44,7 +44,6 @@
     },
     "src/Api/V1/UpdateService.php": {
         "WordPress.DB.PreparedSQL.InterpolatedNotPrepared": {
-            "\"SELECT dt.package_url, dt.license_id, dt.activation_id, dt.consumed_at, l.product_key, l.status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end FROM {$tables['download_tokens']} dt INNER JOIN {$tables['licenses']} l ON l.id = dt.license_id WHERE dt.token_hash = %s AND ( ( dt.consumed_at IS NULL AND dt.expires_at > %s ) OR dt.consumed_at > %s ) LIMIT 1\",": 2,
             "$wpdb->prepare( \"SELECT * FROM {$tables['licenses']} WHERE id = %d LIMIT 1\", (int) $activation['license_id'] ),": 1
         }
     },

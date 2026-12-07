@@ -182,7 +182,7 @@ final class EntitlementSync {
 		$decoded = json_decode( (string) ( $plan['entitlements_json'] ?? '' ), true );
 		$out     = array();
 		foreach ( is_array( $decoded ) ? $decoded : array() as $key => $value ) {
-			if ( is_string( $key ) && preg_match( '/^[a-zA-Z0-9_.-]{1,120}$/', $key ) ) {
+			if ( is_string( $key ) && preg_match( \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN, $key ) ) {
 				$out[ $key ] = $value;
 			}
 		}

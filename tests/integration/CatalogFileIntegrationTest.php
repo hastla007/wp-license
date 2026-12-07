@@ -16,6 +16,8 @@ use WPLC\Catalog\ProductEditor;
 use WPLC\CLI\CatalogCommand;
 use WPLC\Infrastructure\Database\Schema;
 
+require_once dirname( __DIR__ ) . '/Catalog/LegacyCatalogFingerprint.php';
+
 final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 
 	/**
@@ -1125,5 +1127,74 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$report            = CatalogStore::import_json( (string) wp_json_encode( $planned ), CatalogStore::SOURCE_CLI, 1 );
 		$this->assertSame( array( 'acme.pdf_export', 'acme.webhooks' ), $report['planned_in_use'] );
 		$this->assertCount( 2, $report['plans_in_use'], 'Both plans grant acme.pdf_export.' );
+	}
+
+	/**
+	 * AUD-06 on an existing installation. Until 7 Dec 2026 a product was stored with its texts in the
+	 * order of its file and a fingerprint over that order; the shipped files list `de_CH` last, so the
+	 * fingerprint of every one of them is another one now. The update must not report the seven
+	 * products as changed: no import, no audit entry, no notice, the catalog option untouched.
+	 */
+	public function test_aud06_an_update_does_not_report_the_products_of_an_earlier_version_as_changed(): void {
+		global $wpdb;
+		$files    = (array) glob( dirname( __DIR__, 2 ) . '/catalogs/*.json' );
+		$products = array();
+		$read     = array();
+		foreach ( $files as $path ) {
+			$json   = (string) file_get_contents( $path );
+			$stored = WPLC_Legacy_Catalog_Fingerprint::stored( $json, CatalogStore::SOURCE_BUNDLED );
+			$this->assertNotSame( $stored['fingerprint'], CatalogFile::fingerprint( CatalogFile::parse( $json )['catalog'] ), basename( $path ) . ': the fingerprint differs from the one the earlier version stored.' );
+			$products[ $stored['product_key'] ] = $stored;
+			$read[ $stored['product_key'] ]     = $stored['fingerprint'];
+		}
+		$this->assertCount( 7, $products );
+		// Form came from a release package of the vendor (rule 1), with the content of the shipped file.
+		$products['form-captain-pro']['source'] = CatalogStore::SOURCE_RELEASE;
+		update_option( CatalogStore::OPTION, array( 'format' => 1, 'products' => $products ), false );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE action LIKE %s', Schema::table_names()['audit_log'], 'catalog_%' ) );
+		CatalogStore::reset_cache();
+		$this->shipped_files_read_by_an_earlier_version( $read );
+		$catalog = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, CatalogStore::OPTION ) );
+		$audit   = static function () use ( $wpdb ): int {
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE action LIKE %s', Schema::table_names()['audit_log'], 'catalog_%' ) );
+		};
+
+		// What `wp wplc catalog sync --dry-run` says before the update runs.
+		$preview = BundledCatalogs::preview();
+		$this->assertSame( array( array(), array(), array() ), array( $preview['imported'], $preview['failed'], $preview['differs'] ), 'Nothing to import, and the vendor copy of Form matches the shipped file.' );
+		foreach ( $preview['reports'] as $product_key => $report ) {
+			$this->assertSame( array( CatalogStore::RESULT_UNCHANGED, array(), array(), array() ), array( $report['result'], $report['added'], $report['removed'], $report['changed'] ), $product_key );
+		}
+
+		// The first request after the update (other plugin version, other folder hash in the record).
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$state = BundledCatalogs::state( true );
+		$this->assertSame( array( WPLC_VERSION, BundledCatalogs::hash() ), array( $state['version'], $state['hash'] ), 'The folder was read.' );
+		$this->assertSame( array(), $state['last'], 'No import is recorded.' );
+		$this->assertSame( array(), BundledCatalogs::notice() );
+		$this->assertSame( 0, $audit() );
+		$this->assertSame( $catalog, $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, CatalogStore::OPTION ) ), 'The catalog option is byte for byte what the earlier version stored.' );
+		$this->assertSame( CatalogStore::SOURCE_RELEASE, CatalogStore::get( 'form-captain-pro' )['source'] );
+		// What the product editor offers is unchanged.
+		$this->assertContains( 'voucher.white_label', array_merge( EntitlementCatalog::known_keys(), array_column( CatalogStore::get( 'voucher-captain-pro' )['entitlements'], 'key' ) ) );
+
+		// The release package of the vendor with the same file: unchanged as well (no take-over of the six others either).
+		$this->assertSame( CatalogStore::RESULT_UNCHANGED, CatalogStore::import_json( (string) file_get_contents( dirname( __DIR__, 2 ) . '/catalogs/form-captain-pro.json' ), CatalogStore::SOURCE_RELEASE )['result'] );
+		$this->assertSame( 0, $audit() );
+
+		// A shipped file that really differs from the stored product is still imported, and only that one.
+		$older = $products;
+		$older['course-captain-pro']['entitlements'] = array();
+		$older['course-captain-pro']['fingerprint']  = WPLC_Legacy_Catalog_Fingerprint::fingerprint( $older['course-captain-pro'] );
+		update_option( CatalogStore::OPTION, array( 'format' => 1, 'products' => $older ), false );
+		CatalogStore::reset_cache();
+		$this->shipped_files_read_by_an_earlier_version( $read );
+		BundledCatalogs::maybe_sync();
+		CatalogStore::reset_cache();
+		$this->assertSame( array( 'course-captain-pro' ), BundledCatalogs::state( true )['last']['imported'] );
+		$this->assertSame( 1, $audit() );
+		$this->assertSame( CatalogFile::fingerprint( CatalogStore::get( 'course-captain-pro' ) ), CatalogStore::get( 'course-captain-pro' )['fingerprint'], 'What is written now carries the new fingerprint.' );
+		$this->assertSame( $products['pass-captain-pro'], CatalogStore::get( 'pass-captain-pro' ), 'The other products keep the stored form of the earlier version.' );
 	}
 }

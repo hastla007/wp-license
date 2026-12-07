@@ -288,9 +288,10 @@ final class PackageStream {
 		$token_hash = hash( 'sha256', $token );
 		$now = gmdate( 'Y-m-d H:i:s' );
 		$reuse_cutoff = gmdate( 'Y-m-d H:i:s', time() - self::reuse_seconds() );
+		// AUD-01: l.id is read too, so that has_access() finds the grace period of the open renewal like the update check.
 		$grant = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT s.release_id, s.source, s.consumed_at, l.product_key, l.status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end FROM %i s INNER JOIN %i l ON l.id = s.license_id WHERE s.token_hash = %s AND ( ( s.consumed_at IS NULL AND s.expires_at > %s ) OR s.consumed_at > %s ) LIMIT 1',
+				'SELECT s.release_id, s.source, s.consumed_at, l.id, l.product_key, l.status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end FROM %i s INNER JOIN %i l ON l.id = s.license_id WHERE s.token_hash = %s AND ( ( s.consumed_at IS NULL AND s.expires_at > %s ) OR s.consumed_at > %s ) LIMIT 1',
 				$tables['package_streams'],
 				$tables['licenses'],
 				$token_hash,

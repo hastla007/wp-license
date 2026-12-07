@@ -8,6 +8,7 @@
 namespace WPLC\License;
 
 use WPLC\Admin\SupportActions;
+use WPLC\Api\V1\Authenticator;
 use WPLC\Infrastructure\Database\Schema;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,6 +53,11 @@ final class LicenseMembers {
 	public const DEFAULT_INVITATION_DAYS = 14;
 
 	/**
+	 * Most shared license IDs listing_condition() writes into a query; above it, the subquery form is used.
+	 */
+	public const LISTING_ID_LIMIT = 2000;
+
+	/**
 	 * Result codes.
 	 */
 	public const RESULT_INVITED          = 'invited';
@@ -74,6 +80,12 @@ final class LicenseMembers {
 	public const RESULT_BUSY             = 'busy';
 	public const RESULT_REMOVED          = 'removed';
 	public const RESULT_FAILED           = 'failed';
+	public const RESULT_RATE_LIMITED     = 'rate_limited';
+
+	/**
+	 * Audit action: the owner account reached the hourly limit of invitations and transfer offers (AUD-02).
+	 */
+	public const AUDIT_INVITATION_LIMITED = 'license_invitation_limited';
 
 	/**
 	 * Register hooks.
@@ -301,6 +313,50 @@ final class LicenseMembers {
 	}
 
 	/**
+	 * The same condition for the lists of the customer account, without a subquery (AUD-15).
+	 *
+	 * A subquery under OR keeps the database from using the indexes on customer_id and on the ID together: the
+	 * menu check, the count and the page query read the whole license table. Here the few shared license IDs are
+	 * read first (index user_status) and written into the condition, so an account without a shared license is
+	 * asked by customer_id alone and one with shared licenses by customer_id or a short list of IDs. Above
+	 * LISTING_ID_LIMIT shared licenses the subquery form of visible_condition() is returned.
+	 *
+	 * Use visible_condition() where one statement must decide the access to a single row.
+	 *
+	 * @param string $alias   Alias of the licenses table, e.g. "l"; empty for none.
+	 * @param int    $user_id User ID.
+	 * @return array{0:string,1:array<int,mixed>} SQL fragment with placeholders and its arguments.
+	 */
+	public static function listing_condition( string $alias, int $user_id ): array {
+		global $wpdb;
+
+		$tables = Schema::table_names();
+		$column = '' === $alias ? '' : $alias . '.';
+		$ids    = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT license_id FROM %i WHERE user_id = %d AND kind = %s AND status = %s ORDER BY license_id ASC LIMIT %d',
+				$tables['license_members'],
+				$user_id,
+				self::KIND_MEMBER,
+				self::STATUS_ACTIVE,
+				self::LISTING_ID_LIMIT + 1
+			)
+		);
+		$ids    = array_values( array_unique( array_map( 'intval', is_array( $ids ) ? $ids : array() ) ) );
+		if ( ! $ids ) {
+			return array( "{$column}customer_id = %d", array( $user_id ) );
+		}
+		if ( count( $ids ) > self::LISTING_ID_LIMIT ) {
+			return self::visible_condition( $alias, $user_id );
+		}
+
+		return array(
+			"( {$column}customer_id = %d OR {$column}id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) )',
+			array_merge( array( $user_id ), $ids ),
+		);
+	}
+
+	/**
 	 * Co-users, open co-user invitations and the open transfer of a license.
 	 *
 	 * @param int $license_id License ID.
@@ -428,6 +484,10 @@ final class LicenseMembers {
 			return self::RESULT_LIMIT;
 		}
 
+		if ( ! self::may_send_invitation( $license_id, $actor ) ) {
+			return self::RESULT_RATE_LIMITED;
+		}
+
 		$created = self::create_invitation( $license, self::KIND_MEMBER, $email, $actor );
 		if ( null === $created ) {
 			return self::RESULT_FAILED;
@@ -484,6 +544,10 @@ final class LicenseMembers {
 			return self::RESULT_TRANSFER_PENDING;
 		}
 
+		if ( ! self::may_send_invitation( $license_id, $actor ) ) {
+			return self::RESULT_RATE_LIMITED;
+		}
+
 		$created = self::create_invitation( $license, self::KIND_TRANSFER, $email, $actor );
 		if ( null === $created ) {
 			return self::RESULT_FAILED;
@@ -501,6 +565,56 @@ final class LicenseMembers {
 		do_action( 'wplc/license_transfer_started', $license_id, (int) $created['id'], $actor );
 
 		return self::RESULT_TRANSFER_STARTED;
+	}
+
+	/**
+	 * How many co-user invitations and transfer offers one owner account may send per hour (AUD-02); 0 = no limit.
+	 *
+	 * @param int $user_id The owner account that sends.
+	 * @return int
+	 */
+	public static function invitations_per_hour( int $user_id ): int {
+		/**
+		 * Filter how many co-user invitations and transfer offers one customer account may send per hour; 0 = no limit (since 0.2.0, AUD-02).
+		 *
+		 * Each of them sends an email of the shop to an address the customer typed. Wins over the setting.
+		 *
+		 * @since 0.2.0
+		 *
+		 * @param int $limit   Emails per hour and account; 0 = no limit. Default: the setting "Invitations and transfer offers per hour and account" (20).
+		 * @param int $user_id The owner account that sends.
+		 */
+		return max( 0, (int) apply_filters( 'wplc_account_invitations_per_hour', \WPLC\Settings\Registry::int( 'invitations_per_hour' ), $user_id ) );
+	}
+
+	/**
+	 * Count one invitation or transfer offer of an owner account and say whether it may be sent (AUD-02).
+	 *
+	 * Withdrawing an invitation or cancelling an offer frees the place on the license, so the
+	 * number of co-users does not bound how many addresses an account can write to. The counter
+	 * does: an atomic hourly counter per account, in the same store as the limits of the API.
+	 * Called after every other check, so a refused request (invalid or own address, duplicate,
+	 * no free place) is not counted. Without a writable counter nothing is sent.
+	 *
+	 * @param int $license_id License the request is for (audit entry).
+	 * @param int $actor      Owner account.
+	 * @return bool
+	 */
+	private static function may_send_invitation( int $license_id, int $actor ): bool {
+		$limit = self::invitations_per_hour( $actor );
+		if ( $limit < 1 ) {
+			return true;
+		}
+		$hits = Authenticator::increment_bucket( Authenticator::limiter_hash( 'account-invitation', (string) $actor ), gmdate( 'Y-m-d H:00:00' ) );
+		if ( false !== $hits && $hits <= $limit ) {
+			return true;
+		}
+		if ( $hits === $limit + 1 ) {
+			// Once per hour and account; the address is not recorded.
+			AuditLog::record( self::AUDIT_INVITATION_LIMITED, 'license', $license_id, AuditReason::INVITATION_LIMIT_REACHED, null, array( 'limit_per_hour' => $limit ), $actor );
+		}
+
+		return false;
 	}
 
 	/**

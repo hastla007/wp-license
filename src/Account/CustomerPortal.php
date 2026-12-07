@@ -462,7 +462,7 @@ final class CustomerPortal {
 		LicenseSharing::render_invitation_prompt();
 
 		// The customer's own licenses and the licenses shared with them as a co-user (B-139).
-		list( $visible, $visible_args ) = LicenseMembers::visible_condition( '', $user_id );
+		list( $visible, $visible_args ) = LicenseMembers::listing_condition( '', $user_id );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- fixed fragment with placeholders.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare( "SELECT COUNT(*) FROM {$tables['licenses']} WHERE {$visible}", $visible_args )
