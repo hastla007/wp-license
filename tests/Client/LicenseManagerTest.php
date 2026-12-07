@@ -149,6 +149,43 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertSame( LicenseStatus::STATE_STALE, $manager->status()->state );
 	}
 
+	/**
+	 * AUD-07: `401 installation_secret_invalid` is a key problem of the server. The site keeps its rights and
+	 * keeps checking; the notice asks for the key, and it goes away by itself once the server reads the
+	 * credential again. This is the behavior docs/API-V1.md and docs/CLIENT-INTEGRATION.md describe.
+	 */
+	public function test_aud07_installation_secret_invalid_keeps_rights_retries_and_heals_without_a_new_activation(): void {
+		$manager                    = $this->activated();
+		$credentials                = $this->kit->credentials();
+		$this->kit->server->queue[] = WPLC_Test_Server::error( 401, 'installation_secret_invalid' );
+		$this->kit->advance( DAY_IN_SECONDS );
+		$manager->run_scheduled_check();
+
+		$status = $manager->status();
+		$this->assertSame( array( LicenseStatus::STATE_ACTIVE, 'installation_secret_invalid', true ), array( $status->state, $status->last_error, $status->needs_reactivation ) );
+		$this->assertTrue( $manager->is_entitled( 'feature.flag' ), 'Rights stay: the answer is not signed.' );
+		$this->assertStringContainsString( 'Enter the license key again', $manager->notice()['text'] );
+
+		// The server has its key back. The next check of the same installation succeeds: no notice, no new activation.
+		$this->kit->advance( DAY_IN_SECONDS );
+		$manager->run_scheduled_check();
+		$status = $manager->status();
+		$this->assertSame( array( LicenseStatus::STATE_ACTIVE, '', false ), array( $status->state, $status->last_error, $status->needs_reactivation ) );
+		$this->assertSame( $credentials, $this->kit->credentials(), 'The same installation ID and secret.' );
+		$this->assertCount( 2, $this->kit->server->requests, 'Two checks were sent.' );
+		$this->assertSame( array(), array_filter( array_column( $this->kit->server->requests, 'url' ), static function ( $url ) { return false !== strpos( (string) $url, '/activations' ); } ), 'No activation request was sent.' );
+
+		// Both documents describe exactly this.
+		$api    = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/API-V1.md' );
+		$this->assertSame( 1, preg_match( '/^\| `installation_secret_invalid` \| 401 \| signed \| (.+) \|$/m', $api, $row ) );
+		foreach ( array( 'cache_expires_at', 'keep checking', 'activated again' ) as $needle ) {
+			$this->assertStringContainsString( $needle, $row[1], 'docs/API-V1.md, installation_secret_invalid: ' . $needle );
+		}
+		$this->assertStringNotContainsString( 'Retry later; do not drop local rights.', $api );
+		$client = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/CLIENT-INTEGRATION.md' );
+		$this->assertStringContainsString( '| `reactivate` | `401 activation_not_found`, `401 installation_secret_invalid`, `404 license_not_found` |', $client );
+	}
+
 	/** @return array<string,array{0:mixed,1:string,2:string,3:bool}> */
 	public function data_unsigned_errors(): array {
 		$keep = LicenseManager::CLASS_KEEP;

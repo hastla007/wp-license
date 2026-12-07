@@ -345,7 +345,7 @@ The product client must verify the signatures of the metadata and the SHA-256 of
 | `invalid_request_signature` | 401 | signed | Authentication headers missing or malformed. |
 | `request_expired` | 401 | signed | Timestamp outside five minutes; compare the clock with `data.server_time`. Not a license problem. |
 | `activation_not_found` | 401 | signed | The installation ID is unknown to the server, or the signature does not match its credential (both get the same answer). Activate again. |
-| `installation_secret_invalid` | 401 | signed | The server cannot read the stored credential (server-side key problem). Retry later; do not drop local rights. |
+| `installation_secret_invalid` | 401 | signed | The server cannot read the stored credential: a key problem on the server (an encryption key left the ring too early, or one node lacks it), nothing the site caused. The answer is not signed: keep the cached rights until `cache_expires_at` and keep checking; the same credentials work again once the server has the key back. If the key is gone for good, the site has to be activated again with the license key. The client library does both: it keeps the snapshot, repeats the check with its back-off, shows the notice that asks for the key (class `reactivate`, [CLIENT-INTEGRATION.md](CLIENT-INTEGRATION.md)), and an activation with the key then creates a new installation. |
 | `product_mismatch` | 403 | activations | The key belongs to another product. |
 | `license_expired` | 403 | activations | Paid period and grace period are over. Offer renewal. |
 | `license_suspended` | 403 | activations | Blocked by the shop. Refer to support. |
