@@ -37,8 +37,8 @@ A license runs for one billing period (month or year) and is renewed either **ma
 
 ### Retries and the grace period
 
-- After a declined payment the license becomes `past_due` (the customer gets "Renewal payment failed") and is retried on day 1, 3 and 7 after the due date (filter `wplc_renewal_retry_days`). A decline that must not be retried (lost or stolen card) stops at once; the customer has to pay the order.
-- During the **grace period of 14 days** (filter `wplc_renewal_grace_days`, 1 to 90; keep it longer than the last retry day) a `past_due` license, or one with automatic renewal pending, keeps access. At its end the license expires.
+- After a declined payment the license becomes `past_due` (the customer gets "Renewal payment failed") and is retried on day 1, 3 and 7 after the due date. The days are the setting **Retry days of a failed charge** (License settings; up to 6 days, an empty field means no retry: the first failed charge is final); the filter `wplc_renewal_retry_days` wins over the setting. A decline that must not be retried (lost or stolen card) stops at once; the customer has to pay the order.
+- During the **grace period of 14 days** (setting **Grace period after the paid period**, 1 to 90 days; the filter `wplc_renewal_grace_days` wins over the setting; keep it longer than the last retry day; both settings are described in [chapter 13](13-settings.md)) a `past_due` license, or one with automatic renewal pending, keeps access. At its end the license expires.
 - A payment whose result is unknown (timeout, crash) is not a decline: the license keeps its status, the customer cannot pay twice, and the hourly check repeats the same request until Stripe answers definitely. After 12 hours without an answer the renewal goes to review.
 - 3-D Secure: when the bank asks for authentication, automatic retries stop and the customer account shows "Complete renewal payment", which leads to the pay page of the same order.
 
@@ -136,8 +136,8 @@ Charges, expiries and reminders stop while billing is paused: on a staging copy,
 
 | Hook | Purpose |
 | --- | --- |
-| `wplc_renewal_grace_days` | Grace period in days (1 to 90, default 14). |
-| `wplc_renewal_retry_days` | Retry days after the due date (default 1, 3, 7). |
+| `wplc_renewal_grace_days` | Grace period in days (1 to 90). Default: the setting "Grace period after the paid period" (14). Wins over the setting. |
+| `wplc_renewal_retry_days` | Retry days after the due date. Default: the setting "Retry days of a failed charge" (1, 3, 7); an empty list means no retry. Wins over the setting. |
 | `wplc_renewal_requires_advance_notice` | `false`: charge without the advance-notice rule. |
 | `wplc_renewal_charge_allowed` | Postpone a charge for your own reason. |
 | `wplc_combined_renewals` | Combine due automatic renewals of one customer into one order and charge (default: the setting, off). |

@@ -38,7 +38,7 @@ final class ConsistencyCheckTest extends TestCase {
 			mkdir( $dir . '/' . $sub, 0777, true );
 		}
 		$files = array_merge(
-			array( 'wp-license.php', 'docs/TODO.md', 'docs/QUALITY-GATES.md' ),
+			array( 'wp-license.php', 'docs/TODO.md', 'docs/QUALITY-GATES.md', 'docs/RELEASE-READINESS.md' ),
 			array_map(
 				static function ( string $file ): string {
 					return substr( $file, strlen( self::root() ) + 1 );
@@ -117,6 +117,8 @@ final class ConsistencyCheckTest extends TestCase {
 		$this->assertStringContainsString( 'docs/QUALITY-GATES.md: says ' . array_sum( $jobs ) . ' CI jobs; the workflows define ' . ( array_sum( $jobs ) + 1 ), $problems );
 		$this->assertStringContainsString( 'docs/TODO.md: says ' . $jobs['integration'] . ' integration cells; the workflows define ' . ( $jobs['integration'] + 1 ), $problems );
 		$this->assertStringContainsString( 'integration cells (table)', $problems );
+		// AUD-14: the release checklist is compared too.
+		$this->assertStringContainsString( 'docs/RELEASE-READINESS.md: says ' . $jobs['integration'] . ' integration cells (release checklist); the workflows define ' . ( $jobs['integration'] + 1 ), $problems );
 
 		$copy = $this->copy();
 		self::replace( $copy . '/.github/workflows/phpunit.yml', 'php: ["8.5", "8.6"]', 'php: ["8.4", "8.5", "8.6"]' );

@@ -11,7 +11,7 @@
  * - docs/TODO.md: the numbers of open and done tasks per severity in the overview at the top, the lists of
  *   open task numbers and the totals, against the task lines of the file (`- [ ]` / `- [x]` at the start
  *   of a line; indented check boxes are notes, not tasks);
- * - docs/TODO.md and docs/QUALITY-GATES.md: the number of CI jobs, unit jobs and integration cells, against
+ * - docs/TODO.md, docs/QUALITY-GATES.md and docs/RELEASE-READINESS.md: the number of CI jobs, unit jobs and integration cells, against
  *   the workflows under .github/workflows that run on pull requests;
  * - languages/: the template carries the plugin version, and every .po file has exactly the texts of the
  *   template, all translated, none marked fuzzy or obsolete, with a compiled .mo next to it.
@@ -236,6 +236,8 @@ if ( ! function_exists( 'wplc_consistency_tasks' ) ) {
 		$expect( 'docs/QUALITY-GATES.md', '/starts \d+ jobs: (\d+) unit,/', $unit, 'unit jobs' );
 		$expect( 'docs/QUALITY-GATES.md', '/starts \d+ jobs: \d+ unit, (\d+) integration cells/', $integration, 'integration cells' );
 		$expect( 'docs/QUALITY-GATES.md', '/\((\d+) cells:/', $integration, 'integration cells (table)' );
+		// AUD-14: the release checklist names the number of integration cells as well.
+		$expect( 'docs/RELEASE-READINESS.md', '/integration tests \(all (\d+) cells\)/', $integration, 'integration cells (release checklist)' );
 		$expect( 'docs/TODO.md', '/^- \*\*In CI[^\n]*?:\*\* (\d+) Jobs:/m', $total, 'CI jobs' );
 		$expect( 'docs/TODO.md', '/^- \*\*In CI[^\n]*? (\d+) × Unit/m', $unit, 'unit jobs' );
 		$expect( 'docs/TODO.md', '/^- \*\*In CI[^\n]*? (\d+) Integrationszellen/m', $integration, 'integration cells' );
