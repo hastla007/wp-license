@@ -88,11 +88,6 @@ A license that grants no access cannot be activated: `403 license_expired` (paid
     "staging_parent_id": null,
     "entitlements": {"feature.export": true},
     "server_time": "2026-11-12 00:00:00",
-    "access": true,
-    "access_until": "2027-11-12 00:00:00",
-    "grace_until": null,
-    "activation_status": "active",
-    "product_key": "voucher-captain-pro",
     "cache_expires_at": "2026-11-26 00:00:00",
     "update_channels": ["stable", "beta"]
   },
@@ -169,7 +164,7 @@ A client must verify, in this order:
 
 The HMAC proves integrity in transit and of the client's cache, but the client knows the installation secret itself. Only the Ed25519 signature proves that this license server produced the answer.
 
-**Legacy fields.** `data`, `signature` and `signature_ed25519` are still sent so that product builds with an older bundled client keep working; the server will keep sending them for the whole of API v1. They are the only downgrade path: a client that accepts `data` + `signature` when `payload` is missing can be fed a stripped, replayed answer. New clients must require `payload`, `payload_signature` and (with a pinned key) `payload_signature_ed25519` and must ignore the legacy members. Removing the fallback from the bundled `LicenseClient` is tracked as B-158.
+**Legacy fields.** `data`, `signature` and `signature_ed25519` are still sent so that product builds with an older bundled client keep working; the server will keep sending them for the whole of API v1. They are the only downgrade path: a client that accepts `data` + `signature` when `payload` is missing can be fed a stripped, replayed answer. New clients must require `payload`, `payload_signature` and (with a pinned key) `payload_signature_ed25519` and must ignore the legacy members. The bundled `LicenseClient` never accepts them (B-158, done).
 
 `tests/Api/ServerClientInteropTest.php` checks that the payload signature of one response verifies with the copy of the client library used by hastla007/captain-pro and with the client of this repository (also through `LicenseClient::verified_server_data()`, which since client 2.0.2 checks only `payload_signature_ed25519` and requires the request nonce), and that the legacy `signature_ed25519` is still sent and valid for clients 1.x but accepted by neither.
 
@@ -447,7 +442,7 @@ Rejected requests are counted per error code and UTC minute and read as daily su
 
 ## Credential rotation and recovery
 
-Installation secrets are encrypted in a versioned envelope (`v1:<key-id>:<base64>`). Configure a key ring in `wp-config.php` before activating this release:
+Installation secrets are encrypted in a versioned envelope (`v2:<key-id>:<base64>`, bound to key ID, purpose and row; values in the older `v1:` form still decrypt and are rewritten, see `src/Security/SecretCrypto.php`). Configure a key ring in `wp-config.php` before activating this release:
 
 ```php
 define( 'WPLC_INSTALLATION_ENCRYPTION_KEYS', array(
