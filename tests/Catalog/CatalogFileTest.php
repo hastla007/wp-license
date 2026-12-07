@@ -380,6 +380,9 @@ final class CatalogFileTest extends TestCase {
 		$this->assertSame( array( CatalogFile::STATUS_AVAILABLE, CatalogFile::STATUS_PLANNED ), $schema['properties']['status']['enum'] );
 		$this->assertSame( CatalogFile::MAX_ENTITLEMENTS, $schema['properties']['entitlements']['maxItems'] );
 		$this->assertSame( array( 'key', 'label' ), $schema['$defs']['entitlement']['required'] );
+		// AUD-05: the validator and the schema use the same key pattern, anchored at the very end (no trailing line break).
+		$this->assertSame( trim( \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN, '/D' ), $schema['$defs']['entitlement']['properties']['key']['pattern'] );
+		$this->assertStringEndsWith( '$/D', \WPLC\Catalog\EntitlementCatalog::KEY_PATTERN );
 		$this->assertSame( CatalogFile::MAX_LABEL_LENGTH, $schema['$defs']['label']['oneOf'][0]['maxLength'] );
 		$this->assertSame( CatalogFile::MAX_DESCRIPTION_LENGTH, $schema['$defs']['description']['oneOf'][0]['maxLength'] );
 		$this->assertSame( array( 'en' ), $schema['$defs']['label']['oneOf'][1]['required'] );
@@ -389,5 +392,33 @@ final class CatalogFileTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/```json\n(\{.*?\n\})\n```/s', $markdown, $match ) );
 		$example = CatalogFile::parse( $match[1] );
 		$this->assertTrue( $example['ok'], (string) json_encode( $example['errors'] ) );
+	}
+
+	/** AUD-05: `$` without the modifier D also matches before a final line break. */
+	public function test_aud05_an_entitlement_key_with_a_line_break_is_refused(): void {
+		$file = array(
+			'format'       => 1,
+			'product_key'  => 'acme-pro',
+			'name'         => 'Acme Pro',
+			'prefix'       => 'acme',
+			'entitlements' => array(
+				array(
+					'key'   => "acme.x\n",
+					'label' => 'X',
+				),
+			),
+		);
+		foreach ( array( "acme.x\n", "acme.x\r\n", "\nacme.x", "acme.x\n\n", 'acme.x ' ) as $key ) {
+			$file['entitlements'][0]['key'] = $key;
+			$result                         = CatalogFile::parse( (string) json_encode( $file ) );
+			$this->assertFalse( $result['ok'], 'Key ' . json_encode( $key ) );
+			$this->assertSame( array( 'key_invalid' ), array_column( $result['errors'], 'code' ), 'Key ' . json_encode( $key ) );
+		}
+		$file['entitlements'][0]['key'] = 'acme.x';
+		$this->assertTrue( CatalogFile::parse( (string) json_encode( $file ) )['ok'] );
+
+		// The same pattern guards the keys of a plan: the product editor and the rights copied to a license.
+		$this->assertSame( array( 'acme.y' => true ), \WPLC\Catalog\EntitlementCatalog::merge( array(), array( "acme.x\n" => true, 'acme.y' => true ) ) );
+		$this->assertSame( array( 'acme.y' => true ), \WPLC\License\EntitlementSync::plan_entitlements( array( 'entitlements_json' => (string) json_encode( array( "acme.x\n" => true, 'acme.y' => true ) ) ) ) );
 	}
 }

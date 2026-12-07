@@ -22,8 +22,11 @@ final class EntitlementCatalog {
 
 	/**
 	 * Pattern every entitlement key must match.
+	 *
+	 * With the modifier D (AUD-05): without it `$` also matches before a final line break, and a key
+	 * such as "acme.x\n" passed the catalog import although the JSON schema refuses it.
 	 */
-	public const KEY_PATTERN = '/^[a-zA-Z0-9_.-]{1,120}$/';
+	public const KEY_PATTERN = '/^[a-zA-Z0-9_.-]{1,120}$/D';
 
 	/**
 	 * All known boolean entitlements that the product editor offers.
@@ -292,7 +295,7 @@ final class EntitlementCatalog {
 	private static function normalize( array $catalog ): array {
 		$clean = array();
 		foreach ( $catalog as $group => $entitlements ) {
-			if ( ! is_string( $group ) || ! preg_match( '/^[a-z0-9_-]{1,40}$/', $group ) || ! is_array( $entitlements ) ) {
+			if ( ! is_string( $group ) || ! preg_match( '/^[a-z0-9_-]{1,40}$/D', $group ) || ! is_array( $entitlements ) ) {
 				continue;
 			}
 			$clean[ $group ] = array();
