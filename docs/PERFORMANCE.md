@@ -190,6 +190,26 @@ The email part still uses WordPress' `get_users()` search, a leading-wildcard
 page also runs one releases lookup per license with a download button (tiny
 table, `product_status` index, 0.3 ms each); not worth batching.
 
+Since co-users (B-139) the three account queries (menu check on every account
+page, count and page of "Licenses", page "Sites") asked for
+`customer_id = ? OR id IN ( SELECT license_id FROM license_members … )`. With the
+subquery under `OR` the database cannot combine the indexes on `customer_id`
+and on the ID and reads the whole license table (AUD-15). The shared license
+IDs are now read first (index `user_status` of `license_members`) and written
+into the condition: `customer_id = ?` for an account without a shared license,
+`customer_id = ? OR id IN ( 12, 34 )` otherwise, which the database answers
+with the indexes `customer_product` and `PRIMARY` together. Above 2 000 shared
+licenses of one account the subquery form is kept. No new index, no migration.
+
+Measured on a scratch table with 50 000 licenses on MariaDB 12.3.3 (single
+statements, not a `bin/bench.php` run):
+
+| Query | before (ms) | rows read before | after (ms) |
+| --- | ---: | ---: | ---: |
+| menu check (has a license) | 6.4 | 50 000 | 0.4 (ID lookup) + 0.1 |
+| count for the list | 9.4 | 50 000 | 0.15 |
+| page of the list | 36.6 | 50 000 | 0.16 |
+
 ### License detail page
 
 All queries are lookups by license ID (`license_status`, `license_period`,

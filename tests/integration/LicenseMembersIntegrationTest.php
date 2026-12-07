@@ -449,6 +449,162 @@ final class LicenseMembersIntegrationTest extends WPLC_Portal_TestCase {
 	}
 
 	// ------------------------------------------------------------------
+	// AUD-15: the account reads the licenses of the account through the indexes.
+	// ------------------------------------------------------------------
+
+	/**
+	 * Licenses of other customers, inserted in bulk.
+	 *
+	 * @param int $count How many.
+	 * @return int[] Their IDs.
+	 */
+	private function seed_foreign_licenses( int $count ): array {
+		global $wpdb;
+		$tables = $this->tables();
+		$now    = gmdate( 'Y-m-d H:i:s' );
+		$run    = bin2hex( random_bytes( 4 ) );
+		for ( $offset = 0; $offset < $count; $offset += 500 ) {
+			$values = array();
+			for ( $i = $offset; $i < min( $count, $offset + 500 ); $i++ ) {
+				$values[] = $wpdb->prepare(
+					'(%s,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s)',
+					sprintf( '%s-0000-4000-8000-%012d', $run, $i ),
+					hash( 'sha256', $run . '|' . $i ),
+					'test',
+					'WPLC-' . strtoupper( substr( hash( 'sha256', $run . $i ), 0, 8 ) ),
+					900000 + $i,
+					'test-product',
+					'single',
+					'active',
+					'year',
+					$now,
+					gmdate( 'Y-m-d H:i:s', time() - 60 * ( $i + 10 ) ),
+					$now
+				);
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL -- test fixture, values prepared above.
+			$this->assertNotFalse( $wpdb->query( "INSERT INTO {$tables['licenses']} (license_uuid,license_key_hash,license_key_secret_id,key_prefix,customer_id,product_key,plan_key,status,billing_interval,starts_at,created_at,updated_at) VALUES " . implode( ',', $values ) ), $wpdb->last_error );
+		}
+
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$tables['licenses']} WHERE customer_id >= %d ORDER BY id ASC", 900000 ) ) );
+	}
+
+	/**
+	 * Rows the database read (through an index or by scanning) while a callback ran.
+	 *
+	 * @param callable $run Callback.
+	 * @return int
+	 */
+	private function rows_read( callable $run ): int {
+		global $wpdb;
+		$read = static function () use ( $wpdb ): int {
+			$sum = 0;
+			foreach ( (array) $wpdb->get_results( "SHOW SESSION STATUS LIKE 'Handler_read%'", ARRAY_A ) as $row ) {
+				$sum += (int) $row['Value'];
+			}
+			return $sum;
+		};
+		$before = $read();
+		$run();
+
+		return $read() - $before;
+	}
+
+	public function test_aud15_account_queries_read_the_licenses_of_the_account_and_not_the_table(): void {
+		global $wpdb;
+		$tables  = $this->tables();
+		$foreign = $this->seed_foreign_licenses( 3000 );
+		$this->assertCount( 3000, $foreign );
+		$wpdb->query( "ANALYZE TABLE {$tables['licenses']}" ); // phpcs:ignore WordPress.DB.PreparedSQL
+
+		$shared = $this->shared_license();
+		$second = $this->seed_license( array( 'customer_id' => $this->owner ) );
+		$nobody = self::factory()->user->create( array( 'role' => 'customer' ) );
+
+		// The conditions: an account without a shared license is asked by its customer ID alone.
+		list( $sql, $args ) = LicenseMembers::listing_condition( 'l', $this->owner );
+		$this->assertSame( array( 'l.customer_id = %d', array( $this->owner ) ), array( $sql, $args ) );
+		list( $sql, $args ) = LicenseMembers::listing_condition( '', $this->invitee );
+		$this->assertSame( array( '( customer_id = %d OR id IN ( %d ) )', array( $this->invitee, $shared['id'] ) ), array( $sql, $args ) );
+		$this->assertStringNotContainsString( 'SELECT', $sql );
+
+		// Menu check on every account page: owner, co-user without an own license, and an account without any.
+		foreach ( array( array( $this->owner, true ), array( $this->invitee, true ), array( $nobody, false ) ) as $case ) {
+			$has  = null;
+			$read = $this->rows_read(
+				static function () use ( &$has, $case ) {
+					$has = SiteOverview::customer_has_license( $case[0] );
+				}
+			);
+			$this->assertSame( $case[1], $has );
+			$this->assertLessThan( 50, $read, 'The menu check of account ' . $case[0] . ' read ' . $read . ' rows of ' . ( 3000 + 2 ) . ' licenses.' );
+		}
+		$own  = $this->seed_license( array( 'customer_id' => $this->invitee, 'created_at' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ) );
+		$site = $this->seed_activation( $own['id'], array( 'site_url' => 'https://a-own-site.example' ) );
+
+		// Page "Sites": own and shared licenses, read through the indexes.
+		$rows = array();
+		$read = $this->rows_read(
+			function () use ( &$rows ) {
+				$rows = SiteOverview::load( $this->invitee )['rows'];
+			}
+		);
+		$this->assertSame( array( $site['id'], $shared['site'] ), array_map( 'intval', array_column( $rows, 'activation_id' ) ) );
+		$this->assertLessThan( 200, $read, 'The page "Sites" read ' . $read . ' rows.' );
+		$this->assertSame( array(), SiteOverview::load( $nobody )['rows'] );
+
+		// Page "Licenses": the queries on the license table that select by account, run again one by one.
+		$queries = array();
+		$collect = static function ( $query ) use ( &$queries, $tables ) {
+			if ( false !== strpos( (string) $query, $tables['licenses'] ) && false !== strpos( (string) $query, 'customer_id =' ) && 0 === stripos( ltrim( (string) $query ), 'SELECT' ) ) {
+				$queries[] = (string) $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $collect );
+		$html = $this->render_portal( $this->invitee );
+		remove_filter( 'query', $collect );
+		$this->assertStringContainsString( $shared['key'], $html, 'The shared license is on the page.' );
+		$this->assertStringContainsString( $own['key'], $html, 'The own license is on the page.' );
+		$this->assertLessThan( strpos( $html, $shared['key'] ), strpos( $html, $own['key'] ), 'Newest first.' );
+		$this->assertGreaterThanOrEqual( 2, count( $queries ), 'Count and page of the license list.' );
+		foreach ( array_unique( $queries ) as $query ) {
+			$this->assertStringNotContainsString( $tables['license_members'], $query, 'No subquery under OR: ' . $query );
+			$read = $this->rows_read(
+				static function () use ( $wpdb, $query ) {
+					$wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL -- the query the page just ran.
+				}
+			);
+			$this->assertLessThan( 200, $read, 'Read ' . $read . ' rows: ' . $query );
+		}
+		// The owner sees both licenses and no foreign one.
+		$owner_html = $this->render_portal( $this->owner );
+		$this->assertStringContainsString( $shared['key'], $owner_html );
+		$this->assertSame( 2, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['licenses']} WHERE customer_id = %d", $this->owner ) ) );
+		$this->assertNotSame( 0, $second['id'] );
+
+		// A removed co-user loses the license with the next request.
+		$member = (int) $this->member_rows( $shared['id'] )[0]['id'];
+		$this->assertSame( LicenseMembers::RESULT_REMOVED, LicenseMembers::remove_member( $shared['id'], $member, $this->owner ) );
+		$this->assertSame( array( 'customer_id = %d', array( $this->invitee ) ), LicenseMembers::listing_condition( '', $this->invitee ) );
+		$this->assertStringNotContainsString( $shared['key'], $this->render_portal( $this->invitee ) );
+
+		// An account that is a co-user of very many licenses: the condition falls back to the subquery, the result is the same.
+		$hoarder = self::factory()->user->create( array( 'role' => 'customer' ) );
+		$values  = array();
+		foreach ( array_slice( $foreign, 0, 2001 ) as $license_id ) {
+			$values[] = $wpdb->prepare( '(%d,%s,%s,%d,%s,%s)', $license_id, LicenseMembers::KIND_MEMBER, LicenseMembers::STATUS_ACTIVE, $hoarder, 'hoarder@example.test', gmdate( 'Y-m-d H:i:s' ) );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL -- test fixture, values prepared above.
+		$this->assertSame( 2001, $wpdb->query( "INSERT INTO {$tables['license_members']} (license_id,kind,status,user_id,email,created_at) VALUES " . implode( ',', $values ) ) );
+		list( $sql, $args ) = LicenseMembers::listing_condition( '', $hoarder );
+		$this->assertSame( LicenseMembers::visible_condition( '', $hoarder ), array( $sql, $args ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- fixed fragment with placeholders.
+		$this->assertSame( 2001, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['licenses']} WHERE {$sql}", $args ) ) );
+		$this->assertTrue( SiteOverview::customer_has_license( $hoarder ) );
+	}
+
+	// ------------------------------------------------------------------
 	// Rights of a co-user.
 	// ------------------------------------------------------------------
 

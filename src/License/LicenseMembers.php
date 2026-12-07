@@ -53,6 +53,11 @@ final class LicenseMembers {
 	public const DEFAULT_INVITATION_DAYS = 14;
 
 	/**
+	 * Most shared license IDs listing_condition() writes into a query; above it, the subquery form is used.
+	 */
+	public const LISTING_ID_LIMIT = 2000;
+
+	/**
 	 * Result codes.
 	 */
 	public const RESULT_INVITED          = 'invited';
@@ -304,6 +309,50 @@ final class LicenseMembers {
 		return array(
 			"( {$column}customer_id = %d OR {$column}id IN ( SELECT m.license_id FROM {$tables['license_members']} m WHERE m.user_id = %d AND m.kind = %s AND m.status = %s ) )",
 			array( $user_id, $user_id, self::KIND_MEMBER, self::STATUS_ACTIVE ),
+		);
+	}
+
+	/**
+	 * The same condition for the lists of the customer account, without a subquery (AUD-15).
+	 *
+	 * A subquery under OR keeps the database from using the indexes on customer_id and on the ID together: the
+	 * menu check, the count and the page query read the whole license table. Here the few shared license IDs are
+	 * read first (index user_status) and written into the condition, so an account without a shared license is
+	 * asked by customer_id alone and one with shared licenses by customer_id or a short list of IDs. Above
+	 * LISTING_ID_LIMIT shared licenses the subquery form of visible_condition() is returned.
+	 *
+	 * Use visible_condition() where one statement must decide the access to a single row.
+	 *
+	 * @param string $alias   Alias of the licenses table, e.g. "l"; empty for none.
+	 * @param int    $user_id User ID.
+	 * @return array{0:string,1:array<int,mixed>} SQL fragment with placeholders and its arguments.
+	 */
+	public static function listing_condition( string $alias, int $user_id ): array {
+		global $wpdb;
+
+		$tables = Schema::table_names();
+		$column = '' === $alias ? '' : $alias . '.';
+		$ids    = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT license_id FROM %i WHERE user_id = %d AND kind = %s AND status = %s ORDER BY license_id ASC LIMIT %d',
+				$tables['license_members'],
+				$user_id,
+				self::KIND_MEMBER,
+				self::STATUS_ACTIVE,
+				self::LISTING_ID_LIMIT + 1
+			)
+		);
+		$ids    = array_values( array_unique( array_map( 'intval', is_array( $ids ) ? $ids : array() ) ) );
+		if ( ! $ids ) {
+			return array( "{$column}customer_id = %d", array( $user_id ) );
+		}
+		if ( count( $ids ) > self::LISTING_ID_LIMIT ) {
+			return self::visible_condition( $alias, $user_id );
+		}
+
+		return array(
+			"( {$column}customer_id = %d OR {$column}id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) )',
+			array_merge( array( $user_id ), $ids ),
 		);
 	}
 
