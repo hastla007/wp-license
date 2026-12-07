@@ -1,6 +1,6 @@
 # Extension points
 
-Actions and filters of the license server plugin (A-134). The tables are generated from `src/` and `templates/` with `php bin/list-hooks.php` (whole files, so a call whose hook name stands on the next line is found too) (summary: the docblock above the call); `tests/Contract/ExtensionPointsDocTest.php` fails when a hook in the code is missing here, and when an action has no "Since" version or no "After commit" entry (the two columns are maintained by hand). The bundled client library has its own hooks with the add-on's prefix, see [CLIENT-INTEGRATION.md](CLIENT-INTEGRATION.md).
+Actions and filters of the license server plugin (A-134). The tables are generated from `src/` and `templates/` with `php bin/list-hooks.php` (whole files, so a call whose hook name stands on the next line is found too) (summary: the docblock above the call); `tests/Contract/ExtensionPointsDocTest.php` fails when a hook in the code is missing here, when the column "Where" names another file than the generated list, and when an action has no "Since" version or no "After commit" entry (the two columns are maintained by hand). The bundled client library has its own hooks with the add-on's prefix, see [CLIENT-INTEGRATION.md](CLIENT-INTEGRATION.md).
 
 ## Conventions
 
@@ -65,13 +65,13 @@ Project products (connectors for one customer project, decision 17) use the cata
 | `wplc/activation_transferred` | `src/License/ActivationTransfer.php` | 0.2.0 | – | Fires after a customer moved a site activation to another of their licenses (A-22). |
 | `wplc/api_request_rejected` | `src/Api/V1/ApiLog.php` | 0.1.0 | – | Fires for every error answer of the license API. |
 | `wplc/auto_renewal_disabled` | `src/Maintenance/RenewalSwitch.php` | 0.1.0 | – | Fires after automatic renewal was switched off because its basis is gone. |
-| `wplc/cancellation_scheduled` | `src/Notifications/Notifications.php` | 0.1.0 | – |  |
+| `wplc/cancellation_scheduled` | `src/License/LicenseLifecycle.php` | 0.1.0 | – | Fires after the automatic renewal of a license was cancelled for the end of the paid period (arguments: license ID, Unix timestamp at which the cancellation was received). The notification package confirms it by email. |
 | `wplc/chargeback` | `src/License/LicenseLifecycle.php` | 0.1.0 | – | Fires when a payment for a license was disputed. |
 | `wplc/dispute_closed` | `src/Gateway/StripeEventHandler.php` | 0.1.0 | – | Fires when a dispute about a license payment was closed without being won. |
 | `wplc/dispute_funds_reinstated` | `src/Gateway/StripeEventHandler.php` | 0.1.0 | – | Fires when Stripe returned the money of a dispute. |
 | `wplc/dispute_won` | `src/Gateway/StripeEventHandler.php` | 0.1.0 | – | Fires when a dispute about a license payment was decided for the shop. |
 | `wplc/gap_detected` | `src/Maintenance/GapGuard.php` | 0.1.0 | – | Fires when a processing gap was recorded. |
-| `wplc/health_alert` | `src/Admin/Diagnostics.php` | 0.1.0 | – |  |
+| `wplc/health_alert` | `src/Admin/Diagnostics.php` | 0.1.0 | – | Fires when a figure of the diagnostics page reached its alert threshold, and for events that need attention at once (always four arguments: metric key, value, threshold, admin URL). See [MONITORING.md](MONITORING.md#alert-hook). |
 | `wplc/job_failed` | `src/Maintenance/DailyRunner.php` | 0.1.0 | – | Fires after a scheduled job threw. Errors of listeners are ignored. |
 | `wplc/license_entitlements_synced` | `src/License/EntitlementSync.php` | 0.2.0 | – | Fires after the entitlement snapshot of a license was brought up to its plan's current settings. |
 | `wplc/license_issuance_failed` | `src/License/LicenseIssuer.php` | 0.1.0 | – | Fires when a paid order could not get all its licenses. |

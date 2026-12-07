@@ -83,7 +83,7 @@ Once a day (with `wplc_daily_lifecycle`) each metric is compared with its thresh
 do_action( 'wplc/health_alert', string $metric_key, int $value, int $threshold, string $admin_url );
 ```
 
-`$admin_url` is the admin screen where the cause is handled: "Renewals to review" for `review_required_renewals`, the diagnostics page for the other metrics (`Diagnostics::screen_url()`). Subscribers registered with three accepted arguments keep working. The diagnostics page shows a button to "Renewals to review" while its counter is above zero, and the menu entry carries a count badge.
+`$admin_url` is the admin screen where the cause is handled: "Renewals to review" for `review_required_renewals`, the diagnostics page for the other metrics (`Diagnostics::screen_url()`). Every call passes all four arguments, also the events passed on from other packages (`renewal_blocked`, `renewal_needs_review`, `license_needs_review`, `renewal_lock_unavailable`, `response_signing_key_unavailable`, `price_change_not_applied`: value and threshold 1, the diagnostics page as address). Subscribers registered with three accepted arguments keep working. The diagnostics page shows a button to "Renewals to review" while its counter is above zero, and the menu entry carries a count badge.
 
 Thresholds are settings (License settings → Operations → "Alert from: …", 0 = never alert); the filter `wplc_health_alert_thresholds` (array metric key → threshold; remove a key to silence it) decides last. Example subscriber:
 

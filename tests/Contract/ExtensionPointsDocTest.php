@@ -50,6 +50,31 @@ final class ExtensionPointsDocTest extends TestCase {
 		$this->assertSame( array(), array_values( array_diff( $matches[1], $output ) ) );
 	}
 
+	/** AUD-12: the column "Where" names the file the generated list names (the documented call, where there are several). */
+	public function test_the_where_column_names_the_file_of_the_generated_list(): void {
+		$root  = dirname( __DIR__, 2 );
+		$table = array();
+		exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $root . '/bin/list-hooks.php' ), $table, $code );
+		$this->assertSame( 0, $code );
+		$generated = array();
+		foreach ( $table as $row ) {
+			if ( preg_match( '/^\| `([^`]+)` \| `([^`]+)` \|/', $row, $match ) ) {
+				$generated[ $match[1] ] = $match[2];
+			}
+		}
+		$this->assertGreaterThan( 50, count( $generated ) );
+		preg_match_all( '/^\| `([^`]+)` \| `([^`]+)` \|/m', (string) file_get_contents( $root . '/docs/EXTENSION-POINTS.md' ), $matches, PREG_SET_ORDER );
+		$wrong = array();
+		foreach ( $matches as $match ) {
+			if ( isset( $generated[ $match[1] ] ) && $generated[ $match[1] ] !== $match[2] ) {
+				$wrong[ $match[1] ] = $match[2] . ' (code: ' . $generated[ $match[1] ] . ')';
+			}
+		}
+		$this->assertSame( array(), $wrong );
+		$this->assertSame( 'src/License/LicenseLifecycle.php', $generated['wplc/cancellation_scheduled'] );
+		$this->assertSame( 'src/Admin/Diagnostics.php', $generated['wplc/health_alert'] );
+	}
+
 	/** R-3.4 / R-3.9 of the suite spec: every action names the version since which it exists and whether it fires after the commit. */
 	public function test_every_action_has_a_since_version_and_an_after_commit_entry(): void {
 		$doc = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/EXTENSION-POINTS.md' );
