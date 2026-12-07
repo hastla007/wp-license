@@ -354,6 +354,101 @@ final class LicenseMembersIntegrationTest extends WPLC_Portal_TestCase {
 	}
 
 	// ------------------------------------------------------------------
+	// AUD-02: invitations and transfer offers are limited per owner account and hour.
+	// ------------------------------------------------------------------
+
+	/**
+	 * Invite an address and withdraw the invitation again, as the owner (two requests, one email).
+	 *
+	 * @param int    $license_id License.
+	 * @param string $email      Address.
+	 * @return string Result of the invitation.
+	 */
+	private function invite_and_withdraw( int $license_id, string $email ): string {
+		$result = LicenseMembers::invite( $license_id, $email, $this->owner );
+		foreach ( $this->member_rows( $license_id ) as $row ) {
+			LicenseMembers::remove_member( $license_id, (int) $row['id'], $this->owner );
+		}
+
+		return $result;
+	}
+
+	public function test_aud02_default_limit_stops_the_invite_and_withdraw_loop(): void {
+		$license = $this->seed_license( array( 'customer_id' => $this->owner ) );
+		$this->assertSame( 20, \WPLC\Settings\Registry::int( 'invitations_per_hour' ) );
+		$this->assertSame( 20, LicenseMembers::invitations_per_hour( $this->owner ) );
+		reset_phpmailer_instance();
+		for ( $i = 1; $i <= 20; $i++ ) {
+			$this->assertSame( LicenseMembers::RESULT_INVITED, $this->invite_and_withdraw( $license['id'], 'victim' . $i . '@example.test' ), 'Invitation ' . $i );
+		}
+		$this->assertCount( 20, $this->mails() );
+
+		// The 21st address of the same hour gets no email and no invitation row.
+		$this->assertSame( LicenseMembers::RESULT_RATE_LIMITED, $this->invite_and_withdraw( $license['id'], 'victim21@example.test' ) );
+		$this->assertSame( LicenseMembers::RESULT_RATE_LIMITED, $this->invite_and_withdraw( $license['id'], 'victim22@example.test' ) );
+		$this->assertCount( 20, $this->mails(), 'No email over the limit.' );
+		$this->assertSame( array(), $this->member_rows( $license['id'] ) );
+		// Logged once per hour and account, with the limit and without an address.
+		$this->assertSame( array( 'invitation_limit_reached' ), $this->audit_reasons( $license['id'], LicenseMembers::AUDIT_INVITATION_LIMITED ) );
+		global $wpdb;
+		$entry = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$this->tables()['audit_log']} WHERE action = %s", LicenseMembers::AUDIT_INVITATION_LIMITED ), ARRAY_A );
+		$this->assertSame( (string) $this->owner, (string) $entry['actor_user_id'] );
+		$this->assertStringNotContainsString( 'victim', (string) wp_json_encode( $entry ) );
+		$this->assertStringContainsString( '"limit_per_hour":20', (string) $entry['after_json'] );
+	}
+
+	public function test_aud02_limit_counts_invitations_and_transfer_offers_of_one_account_together(): void {
+		update_option( \WPLC\Settings\Registry::OPTION, array( 'invitations_per_hour' => '3' ) );
+		$license = $this->seed_license( array( 'customer_id' => $this->owner ) );
+		$second  = $this->seed_license( array( 'customer_id' => $this->owner ) );
+		$other   = $this->seed_license( array( 'customer_id' => $this->stranger ) );
+		reset_phpmailer_instance();
+
+		// Refused requests (own address, duplicate, invalid) send nothing and are not counted.
+		$this->assertRedirectWithNotice( 'member_own_email', $this->invite( 'owner@example.test' ) );
+		$this->assertSame( LicenseMembers::RESULT_INVALID_EMAIL, LicenseMembers::invite( $license['id'], 'nobody', $this->owner ) );
+
+		$this->assertSame( LicenseMembers::RESULT_INVITED, LicenseMembers::invite( $license['id'], 'one@example.test', $this->owner ) );
+		$this->assertSame( LicenseMembers::RESULT_DUPLICATE, LicenseMembers::invite( $license['id'], 'one@example.test', $this->owner ) );
+		$this->assertSame( LicenseMembers::RESULT_TRANSFER_STARTED, LicenseMembers::start_transfer( $license['id'], 'two@example.test', $this->owner ) );
+		$this->assertSame( LicenseMembers::RESULT_REMOVED, LicenseMembers::cancel_transfer( $license['id'], $this->owner ) );
+		$this->assertSame( LicenseMembers::RESULT_TRANSFER_STARTED, LicenseMembers::start_transfer( $second['id'], 'three@example.test', $this->owner ) );
+		$this->assertCount( 3, $this->mails() );
+
+		// Fourth email of the hour: neither an offer nor an invitation, on any license of the account.
+		$this->assertSame( LicenseMembers::RESULT_RATE_LIMITED, LicenseMembers::start_transfer( $license['id'], 'four@example.test', $this->owner ) );
+		$this->assertNull( LicenseMembers::pending_transfer( $license['id'] ) );
+		$refused = $this->post_form( $this->owner, 'wplc_invite_member', array( 'email' => 'five@example.test' ) );
+		$this->assertRedirectWithNotice( 'invitation_rate_limited', $refused );
+		$this->assertCount( 3, $this->mails() );
+		$this->assertCount( 1, $this->member_rows( $license['id'] ), 'Only the first invitation exists.' );
+		$notices = \WPLC\Account\LicenseSharing::notice_messages();
+		$this->assertSame( 'error', $notices['invitation_rate_limited'][0] );
+		$this->assertStringContainsString( 'too many invitations and transfer offers within one hour', $notices['invitation_rate_limited'][1] );
+		$this->assertCount( 1, $this->audit_reasons( $license['id'], LicenseMembers::AUDIT_INVITATION_LIMITED ) );
+
+		// Another account has a counter of its own.
+		$this->assertSame( LicenseMembers::RESULT_INVITED, LicenseMembers::invite( $other['id'], 'six@example.test', $this->stranger ) );
+
+		// 0 switches the limit off; the filter decides last and learns the account.
+		update_option( \WPLC\Settings\Registry::OPTION, array( 'invitations_per_hour' => '0' ) );
+		$this->assertSame( 0, LicenseMembers::invitations_per_hour( $this->owner ) );
+		$this->assertSame( LicenseMembers::RESULT_INVITED, LicenseMembers::invite( $license['id'], 'seven@example.test', $this->owner ) );
+		$seen = array();
+		add_filter(
+			'wplc_account_invitations_per_hour',
+			static function ( $limit, $user_id ) use ( &$seen ) {
+				$seen[] = array( $limit, $user_id );
+				return 1;
+			},
+			10,
+			2
+		);
+		$this->assertSame( LicenseMembers::RESULT_RATE_LIMITED, LicenseMembers::invite( $license['id'], 'eight@example.test', $this->owner ) );
+		$this->assertSame( array( array( 0, $this->owner ) ), $seen );
+	}
+
+	// ------------------------------------------------------------------
 	// Rights of a co-user.
 	// ------------------------------------------------------------------
 

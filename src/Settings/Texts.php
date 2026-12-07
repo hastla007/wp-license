@@ -283,6 +283,10 @@ final class Texts {
 				__( 'New license key on transfer', 'wp-license' ),
 				__( 'Off (default): the license keeps its key and the activated sites keep working after a transfer accepted in the account. On: the transfer also issues a new key, so the previous owner can no longer use the old one; the new owner enters the new key on the sites.', 'wp-license' ),
 			),
+			'invitations_per_hour'      => array(
+				__( 'Invitations and transfer offers per hour and account', 'wp-license' ),
+				__( 'How many co-user invitations and transfer offers one customer account may send per hour, counted together over all its licenses. Each of them sends an email of the shop to an address the customer typed; withdrawing an invitation frees its place on the license, so without this limit an account could write to any number of addresses. Default: 20; 0 = no limit. Over the limit nothing is sent and the customer sees a message until the next full hour; the first refused request of an hour is written to the audit log.', 'wp-license' ),
+			),
 			'account_licenses_slug'     => array(
 				__( 'Address of the license page', 'wp-license' ),
 				__( 'Last part of the address of the license page in the customer account, for example licenses or lizenzen: lowercase letters, digits and hyphens. Default: wplc-licenses. The new address works at once; links in emails sent before lead to the old address and find no page. It must differ from the site page and from the other pages of the account.', 'wp-license' ),
