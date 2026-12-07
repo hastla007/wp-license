@@ -39,7 +39,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Updater', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.0';
+		const VERSION = '2.5.1';
 
 		/**
 		 * Seconds a successful check is cached.
@@ -260,7 +260,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Updater', false ) ) {
 		}
 
 		/**
-		 * Forget the cached update data (after an update, an activation, a deactivation).
+		 * Forget the cached update data (after a successful update, an activation, a deactivation).
 		 *
 		 * @return void
 		 */
@@ -273,9 +273,28 @@ if ( ! class_exists( __NAMESPACE__ . '\\Updater', false ) ) {
 		}
 
 		/**
-		 * Action `upgrader_process_complete`: forget the cached update data after an update of this add-on.
+		 * Action `upgrader_process_complete`: forget the cached update data after a successful update of this add-on.
 		 *
 		 * Updates of other plugins, themes or translations leave the cache alone.
+		 *
+		 * WordPress fires the action after a failed update too: after every bulk run ("Update now" in the
+		 * plugin list, the updates screen, most command line tools), whatever happened to each plugin, and
+		 * after a single update whose installation failed. Until 2.5.0 the cache was dropped then as well,
+		 * and with it the last valid offer that metadata() keeps while the license server cannot be reached.
+		 *
+		 * Since 2.5.1 the cache is dropped only when the add-on on disk is another version than the running
+		 * code. The `Version` header is read from the plugin file itself, not from a cache. That is the one
+		 * sign that holds on every way: in a bulk run WordPress keeps the result of each plugin to itself,
+		 * and what the upgrader and its skin carry is the result of the plugin handled last (not set at all
+		 * after a failed download). The upgrader is only asked for the opposite: an error it reports for
+		 * this add-on (single update, or the last one of a bulk run) keeps the cache, also when files of
+		 * the new version are already there, because WordPress restores the previous version on shutdown.
+		 *
+		 * When the version cannot be read (file missing or unreadable) the cache stays. Keeping it by
+		 * mistake is harmless: an entry belongs to the installed version it was fetched for, metadata()
+		 * ignores it as soon as the add-on runs as another version, and filter_update() and WordPress only
+		 * offer a version that is higher than the installed one. Dropping it by mistake loses the offer
+		 * until the server answers again.
 		 *
 		 * @param mixed $upgrader   Upgrader.
 		 * @param mixed $hook_extra Context of the upgrade (`type`, `plugin` or `plugins`).
@@ -285,13 +304,63 @@ if ( ! class_exists( __NAMESPACE__ . '\\Updater', false ) ) {
 			if ( ! is_array( $hook_extra ) || 'plugin' !== ( $hook_extra['type'] ?? '' ) ) {
 				return;
 			}
-			$plugins = isset( $hook_extra['plugins'] ) && is_array( $hook_extra['plugins'] ) ? $hook_extra['plugins'] : array();
+			$plugins = isset( $hook_extra['plugins'] ) && is_array( $hook_extra['plugins'] ) ? array_values( $hook_extra['plugins'] ) : array();
 			if ( isset( $hook_extra['plugin'] ) ) {
 				$plugins[] = $hook_extra['plugin'];
 			}
-			if ( in_array( $this->basename(), $plugins, true ) ) {
-				$this->flush();
+			if ( ! in_array( $this->basename(), $plugins, true ) ) {
+				return;
 			}
+			// Only the result of the plugin handled last is known to the upgrader.
+			if ( end( $plugins ) === $this->basename() && self::reports_failure( $upgrader ) ) {
+				return;
+			}
+			$on_disk = $this->version_on_disk();
+			if ( '' === $on_disk || $on_disk === $this->manager->client()->product_version() ) {
+				return;
+			}
+			$this->flush();
+		}
+
+		/**
+		 * Whether an upgrader carries an error as its last result (its own result or that of its skin).
+		 *
+		 * Anything else (an array, true, false, null, no upgrader) says nothing about this add-on.
+		 *
+		 * @param mixed $upgrader Upgrader.
+		 * @return bool
+		 */
+		private static function reports_failure( $upgrader ): bool {
+			if ( ! is_object( $upgrader ) ) {
+				return false;
+			}
+			if ( isset( $upgrader->result ) && is_wp_error( $upgrader->result ) ) {
+				return true;
+			}
+
+			return isset( $upgrader->skin ) && is_object( $upgrader->skin ) && isset( $upgrader->skin->result ) && is_wp_error( $upgrader->skin->result );
+		}
+
+		/**
+		 * `Version` header of the plugin file as it is on disk now; empty when it cannot be read.
+		 *
+		 * Read with get_file_data(), which opens the file: neither the plugin list of WordPress nor the
+		 * opcode cache is involved. Cut like LicenseClient::product_version(), so both can be compared.
+		 *
+		 * @return string
+		 */
+		private function version_on_disk(): string {
+			$file = (string) $this->manager->config( 'plugin_file' );
+			if ( '' === $file || ! function_exists( 'get_file_data' ) ) {
+				return '';
+			}
+			clearstatcache( true, $file );
+			if ( ! is_file( $file ) || ! is_readable( $file ) ) {
+				return '';
+			}
+			$headers = get_file_data( $file, array( 'Version' => 'Version' ), 'plugin' );
+
+			return substr( trim( (string) ( $headers['Version'] ?? '' ) ), 0, 30 );
 		}
 
 		/**

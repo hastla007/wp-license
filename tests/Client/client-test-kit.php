@@ -134,8 +134,13 @@ if ( ! function_exists( 'get_file_data' ) ) {
 	function get_file_data( $file, $default_headers, $context = '' ) {
 		$GLOBALS['wplc_test_file_reads'] = ( $GLOBALS['wplc_test_file_reads'] ?? 0 ) + 1;
 		$headers                         = array();
+		// Without scripted headers the file itself is read, as WordPress does (first 8 KiB, "Name: value").
+		$source = ! isset( $GLOBALS['wplc_test_file_headers'] ) && is_file( (string) $file ) ? (string) file_get_contents( (string) $file, false, null, 0, 8192 ) : '';
 		foreach ( (array) $default_headers as $field => $name ) {
 			$headers[ $field ] = (string) ( $GLOBALS['wplc_test_file_headers'][ $name ] ?? '' );
+			if ( '' !== $source && 1 === preg_match( '/^[ \t\/*#@]*' . preg_quote( (string) $name, '/' ) . ':(.*)$/mi', $source, $match ) ) {
+				$headers[ $field ] = trim( (string) preg_replace( '/\s*(?:\*\/|\?>).*/', '', $match[1] ) );
+			}
 		}
 		return $headers;
 	}

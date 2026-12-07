@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/Messages.php
- * (source sha256 36c546303e7713be51fd9798ab465a80404cab1cae62942543fb7e0f92c01961). Do not edit: change the server copy and re-vendor.
+ * (source sha256 1858fb647841365181c7f4561ea01d9fdf6ccf0ca13540d9f929430d01451f75). Do not edit: change the server copy and re-vendor.
  *
  * Texts of the license client, by code.
  *
@@ -33,7 +33,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.0';
+		const VERSION = '2.5.1';
 
 		/**
 		 * Text domain literal used in this file.
