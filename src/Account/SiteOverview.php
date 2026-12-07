@@ -10,6 +10,7 @@ namespace WPLC\Account;
 use WPLC\Admin\Format;
 use WPLC\Infrastructure\Database\Schema;
 use WPLC\License\LicenseMembers;
+use WPLC\Notifications\Notifications;
 use WPLC\Update\ReleaseRegistry;
 
 defined( 'ABSPATH' ) || exit;
@@ -398,7 +399,7 @@ final class SiteOverview {
 
 		echo '<tr>';
 		echo '<td data-title="' . esc_attr( $columns[0] ) . '">' . esc_html( $site_url ) . '</td>';
-		echo '<td data-title="' . esc_attr( $columns[1] ) . '">' . esc_html( $product . ' — ' . (string) $row['plan_key'] ) . '</td>';
+		echo '<td data-title="' . esc_attr( $columns[1] ) . '">' . esc_html( self::product_and_plan( $row, $product ) ) . '</td>';
 		echo '<td data-title="' . esc_attr( $columns[2] ) . '">' . esc_html( Format::environment_label( (string) $row['environment'] ) ) . '</td>';
 		echo '<td data-title="' . esc_attr( $columns[3] ) . '">' . esc_html( $version );
 		if ( in_array( 'update_available', $warnings, true ) ) {
@@ -578,7 +579,7 @@ final class SiteOverview {
 			}
 			$lines[] = array(
 				(string) $row['site_url'],
-				self::product_name( $row, $data['products'] ) . ' — ' . (string) $row['plan_key'],
+				self::product_and_plan( $row, self::product_name( $row, $data['products'] ) ),
 				Format::environment_label( (string) $row['environment'] ),
 				(string) $row['product_version'],
 				(string) ( $row['last_seen_at'] ?? '' ),
@@ -678,7 +679,7 @@ final class SiteOverview {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT a.id AS activation_id, a.license_id, a.site_url, a.environment, a.product_version, a.activated_at, a.last_seen_at,
-					l.product_key, l.plan_key, l.status AS license_status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end
+					l.product_key, l.plan_key, l.renewal_product_id, l.status AS license_status, l.paid_until, l.renewal_enabled, l.cancel_at_period_end
 				FROM {$tables['activations']} a
 				INNER JOIN {$tables['licenses']} l ON l.id = a.license_id
 				WHERE {$visible} AND a.status = %s
@@ -862,8 +863,8 @@ final class SiteOverview {
 				/* translators: %s: version number. */
 				return sprintf( __( 'Version %s is available.', 'wp-license' ), $latest );
 			case 'not_seen':
-				/* translators: %d: number of days. */
-				return sprintf( __( 'No contact for more than %d days.', 'wp-license' ), self::stale_days() );
+				/* translators: %s: number of days. */
+				return sprintf( _n( 'No contact for more than %s day.', 'No contact for more than %s days.', self::stale_days(), 'wp-license' ), number_format_i18n( self::stale_days() ) );
 		}
 
 		return $code;
@@ -880,5 +881,19 @@ final class SiteOverview {
 		$key = (string) ( $row['product_key'] ?? '' );
 
 		return isset( $products[ $key ] ) && '' !== $products[ $key ] ? $products[ $key ] : $key;
+	}
+
+	/**
+	 * Product and plan as the customer knows them (AUD-16, T-139): the plan name of the
+	 * catalog file or of the bought product, never the internal plan key.
+	 *
+	 * @param array<string,mixed> $row     Activation row with the license columns.
+	 * @param string              $product Display name of the product.
+	 * @return string
+	 */
+	private static function product_and_plan( array $row, string $product ): string {
+		$plan = Notifications::plan_display_name( (string) ( $row['plan_key'] ?? '' ), $row );
+
+		return '' === $plan || $plan === $product ? $product : $product . ' — ' . $plan;
 	}
 }

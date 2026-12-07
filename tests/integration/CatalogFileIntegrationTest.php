@@ -159,6 +159,10 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertTrue( $result['ok'] );
 		$this->assertSame( CatalogStore::RESULT_CREATED, $result['result'] );
 		$this->assertStringContainsString( 'acme-forms-pro', CatalogFileAdmin::result_message( $result ) );
+		// AUD-17: counts with a singular and a plural form, and with localized digits.
+		$this->assertSame( 'Product acme-x was added to the catalog with 1 entitlement.', CatalogFileAdmin::result_message( array( 'result' => CatalogStore::RESULT_CREATED, 'product_key' => 'acme-x', 'added' => array( 'acme.a' ) ) ) );
+		$this->assertSame( 'Product acme-x was added to the catalog with 2 entitlements.', CatalogFileAdmin::result_message( array( 'result' => CatalogStore::RESULT_CREATED, 'product_key' => 'acme-x', 'added' => array( 'acme.a', 'acme.b' ) ) ) );
+		$this->assertSame( 'Product acme-x was updated. Entitlements added: 1, removed: 0, changed: 2.', CatalogFileAdmin::result_message( array( 'result' => CatalogStore::RESULT_UPDATED, 'product_key' => 'acme-x', 'added' => array( 'acme.a' ), 'changed' => array( 'acme.b', 'acme.c' ) ) ) );
 		$this->assertContains( 'acme.pdf_export', EntitlementCatalog::known_keys() );
 		$this->assertNotContains( 'acme.signatures', EntitlementCatalog::known_keys(), 'Planned keys are not offered.' );
 		$this->assertArrayHasKey( 'acme-forms-pro', EntitlementCatalog::known_product_keys() );
@@ -874,8 +878,8 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$lines = $report['lines'];
 		$this->assertCount( 7, $lines, 'One line per shipped product.' );
 		$text = implode( "\n", $lines );
-		$this->assertStringContainsString( 'Product voucher-captain-pro: would be imported (0 entitlements added, 0 removed, 1 changed).', $text );
-		$this->assertStringContainsString( 'Product affiliate-captain-pro: would be imported (0 entitlements added, 0 removed, 1 changed). Warning: active plans grant entitlements that are held back (planned, not available yet): affiliate.automated_payouts.', $text );
+		$this->assertStringContainsString( 'Product voucher-captain-pro: would be imported (entitlements added: 0, removed: 0, changed: 1).', $text );
+		$this->assertStringContainsString( 'Product affiliate-captain-pro: would be imported (entitlements added: 0, removed: 0, changed: 1). Warning: active plans grant entitlements that are held back (planned, not available yet): affiliate.automated_payouts.', $text );
 		$this->assertStringContainsString( 'Plans: business (affiliate-captain-pro, #' . $product->get_id() . ').', $text, 'The held key in use, with its plan.' );
 		$this->assertStringContainsString( 'Product workflow-captain-pro: unchanged. The catalog already has the content of the shipped file.', $text );
 		$this->assertStringContainsString( 'Product pass-captain-pro: would be skipped because of its origin (command line), although the shipped file differs from it.', $text );
@@ -893,7 +897,7 @@ final class CatalogFileIntegrationTest extends WPLC_Integration_TestCase {
 		$report = CatalogCommand::sync_report( array( 'pass-captain-pro', 'review-captain-pro' ), true, 1 );
 		$this->assertSame( $before, $this->sync_fingerprint() );
 		$text = implode( "\n", $report['lines'] );
-		$this->assertMatchesRegularExpression( '/Product pass-captain-pro: would be imported \(\d+ entitlements added, 0 removed, \d+ changed\)\./', $text );
+		$this->assertMatchesRegularExpression( '/Product pass-captain-pro: would be imported \(entitlements added: \d+, removed: 0, changed: \d+\)\./', $text );
 		$this->assertMatchesRegularExpression( '/Product review-captain-pro: would be imported \(new in the catalog, \d+ entitlements\)\./', $text );
 		$this->assertStringContainsString( 'Product form-captain-pro: would be skipped because of its origin (release package).', $text );
 		$this->assertSame( 'success', $report['ending'] );

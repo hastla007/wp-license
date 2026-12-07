@@ -228,11 +228,13 @@ final class CatalogFileAdmin {
 				/* translators: %s: product key. */
 				$line = sprintf( __( 'Product %s: unchanged. The catalog already has the content of the shipped file.', 'wp-license' ), (string) $product_key );
 			} elseif ( CatalogStore::RESULT_CREATED === (string) $report['result'] ) {
+				$count = count( (array) $report['added'] );
 				/* translators: 1: product key, 2: number of entitlements. */
-				$line = sprintf( __( 'Product %1$s: would be imported (new in the catalog, %2$d entitlements).', 'wp-license' ), (string) $product_key, count( (array) $report['added'] ) );
+				$line = sprintf( _n( 'Product %1$s: would be imported (new in the catalog, %2$s entitlement).', 'Product %1$s: would be imported (new in the catalog, %2$s entitlements).', $count, 'wp-license' ), (string) $product_key, number_format_i18n( $count ) );
 			} else {
+				// The numbers stand behind their labels, so the sentence needs no plural form (AUD-17).
 				/* translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements. */
-				$line = sprintf( __( 'Product %1$s: would be imported (%2$d entitlements added, %3$d removed, %4$d changed).', 'wp-license' ), (string) $product_key, count( (array) $report['added'] ), count( (array) $report['removed'] ), count( (array) $report['changed'] ) );
+				$line = sprintf( __( 'Product %1$s: would be imported (entitlements added: %2$s, removed: %3$s, changed: %4$s).', 'wp-license' ), (string) $product_key, number_format_i18n( count( (array) $report['added'] ) ), number_format_i18n( count( (array) $report['removed'] ) ), number_format_i18n( count( (array) $report['changed'] ) ) );
 			}
 			$warning = self::in_use_message( $report );
 			$lines[] = $line . ( '' !== $warning ? ' ' . $warning : '' );
@@ -394,11 +396,12 @@ final class CatalogFileAdmin {
 		$product_key = (string) ( $result['product_key'] ?? '' );
 		switch ( (string) ( $result['result'] ?? '' ) ) {
 			case CatalogStore::RESULT_CREATED:
+				$count = count( (array) ( $result['added'] ?? array() ) );
 				/* translators: 1: product key, 2: number of entitlements. */
-				return sprintf( __( 'Product %1$s was added to the catalog with %2$d entitlements.', 'wp-license' ), $product_key, count( (array) ( $result['added'] ?? array() ) ) );
+				return sprintf( _n( 'Product %1$s was added to the catalog with %2$s entitlement.', 'Product %1$s was added to the catalog with %2$s entitlements.', $count, 'wp-license' ), $product_key, number_format_i18n( $count ) );
 			case CatalogStore::RESULT_UPDATED:
 				/* translators: 1: product key, 2: number of added entitlements, 3: number of removed entitlements, 4: number of changed entitlements. */
-				return sprintf( __( 'Product %1$s was updated: %2$d entitlements added, %3$d removed, %4$d changed.', 'wp-license' ), $product_key, count( (array) ( $result['added'] ?? array() ) ), count( (array) ( $result['removed'] ?? array() ) ), count( (array) ( $result['changed'] ?? array() ) ) );
+				return sprintf( __( 'Product %1$s was updated. Entitlements added: %2$s, removed: %3$s, changed: %4$s.', 'wp-license' ), $product_key, number_format_i18n( count( (array) ( $result['added'] ?? array() ) ) ), number_format_i18n( count( (array) ( $result['removed'] ?? array() ) ) ), number_format_i18n( count( (array) ( $result['changed'] ?? array() ) ) ) );
 			case CatalogStore::RESULT_UNCHANGED:
 				/* translators: %s: product key. */
 				return sprintf( __( 'Product %s is already in the catalog exactly as in this file. Nothing was changed.', 'wp-license' ), $product_key );

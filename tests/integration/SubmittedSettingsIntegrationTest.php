@@ -352,6 +352,38 @@ final class SubmittedSettingsIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertStringNotContainsString( 'still-wrong', $other );
 	}
 
+	// ------------------------------------------------------------------ AUD-25
+
+	/** AUD-25: the unit "days" behind a number field is read with the field, not left as loose text. */
+	public function test_AUD25_the_unit_days_is_tied_to_its_number_field(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$grace = $this->capture(
+			static function () {
+				Settings::render_field( array( 'key' => 'renewal_grace_days' ) );
+			}
+		);
+		$this->assertStringContainsString( 'id="wplc_renewal_grace_days"', $grace );
+		$this->assertStringContainsString( 'aria-describedby="wplc_renewal_grace_days_unit wplc_renewal_grace_days_help"', $grace );
+		$this->assertStringContainsString( '<span id="wplc_renewal_grace_days_unit">days</span>', $grace );
+
+		$suspended = $this->capture(
+			static function () {
+				Settings::render_suspended_ends_after_days_field();
+			}
+		);
+		$this->assertStringContainsString( 'aria-describedby="wplc_suspended_ends_after_days_unit wplc_suspended_ends_after_days_help"', $suspended );
+		$this->assertStringContainsString( '<span id="wplc_suspended_ends_after_days_unit">days</span>', $suspended );
+
+		// A number without a unit refers to its help only.
+		$plain = $this->capture(
+			static function () {
+				Settings::render_max_quantity_per_line_field();
+			}
+		);
+		$this->assertStringContainsString( 'aria-describedby="wplc_max_quantity_per_line_help"', $plain );
+		$this->assertStringNotContainsString( '_unit', $plain );
+	}
+
 	// ------------------------------------------------------------------ P5-M12
 
 	/** P5-M12: read-only switches and choices are text fields: reachable with the keyboard, still without a name. */

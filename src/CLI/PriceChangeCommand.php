@@ -117,14 +117,14 @@ final class PriceChangeCommand {
 
 		foreach ( $skipped as $code => $count ) {
 			/* translators: 1: number of licenses, 2: reason code. */
-			\WP_CLI::warning( sprintf( __( '%1$d licenses skipped: %2$s', 'wp-license' ), $count, $code ) );
+			\WP_CLI::warning( sprintf( _n( '%1$s license skipped: %2$s', '%1$s licenses skipped: %2$s', $count, 'wp-license' ), number_format_i18n( $count ), $code ) );
 		}
 		\WP_CLI::success(
 			$apply
-				/* translators: %d: number of licenses. */
-				? sprintf( __( 'Announced for %d licenses.', 'wp-license' ), $announced )
-				/* translators: %d: number of licenses. */
-				: sprintf( __( 'Dry run: %d licenses would get the announcement. Add --apply to write it and send the emails.', 'wp-license' ), $announced )
+				/* translators: %s: number of licenses. */
+				? sprintf( _n( 'Announced for %s license.', 'Announced for %s licenses.', $announced, 'wp-license' ), number_format_i18n( $announced ) )
+				/* translators: %s: number of licenses. */
+				: sprintf( _n( 'Dry run: %s license would get the announcement. Add --apply to write it and send the emails.', 'Dry run: %s licenses would get the announcement. Add --apply to write it and send the emails.', $announced, 'wp-license' ), number_format_i18n( $announced ) )
 		);
 	}
 

@@ -520,6 +520,19 @@ final class AdminSupportIntegrationTest extends WPLC_Integration_TestCase {
 		$_GET = array();
 		$this->assertStringContainsString( 'Terms extended: 12,345. Skipped: 1 ', $html );
 
+		// AUD-17: the result of a price announcement for a plan uses the same form; %d cut "1,000" down to 1.
+		$_GET = array(
+			'page'        => 'wplc-licenses',
+			'wplc_notice' => 'price_change_plan_done',
+			'wplc_n'      => '1000',
+			'wplc_m'      => '1',
+		);
+		ob_start();
+		\WPLC\Admin\AdminNotices::render();
+		$html = (string) ob_get_clean();
+		$_GET = array();
+		$this->assertStringContainsString( 'Licenses with the announcement: 1,000. Skipped: 1.', $html );
+
 		$this->assertSame( 'Expires within 30 days', LicenseListTable::expiry_filter_labels()['soon'] );
 		$token = \WPLC\Admin\LicenseBulkActions::new_token();
 		set_transient( \WPLC\Admin\LicenseBulkActions::transient_name( $this->manager, $token ), array( 'action' => 'suspend', 'done' => array( 5 ), 'skipped' => array() ), 60 );

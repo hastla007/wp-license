@@ -119,7 +119,7 @@ final class ReleaseCatalogIntegrationTest extends WPLC_Integration_TestCase {
 		$stored = CatalogStore::get( 'acme-forms-pro' );
 		$this->assertSame( CatalogStore::SOURCE_RELEASE, $stored['source'] );
 		$this->assertContains( 'acme.webhooks', EntitlementCatalog::known_keys(), 'The product editor offers the keys of the package.' );
-		$this->assertStringContainsString( '2 entitlements added', ReleaseCatalog::message( $result ) );
+		$this->assertStringContainsString( 'Entitlements added: 2, removed: 0, changed: 0.', ReleaseCatalog::message( $result ) );
 		$imported = $this->audit( 'catalog_file_imported' );
 		$this->assertCount( 1, $imported );
 		$this->assertSame( (string) $admin, (string) $imported[0]['actor_user_id'] );

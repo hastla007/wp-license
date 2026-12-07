@@ -367,6 +367,14 @@ final class PriceChangeIntegrationTest extends WPLC_Renewal_TestCase {
 		$this->assertNull( PriceChange::pending( $this->license( $a['license_id'] ) ), 'A dry run writes nothing.' );
 		$this->assertCount( 0, $this->mails_with( 'renewal price' ) );
 
+		// AUD-17: the command names one license as "1 license".
+		require_once __DIR__ . '/CatalogKeyMaintenanceIntegrationTest.php'; // Stand-in for WP_CLI.
+		\WP_CLI::$output = array();
+		( new \WPLC\CLI\PriceChangeCommand() )->announce( array(), array( 'product' => 'bulk-product', 'plan' => 'single', 'currency' => $currency, 'amount' => '59.00', 'effective' => gmdate( 'Y-m-d', $this->in_days( 61 ) ), 'reason' => 'Price list' ) );
+		$this->assertContains( 'success: Dry run: 1 license would get the announcement. Add --apply to write it and send the emails.', \WP_CLI::$output );
+		$this->assertSame( array(), preg_grep( '/^warning: 1 licenses/', \WP_CLI::$output ) );
+		$this->assertNull( PriceChange::pending( $this->license( $a['license_id'] ) ), 'A dry run writes nothing.' );
+
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
 		$post = array(
