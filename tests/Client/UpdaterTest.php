@@ -26,6 +26,9 @@ final class UpdaterTest extends TestCase {
 	/** @var string[] Files returned by the updater, removed after each test. */
 	private $files = array();
 
+	/** @var string Main file of the add-on on disk, when a test needs one. */
+	private $plugin_file = '';
+
 	protected function setUp(): void {
 		$this->kit     = new WPLC_Client_Test_Kit();
 		$this->manager = $this->kit->manager( array( 'update_uri' => 'https://license.example/test-addon' ) );
@@ -37,6 +40,14 @@ final class UpdaterTest extends TestCase {
 			if ( is_string( $file ) && is_file( $file ) ) {
 				unlink( $file );
 			}
+		}
+		if ( '' !== $this->plugin_file ) {
+			if ( is_file( $this->plugin_file ) ) {
+				unlink( $this->plugin_file );
+			}
+			rmdir( dirname( $this->plugin_file ) );
+			rmdir( dirname( $this->plugin_file, 2 ) );
+			$this->plugin_file = '';
 		}
 		unset( $GLOBALS['wplc_test_filters'] );
 	}
@@ -52,6 +63,37 @@ final class UpdaterTest extends TestCase {
 				'package'          => $url,
 				'sha256'           => '' === $sha256 ? hash( 'sha256', self::ZIP ) : $sha256,
 			)
+		);
+	}
+
+	/** Write the main file of the add-on with the given `Version` header (the real file is read by the updater). */
+	private function write_addon( string $version ): void {
+		if ( '' === $this->plugin_file ) {
+			$dir = sys_get_temp_dir() . '/wplc-updater-test-' . bin2hex( random_bytes( 6 ) ) . '/test-addon';
+			mkdir( $dir, 0777, true );
+			$this->plugin_file = $dir . '/test-addon.php';
+		}
+		file_put_contents( $this->plugin_file, "<?php\n/**\n * Plugin Name: Test Add-on\n * Version: {$version}\n * Update URI: https://license.example/test-addon\n */\n" );
+	}
+
+	/** An activated add-on (running as 1.0.0) whose main file with the given version is on disk. */
+	private function addon_on_disk( string $version ): LicenseManager {
+		$this->write_addon( $version );
+		$this->manager = $this->kit->manager( array( 'update_uri' => 'https://license.example/test-addon', 'plugin_file' => $this->plugin_file ) );
+
+		return $this->manager;
+	}
+
+	/**
+	 * What WordPress hands to `upgrader_process_complete`: an upgrader with its last result and the last result of its skin.
+	 *
+	 * @param mixed $result      WP_Upgrader::$result (array after a success, else what it was before).
+	 * @param mixed $skin_result WP_Upgrader_Skin::$result (array, WP_Error, or false when never set).
+	 */
+	private function upgrader( $result, $skin_result ): object {
+		return (object) array(
+			'result' => $result,
+			'skin'   => (object) array( 'result' => $skin_result ),
 		);
 	}
 
@@ -198,9 +240,12 @@ final class UpdaterTest extends TestCase {
 	}
 
 	public function test_p48_the_cache_is_flushed_only_after_an_update_of_this_add_on(): void {
-		$updater = $this->manager->updater();
+		$updater = $this->addon_on_disk( '1.0.0' )->updater();
 		$this->kit->store->data['test_addon_update_meta'] = array( 'data' => array(), 'expires' => 1, 'version' => '1.0.0' );
 		$basename = $updater->basename();
+		$this->assertSame( 'test-addon/test-addon.php', $basename );
+		// The new version is on disk, whatever was updated.
+		$this->write_addon( '1.1.0' );
 
 		$updater->after_upgrade( null, array( 'type' => 'theme', 'themes' => array( 'x' ) ) );
 		$updater->after_upgrade( null, array( 'type' => 'plugin', 'plugins' => array( 'other/other.php' ) ) );
@@ -209,6 +254,105 @@ final class UpdaterTest extends TestCase {
 
 		$updater->after_upgrade( null, array( 'type' => 'plugin', 'plugins' => array( 'other/other.php', $basename ) ) );
 		$this->assertArrayNotHasKey( 'test_addon_update_meta', $this->kit->store->data );
+	}
+
+	/**
+	 * Client 2.5.1: WordPress fires `upgrader_process_complete` after a failed update too. The last valid
+	 * offer must survive it, because it is what metadata() shows while the license server cannot be reached.
+	 */
+	public function test_c251_a_failed_update_keeps_the_offer_also_while_the_server_is_down(): void {
+		$manager  = $this->addon_on_disk( '1.0.0' );
+		$updater  = $manager->updater();
+		$server   = $this->kit->server;
+		$basename = $updater->basename();
+		$server->queue[] = static function ( array $request ) use ( $server ) {
+			return WPLC_Test_Server::json( 200, $server->envelope( $request, array( 'update_available' => true, 'version' => '1.1.0', 'current_version' => '1.0.0', 'product_key' => 'test-addon', 'license_active' => true ) ) );
+		};
+		$this->assertSame( '1.1.0', $updater->metadata( true )['version'] );
+		$entry = $this->kit->store->data['test_addon_update_meta'];
+
+		// "Update now" in the plugin list is a bulk run of one plugin; the download failed, nothing was installed.
+		// WordPress fires the action all the same, and the upgrader holds no result for the plugin.
+		$updater->after_upgrade( $this->upgrader( array(), false ), array( 'action' => 'update', 'type' => 'plugin', 'bulk' => true, 'plugins' => array( $basename ) ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Bulk run, failed download.' );
+
+		// Bulk run of several plugins: the upgrader holds the success of the plugin handled last, not ours.
+		$success = array( 'destination_name' => 'other' );
+		$updater->after_upgrade( $this->upgrader( $success, $success ), array( 'action' => 'update', 'type' => 'plugin', 'bulk' => true, 'plugins' => array( $basename, 'other/other.php' ) ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Bulk run, the success belongs to another plugin.' );
+
+		// Without an upgrader (a caller of the action that passes none).
+		$updater->after_upgrade( null, array( 'type' => 'plugin', 'plugin' => $basename ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'No upgrader.' );
+
+		// Two hours later somebody clicks "Check again" and the shop does not answer: the update is still offered.
+		$this->kit->advance( 2 * HOUR_IN_SECONDS );
+		$server->queue[] = new WP_Error( 'http_request_failed', 'down' );
+		$meta            = $updater->metadata( true );
+		$this->assertSame( '1.1.0', $meta['version'] ?? null );
+		$this->assertSame( 'wplc_connection_failed', $meta['last_error'] ?? null );
+		$this->assertTrue( $meta['update_available'] ?? null );
+		$this->assertTrue( $meta['license_active'] ?? null );
+	}
+
+	/** Client 2.5.1: an error the upgrader reports for this add-on keeps the cache, whatever is on disk at that moment. */
+	public function test_c251_an_error_of_the_upgrader_for_this_add_on_keeps_the_cache(): void {
+		$updater  = $this->addon_on_disk( '1.0.0' )->updater();
+		$basename = $updater->basename();
+		$entry    = array( 'data' => array( 'version' => '1.1.0' ), 'expires' => 1, 'version' => '1.0.0' );
+		$this->kit->store->data['test_addon_update_meta'] = $entry;
+		$error = new WP_Error( 'copy_failed', 'Could not copy file.' );
+		// Half copied: the main file is the new one already; WordPress restores the previous version on shutdown.
+		$this->write_addon( '1.1.0' );
+
+		// Single update (also the automatic update in the background): the skin holds the error.
+		$updater->after_upgrade( $this->upgrader( array(), $error ), array( 'type' => 'plugin', 'action' => 'update', 'plugin' => $basename ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Error in the skin.' );
+		// The filter `upgrader_post_install` refused: the upgrader itself holds the error.
+		$updater->after_upgrade( $this->upgrader( $error, false ), array( 'type' => 'plugin', 'action' => 'update', 'plugin' => $basename ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Error in the upgrader.' );
+		// Bulk run with this add-on handled last.
+		$updater->after_upgrade( $this->upgrader( array(), $error ), array( 'type' => 'plugin', 'bulk' => true, 'plugins' => array( 'other/other.php', $basename ) ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Bulk run, handled last.' );
+
+		// The file is gone (removed, copy failed): the version cannot be read, the cache stays.
+		unlink( $this->plugin_file );
+		$updater->after_upgrade( $this->upgrader( array(), false ), array( 'type' => 'plugin', 'bulk' => true, 'plugins' => array( $basename ) ) );
+		$this->assertSame( $entry, $this->kit->store->data['test_addon_update_meta'] ?? null, 'Plugin file missing.' );
+
+		// Bulk run in which another plugin was handled last: its error says nothing about this add-on, the disk decides.
+		$this->write_addon( '1.1.0' );
+		$updater->after_upgrade( $this->upgrader( array(), $error ), array( 'type' => 'plugin', 'bulk' => true, 'plugins' => array( $basename, 'other/other.php' ) ) );
+		$this->assertArrayNotHasKey( 'test_addon_update_meta', $this->kit->store->data, 'The error of another plugin does not keep the cache of an updated add-on.' );
+	}
+
+	/**
+	 * Client 2.5.1: after a successful update the cache is dropped as before, on every way WordPress updates a plugin.
+	 *
+	 * @dataProvider successful_updates
+	 */
+	public function test_c251_a_successful_update_drops_the_cache( array $hook_extra, bool $with_upgrader ): void {
+		$updater = $this->addon_on_disk( '1.0.0' )->updater();
+		$this->kit->store->data['test_addon_update_meta'] = array( 'data' => array( 'version' => '1.1.0' ), 'expires' => 1, 'version' => '1.0.0' );
+		$this->write_addon( '1.1.0' );
+		$success = array( 'destination_name' => 'test-addon' );
+
+		$updater->after_upgrade( $with_upgrader ? $this->upgrader( $success, $success ) : null, $hook_extra );
+
+		$this->assertArrayNotHasKey( 'test_addon_update_meta', $this->kit->store->data );
+	}
+
+	/** @return array<string,array{0:array<string,mixed>,1:bool}> */
+	public static function successful_updates(): array {
+		$plugin = 'test-addon/test-addon.php';
+
+		return array(
+			'single update'              => array( array( 'type' => 'plugin', 'action' => 'update', 'plugin' => $plugin ), true ),
+			'bulk run of one plugin'     => array( array( 'type' => 'plugin', 'action' => 'update', 'bulk' => true, 'plugins' => array( $plugin ) ), true ),
+			'bulk run, handled first'    => array( array( 'type' => 'plugin', 'action' => 'update', 'bulk' => true, 'plugins' => array( $plugin, 'other/other.php' ) ), true ),
+			'bulk run, handled last'     => array( array( 'type' => 'plugin', 'action' => 'update', 'bulk' => true, 'plugins' => array( 'other/other.php', $plugin ) ), true ),
+			'action without an upgrader' => array( array( 'type' => 'plugin', 'plugins' => array( $plugin ) ), false ),
+		);
 	}
 
 	/**

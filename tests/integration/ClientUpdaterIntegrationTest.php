@@ -707,4 +707,119 @@ final class ClientUpdaterIntegrationTest extends WPLC_Client_Bridge_TestCase {
 		$this->assertStringContainsString( '2.0.0', $hint );
 		$this->assertStringContainsString( 'PHP 99.0', $hint );
 	}
+
+	// ------------------------------------------------------------------
+	// Client 2.5.1: a failed update keeps the offer.
+	// ------------------------------------------------------------------
+
+	/**
+	 * Cached update data of the add-on, false when there is none.
+	 *
+	 * @return mixed
+	 */
+	private function cached_feed() {
+		return is_multisite() ? get_site_option( 'wplc_client_it_update_meta', false ) : get_option( 'wplc_client_it_update_meta', false );
+	}
+
+	/**
+	 * Run a bulk update of the add-on, as "Update now" in the plugin list and the updates screen do.
+	 *
+	 * @return mixed Result WordPress keeps for the add-on.
+	 */
+	private function bulk_upgrade() {
+		$level    = ob_get_level();
+		$upgrader = new Plugin_Upgrader( new Automatic_Upgrader_Skin() );
+		$results  = $upgrader->bulk_upgrade( array( self::PLUGIN ) );
+		while ( ob_get_level() > $level ) {
+			ob_end_clean();
+		}
+
+		return is_array( $results ) ? ( $results[ self::PLUGIN ] ?? null ) : $results;
+	}
+
+	public function test_c251_failed_bulk_update_keeps_the_offer_while_the_server_is_down(): void {
+		$addon   = $this->addon();
+		$updater = $addon['manager']->updater();
+		$this->publish( '1.1.0' );
+		delete_site_transient( 'update_plugins' );
+		wp_update_plugins();
+		$this->assertSame( '1.1.0', get_site_transient( 'update_plugins' )->response[ self::PLUGIN ]->new_version ?? null );
+		$cached = $this->cached_feed();
+		$this->assertSame( '1.1.0', $cached['data']['version'] ?? null );
+
+		// The network delivers other bytes than the server signed: the download is refused, nothing is installed.
+		$tamper = function ( $pre, $args ) {
+			if ( empty( $args['filename'] ) ) {
+				return $pre;
+			}
+			file_put_contents( $args['filename'], 'PK-not-the-signed-package' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$answer             = $this->http_response( 200, '', array( 'content-type' => 'application/zip' ) );
+			$answer['filename'] = $args['filename'];
+			return $answer;
+		};
+		add_filter( 'pre_http_request', $tamper, -1, 2 );
+		$fired = 0;
+		$count = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'upgrader_process_complete', $count );
+
+		$result = $this->bulk_upgrade();
+
+		remove_filter( 'pre_http_request', $tamper, -1 );
+		$this->assertWPError( $result );
+		$this->assertSame( 'wplc_update_checksum', $result->get_error_code() );
+		$this->assertSame( 1, $fired, 'WordPress fires upgrader_process_complete after the failed bulk run.' );
+		$this->assertSame( '1.0.0', $this->installed_version() );
+		$this->assertSame( $cached, $this->cached_feed(), 'The failed update leaves the cached feed alone.' );
+
+		// Later the shop cannot be reached and WordPress looks for updates again: the update is still offered.
+		$this->clock        += 2 * HOUR_IN_SECONDS;
+		$this->http_faults[] = new WP_Error( 'http_request_failed', 'cURL error 28' );
+		$meta                = $updater->metadata( true );
+		$this->assertSame( '1.1.0', $meta['version'] ?? null );
+		$this->assertSame( 'wplc_connection_failed', $meta['last_error'] ?? null );
+		delete_site_transient( 'update_plugins' );
+		wp_update_plugins();
+		$item = get_site_transient( 'update_plugins' )->response[ self::PLUGIN ] ?? null;
+		$this->assertIsObject( $item, 'The update is listed although the last check failed.' );
+		$this->assertSame( '1.1.0', $item->new_version );
+		$this->assertSame( $updater->placeholder(), $item->package );
+
+		// The second attempt succeeds: the new version is installed and the cache is dropped, as before.
+		$result = $this->bulk_upgrade();
+		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_code() . ': ' . $result->get_error_message() : wp_json_encode( $result ) );
+		$this->assertSame( '1.1.0', $this->installed_version() );
+		$this->assertSame( 2, $fired );
+		$this->assertFalse( $this->cached_feed(), 'A successful bulk update forgets the cached feed.' );
+	}
+
+	public function test_c251_failed_installation_of_a_single_update_keeps_the_offer(): void {
+		$addon = $this->addon();
+		$this->publish( '1.1.0' );
+		delete_site_transient( 'update_plugins' );
+		wp_update_plugins();
+		$cached = $this->cached_feed();
+		$this->assertSame( '1.1.0', $cached['data']['version'] ?? null );
+
+		// Download and checksum are fine, the installation is refused (as a full disk or missing file permissions would).
+		$refuse = static function () {
+			return new WP_Error( 'wplc_it_install_refused', 'The installation was refused.' );
+		};
+		add_filter( 'upgrader_pre_install', $refuse );
+		$fired = 0;
+		$count = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'upgrader_process_complete', $count );
+
+		$outcome = $this->upgrade();
+
+		remove_filter( 'upgrader_pre_install', $refuse );
+		$this->assertWPError( $outcome['result'] );
+		$this->assertSame( 'wplc_it_install_refused', $outcome['result']->get_error_code() );
+		$this->assertSame( 1, $fired, 'WordPress fires upgrader_process_complete after the failed installation.' );
+		$this->assertSame( '1.0.0', $this->installed_version() );
+		$this->assertSame( $cached, $this->cached_feed(), 'The failed update leaves the cached feed alone.' );
+	}
 }

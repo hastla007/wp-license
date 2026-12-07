@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Fixed (7 Dec 2026: client library 2.5.1)
+
+- **A failed update no longer drops the update offer (client library 2.5.1).** The updater of the client library forgot its cached update data after every update run that named the add-on. WordPress fires `upgrader_process_complete` after a failed update too (after every bulk run, and after a single update whose installation failed), so the last valid offer, which is kept while the license server cannot be reached, was gone: after a failed update during an outage of the shop WordPress showed the update again only once the shop answered. The cache is now dropped only when the add-on on disk is another version than the running code (the `Version` header is read from the plugin file at that moment); an error the upgrader reports for the add-on, or a main file that cannot be read, keeps it. A version that is installed already is never offered: a cache entry belongs to the installed version it was fetched for. Not a security matter (the update failed closed before and does now). No change of the public interface of the library, no new texts, nothing changes on the server; add-ons take over 2.5.1 with their next build. See `packaging/client/CHANGELOG-CLIENT.md`.
+
 ### Fixed (7 Dec 2026: findings of the code review of 1 Dec 2026, AUD-01 to AUD-15)
 
 - **AUD-01, update download in the grace period:** `/update/download` and the download link itself did not read the license ID, so the grace period stored with an open renewal was not found and the global setting decided alone. After the setting was lowered, the update check still offered a package that the download then refused (404). Both queries read the ID now; download and check decide alike.
