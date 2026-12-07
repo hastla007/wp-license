@@ -73,6 +73,60 @@ final class ApiContractTest extends TestCase {
 		$this->assertArrayHasKey( 'channel', $contract['components']['schemas']['UpdateCheckData']['properties'] );
 	}
 
+	/** AUD-04: the update contract is the one docs/UPDATES.md describes and src/Api/V1/UpdateService.php answers (B-140, B-144, A-40). */
+	public function test_update_check_contract_follows_the_update_service(): void {
+		$root     = dirname( __DIR__, 2 );
+		$contract = json_decode( (string) file_get_contents( $root . '/docs/openapi-v1.json' ), true, 512, JSON_THROW_ON_ERROR );
+		$request  = $contract['components']['schemas']['UpdateCheckRequest'];
+		$data     = $contract['components']['schemas']['UpdateCheckData'];
+		$source   = (string) file_get_contents( $root . '/src/Api/V1/UpdateService.php' );
+
+		// Request: every optional field the service reads from the signed body.
+		$this->assertSame( array( 'product_key', 'current_version' ), $request['required'] );
+		$this->assertSame( 1, preg_match_all( "/(?:text_param|signed_param)\\( \\\$request, '([a-z_]+)'/", $source, $read ) > 0 ? 1 : 0 );
+		$read = array_values( array_unique( $read[1] ) );
+		sort( $read );
+		$declared = array_keys( $request['properties'] );
+		sort( $declared );
+		$this->assertSame( $read, $declared, 'UpdateCheckRequest must declare exactly the fields the update check reads.' );
+		$this->assertSame( 'boolean', $request['properties']['download']['type'] );
+		foreach ( array( 'target_version', 'wp_version', 'php_version', 'core_version' ) as $field ) {
+			$this->assertSame( 'string', $request['properties'][ $field ]['type'], $field );
+		}
+
+		// Answer: the fields that are always present, and every reason the service can give.
+		$this->assertSame( array( 'update_available', 'current_version', 'product_key', 'channel', 'license_active' ), $data['required'] );
+		$this->assertSame( 'boolean', $data['properties']['license_active']['type'] );
+		$reasons = array( 'up_to_date', 'package_unavailable', 'incompatible' );
+		foreach ( array( 'expired', 'suspended', 'revoked', 'pending', 'deactivated' ) as $status ) {
+			$reasons[] = \WPLC\Api\V1\UpdateService::inactive_reason( array( 'status' => $status ) );
+		}
+		$this->assertSame( array_values( array_unique( $reasons ) ), $data['properties']['reason']['enum'] );
+		$this->assertSame( 1, preg_match_all( "/\\\$payload\\['reason'\\] = [^;]*'([a-z_]+)'\\s*:\\s*'([a-z_]+)'/", $source, $literal ) > 0 ? 1 : 0 );
+		foreach ( array_merge( $literal[1], $literal[2] ) as $reason ) {
+			$this->assertContains( $reason, $data['properties']['reason']['enum'], 'Reason literal of the service.' );
+		}
+		foreach ( array( 'blocked', 'target_version', 'package', 'package_url', 'new_version', 'name', 'slug', 'plugin', 'homepage', 'last_updated', 'requires', 'tested', 'requires_core', 'changelog', 'sections', 'icons', 'sha256', 'download_expires_at' ) as $field ) {
+			$this->assertArrayHasKey( $field, $data['properties'], 'UpdateCheckData.' . $field );
+		}
+		$this->assertSame( array( 'version', 'unmet', 'requires_php', 'requires_wp', 'requires_core' ), array_keys( $data['properties']['blocked']['properties'] ) );
+		// package_url is an empty string without a grant, so it cannot be declared as a URI only.
+		$this->assertArrayNotHasKey( 'format', $data['properties']['package_url'] );
+
+		// 403 license_inactive of the update check means "another product" only; a license without access gets a signed 200.
+		$description = $contract['paths']['/updates/check']['post']['description'];
+		$this->assertStringNotContainsString( 'license_inactive (no access', $description );
+		$this->assertStringContainsString( 'license_active false', $description );
+
+		$markdown = (string) file_get_contents( $root . '/docs/API-V1.md' );
+		$section  = substr( $markdown, (int) strpos( $markdown, '## Update check and download' ), (int) strpos( $markdown, '## Error codes' ) - (int) strpos( $markdown, '## Update check and download' ) );
+		foreach ( array_merge( array( '`license_active`', '`download`', '`target_version`', '`wp_version`', '`php_version`', '`core_version`', '`blocked`', '`package`', 'UPDATES.md' ), $data['properties']['reason']['enum'] ) as $needle ) {
+			$this->assertStringContainsString( $needle, $section, 'docs/API-V1.md, update check: ' . $needle );
+		}
+		$this->assertStringNotContainsString( 'the license grants no access or belongs to another product', $markdown );
+		$this->assertStringNotContainsString( 'Updates: no access, or another product', $markdown );
+	}
+
 	/**
 	 * Responses each operation can return according to src/Api/V1 (T-145).
 	 *

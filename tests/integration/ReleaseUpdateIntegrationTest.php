@@ -191,8 +191,42 @@ final class ReleaseUpdateIntegrationTest extends WPLC_Integration_TestCase {
 		);
 		$response = $this->dispatch( $this->api_request( 'POST', '/wplc/v1/updates/check', $body, $site ) );
 		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->assertUpdateDataInContract( $response->get_data()['data'] );
 
 		return $response->get_data()['data'];
+	}
+
+	/**
+	 * AUD-04: every answer of the update check has only fields the published contract declares.
+	 *
+	 * @param array<string,mixed> $data Signed data of an update check.
+	 * @return void
+	 */
+	private function assertUpdateDataInContract( array $data ): void {
+		static $schema = null;
+		if ( null === $schema ) {
+			$contract = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/openapi-v1.json' ), true, 512, JSON_THROW_ON_ERROR );
+			$schema   = $contract['components']['schemas']['UpdateCheckData'];
+		}
+		$this->assertSame( array(), array_values( array_diff( array_keys( $data ), array_keys( $schema['properties'] ) ) ), 'Fields of the answer that docs/openapi-v1.json (UpdateCheckData) does not declare.' );
+		$this->assertSame( array(), array_values( array_diff( $schema['required'], array_keys( $data ) ) ), 'Required fields of UpdateCheckData missing in the answer.' );
+		foreach ( $data as $field => $value ) {
+			$declared = $schema['properties'][ $field ];
+			$type     = $declared['type'] ?? '';
+			if ( 'string' === $type ) {
+				$this->assertIsString( $value, $field );
+			} elseif ( 'boolean' === $type ) {
+				$this->assertIsBool( $value, $field );
+			} elseif ( 'array' === $type || 'object' === $type ) {
+				$this->assertIsArray( $value, $field );
+			}
+			if ( isset( $declared['enum'] ) ) {
+				$this->assertContains( $value, $declared['enum'], $field );
+			}
+		}
+		if ( isset( $data['blocked'] ) ) {
+			$this->assertSame( array_keys( $schema['properties']['blocked']['properties'] ), array_keys( $data['blocked'] ) );
+		}
 	}
 
 	/**
@@ -639,6 +673,7 @@ final class ReleaseUpdateIntegrationTest extends WPLC_Integration_TestCase {
 			$this->assertSame( 200, $response->get_status(), $reason );
 			$this->assertSame( hash_hmac( 'sha256', (string) wp_json_encode( $body['data'], JSON_UNESCAPED_SLASHES ), $installation['site']['secret'] ), $body['signature'], 'The answer is signed.' );
 			$data = $body['data'];
+			$this->assertUpdateDataInContract( $data );
 			$this->assertTrue( $data['update_available'], $reason );
 			$this->assertFalse( $data['license_active'], $reason );
 			$this->assertSame( $reason, $data['reason'] );

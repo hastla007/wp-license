@@ -281,7 +281,7 @@
         },
         "responses": {
           "200": {
-            "description": "Signed update metadata or signed no-update result (UpdateCheckData).",
+            "description": "Signed update metadata, signed no-update result, or signed answer for a license without access (UpdateCheckData; fields in docs/UPDATES.md).",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -328,7 +328,7 @@
             "$ref": "#/components/responses/ApiError"
           }
         },
-        "description": "Missing or non-string product_key/current_version are rejected with 400 rest_missing_callback_param or rest_invalid_param before the request is authenticated. Parameters are read only from the signed JSON body. A check with download=true replaces the oldest of two unused grants of the same installation and package (its URL stops working). Error codes: 400 request_parameters_unsigned; 401 invalid_request_signature, request_expired, activation_not_found (unknown installation or wrong signature), installation_secret_invalid; 403 license_inactive (no access, or the license belongs to another product), activation_deactivated (data.signed carries a SignedEnvelope with DeactivatedData); 409 request_replayed; 429 rate_limited; 503 package_configuration_invalid, download_token_error, rate_limit_store_unavailable, replay_store_unavailable."
+        "description": "Missing or non-string product_key/current_version are rejected with 400 rest_missing_callback_param or rest_invalid_param before the request is authenticated. Parameters are read only from the signed JSON body. A check with download=false stores no grant (periodic check); a check with download=true, or without the field, creates one and replaces the oldest of two unused grants of the same installation and package (its URL stops working). Error codes: 400 request_parameters_unsigned; 401 invalid_request_signature, request_expired, activation_not_found (unknown installation or wrong signature), installation_secret_invalid; 403 license_inactive (the license belongs to another product; a license of the right product without access gets a signed 200 with license_active false and a reason), activation_deactivated (data.signed carries a SignedEnvelope with DeactivatedData); 409 request_replayed; 429 rate_limited; 503 package_configuration_invalid, download_token_error, rate_limit_store_unavailable, replay_store_unavailable."
       }
     },
     "/updates/download/{token}": {
@@ -587,10 +587,16 @@
         "properties": {
           "product_key": {
             "type": "string",
-            "pattern": "^[a-z0-9_-]+$"
+            "pattern": "^[a-z0-9_-]+$",
+            "description": "Product key of the add-on. Must be the product of the license, otherwise 403 license_inactive."
           },
           "current_version": {
-            "type": "string"
+            "type": "string",
+            "description": "Installed version."
+          },
+          "download": {
+            "type": "boolean",
+            "description": "true: create a download grant and return package/package_url. false: metadata only, no grant is stored; use it for the periodic check. Omitted: like true, for clients that predate the field (filter wplc_update_check_issues_download)."
           },
           "channel": {
             "type": "string",
@@ -599,6 +605,22 @@
               "beta"
             ],
             "description": "Optional update channel, default stable. A license that may not use beta (update_channels of EntitlementData) is answered from the stable channel."
+          },
+          "target_version": {
+            "type": "string",
+            "description": "Ask for exactly this published version, also an older one (rollback). Ignored for a license without access."
+          },
+          "wp_version": {
+            "type": "string",
+            "description": "WordPress version of the site. Omitted: the version the installation reported last."
+          },
+          "php_version": {
+            "type": "string",
+            "description": "PHP version of the site. Omitted: the version the installation reported last."
+          },
+          "core_version": {
+            "type": "string",
+            "description": "Version of the free core plugin the add-on extends."
           }
         }
       },
@@ -927,12 +949,26 @@
       },
       "UpdateCheckData": {
         "type": "object",
+        "description": "Signed data of POST /updates/check; the full field reference is docs/UPDATES.md. A license of the right product without access gets this answer too (license_active false, a reason, no package), not an error.",
         "required": [
-          "update_available"
+          "update_available",
+          "current_version",
+          "product_key",
+          "channel",
+          "license_active"
         ],
         "properties": {
           "update_available": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "true when the offered version is higher than the installed one; also for a license without access (see license_active), so that the client can show that a version exists."
+          },
+          "current_version": {
+            "type": "string",
+            "description": "Echo of the request."
+          },
+          "product_key": {
+            "type": "string",
+            "description": "Echo of the request."
           },
           "channel": {
             "type": "string",
@@ -942,32 +978,84 @@
             ],
             "description": "Channel the answer was served from: the requested one, or stable when the license may not use beta (SET-LIC-20)."
           },
+          "license_active": {
+            "type": "boolean",
+            "description": "Whether the license currently gives access to updates (paid period or grace period)."
+          },
           "reason": {
             "type": "string",
             "enum": [
-              "package_unavailable"
+              "up_to_date",
+              "package_unavailable",
+              "incompatible",
+              "license_expired",
+              "license_suspended",
+              "license_revoked",
+              "license_pending",
+              "license_inactive"
             ],
-            "description": "Only with update_available false: no release is published for the product."
+            "description": "Only when no package is offered. up_to_date; package_unavailable (no deliverable release, or target_version unknown); incompatible (a release exists but the site does not meet its requirements, see blocked); license_* (license_active is false)."
           },
-          "current_version": {
+          "blocked": {
+            "type": "object",
+            "description": "Only when a higher version was skipped because of its requirements.",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "unmet": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "requires_php",
+                    "requires_wp",
+                    "requires_core"
+                  ]
+                }
+              },
+              "requires_php": {
+                "type": "string"
+              },
+              "requires_wp": {
+                "type": "string"
+              },
+              "requires_core": {
+                "type": "string"
+              }
+            }
+          },
+          "target_version": {
             "type": "string",
-            "description": "Only with update_available false: the version the client reported, which is the newest."
-          },
-          "product_key": {
-            "type": "string"
+            "description": "Echo of the request field, when it was sent by a license with access and a version is known."
           },
           "version": {
-            "type": "string"
-          },
-          "package_url": {
             "type": "string",
-            "format": "uri",
-            "description": "One-use download URL (GET /updates/download/{token})."
+            "description": "Offered version. Present, like the fields below up to icons, whenever a release is known, also with update_available false."
           },
-          "sha256": {
+          "new_version": {
             "type": "string",
-            "pattern": "^[a-f0-9]{64}$",
-            "description": "SHA-256 of the ZIP; the client must verify it before installing."
+            "description": "Same value as version (WordPress name)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the product."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Folder of the plugin; the product key until the first package was inspected."
+          },
+          "plugin": {
+            "type": "string",
+            "description": "Plugin file relative to the plugins directory; may be empty."
+          },
+          "homepage": {
+            "type": "string",
+            "description": "May be empty."
+          },
+          "last_updated": {
+            "type": "string",
+            "description": "Publication time of the offered version (UTC); may be empty."
           },
           "requires_php": {
             "type": "string"
@@ -975,17 +1063,86 @@
           "requires_wp": {
             "type": "string"
           },
+          "requires": {
+            "type": "string",
+            "description": "Same value as requires_wp (WordPress name)."
+          },
           "tested_wp": {
             "type": "string"
+          },
+          "tested": {
+            "type": "string",
+            "description": "Same value as tested_wp (WordPress name)."
+          },
+          "requires_core": {
+            "type": "string",
+            "description": "Minimum version of the free core plugin; may be empty."
           },
           "release_notes": {
             "type": "string",
             "description": "HTML, filtered with wp_kses_post."
           },
+          "changelog": {
+            "type": "array",
+            "description": "At most 20 entries, highest version first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "HTML, filtered with wp_kses_post."
+                }
+              }
+            }
+          },
+          "sections": {
+            "type": "object",
+            "description": "The changelog as HTML for plugins_api.",
+            "properties": {
+              "changelog": {
+                "type": "string"
+              }
+            }
+          },
+          "icons": {
+            "description": "Object of icon URLs (1x, 2x, svg), or an empty list when none are configured.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "maxItems": 0,
+                "items": {}
+              }
+            ]
+          },
+          "package_url": {
+            "type": "string",
+            "description": "One-use download URL (GET /updates/download/{token}), or an empty string. Non-empty only when a grant was created: license_active true, a version to deliver, and download not false."
+          },
+          "package": {
+            "type": "string",
+            "description": "Same value as package_url (WordPress name)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 of the ZIP; the client must verify it before installing. Present as soon as a version is offered to a license with access, also with download false."
+          },
           "download_expires_at": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-            "description": "UTC; by default five minutes after the check (300 seconds; the shop can set 60 to 900)."
+            "description": "UTC; only with a grant. By default five minutes after the check (300 seconds; the shop can set 60 to 900)."
           }
         }
       },

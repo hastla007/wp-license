@@ -304,15 +304,20 @@ The stored address of the activation is not disclosed. A client verifies the env
 
 ## Update check and download
 
-`POST /updates/check` (authenticated), JSON body `{"product_key": "...", "current_version": "1.2.3"}`. Both fields are required strings; a missing or non-string field is rejected with `400 rest_missing_callback_param` or `400 rest_invalid_param` *before* the request is authenticated.
+`POST /updates/check` (authenticated), JSON body `{"product_key": "...", "current_version": "1.2.3"}`. Both fields are required strings; a missing or non-string field is rejected with `400 rest_missing_callback_param` or `400 rest_invalid_param` *before* the request is authenticated. Optional fields: `download` (boolean), `channel`, `target_version`, `wp_version`, `php_version`, `core_version`. The complete reference of the request and of every answer field is [UPDATES.md](UPDATES.md); the schemas `UpdateCheckRequest` and `UpdateCheckData` of `docs/openapi-v1.json` declare the same fields.
 
-Signed `data`:
+The answer is always `200` with signed `data` when the license belongs to the product, **also for a license without access**. `data` always carries `update_available`, `current_version`, `product_key`, `channel` and `license_active`.
 
 | Case | Data |
 | --- | --- |
-| No release is published for the product | `{"update_available": false, "reason": "package_unavailable"}` |
-| The reported version is the newest | `{"update_available": false, "current_version": "<as reported>"}` |
-| Update available | `update_available: true`, `product_key`, `version`, `package_url` (one-use URL of `GET /updates/download/{token}`), `sha256` (lowercase hex of the ZIP), `requires_php`, `requires_wp`, `tested_wp`, `release_notes` (HTML, filtered with `wp_kses_post`), `download_expires_at` (UTC, five minutes after the check) |
+| No deliverable release (none published, or `target_version` unknown) | `update_available: false`, `reason: "package_unavailable"` |
+| The installed version is the newest | `update_available: false`, `reason: "up_to_date"`, plus the metadata of that version |
+| A higher release exists but the site does not meet its requirements | `blocked` (`version`, `unmet`, `requires_php`, `requires_wp`, `requires_core`) names it; the highest release that fits is offered as usual, and without one the answer carries `reason: "incompatible"` |
+| Update available, `download: false` (periodic check) | `update_available: true`, the metadata and `sha256`; `package_url` and `package` are `""`, **no grant is stored** |
+| Update available, `download: true` or the field omitted | as above, plus `package_url`/`package` (one-use URL of `GET /updates/download/{token}`) and `download_expires_at` (UTC, five minutes after the check by default) |
+| License without access (B-140) | `license_active: false`, `reason` one of `license_expired`, `license_suspended`, `license_revoked`, `license_pending`, `license_inactive`; `update_available` and the metadata tell that a version exists; never a package or a grant |
+
+Metadata of the offered release: `version`/`new_version`, `name`, `slug`, `plugin`, `homepage`, `last_updated`, `requires_php`, `requires_wp`/`requires`, `tested_wp`/`tested`, `requires_core`, `release_notes` (HTML, filtered with `wp_kses_post`), `changelog`, `sections`, `icons`. `sha256` (lowercase hex of the ZIP) is present as soon as a version is offered to a license with access.
 
 The optional field `channel` (`stable` or `beta`) selects the update channel. A license that may not use beta (`update_channels` of the entitlement answer, SET-LIC-20) is answered from the stable channel; the signed `channel` of the answer names the channel that was used.
 
@@ -320,7 +325,7 @@ Whether a release is newer is decided against the higher of `current_version` an
 
 A check with `download: true` creates a grant. An installation holds at most two unused grants per package: a further check replaces the oldest one, so the URL of that older check stops working. Ask for the grant right before downloading and use the URL of the latest check. Unused grants are deleted as soon as they expire (hourly); used grants are kept for `wplc_download_grant_retention_days` (default 7).
 
-Errors: `403 license_inactive` (the license grants no access or belongs to another product), `403 activation_deactivated` (see above), `503 package_configuration_invalid` (the release has no trusted HTTPS URL or checksum), `503 download_token_error`.
+Errors: `403 license_inactive` (the license belongs to another product; a license of the right product without access gets the signed `200` described above), `403 activation_deactivated` (see above), `503 package_configuration_invalid` (the release has no trusted HTTPS URL or checksum), `503 download_token_error`.
 
 `GET /updates/download/{token}` is not authenticated; the token is the credential. It consumes the grant and redirects (`302`) to the package. An unknown, expired or used token, a license without access, or an untrusted package host is answered with `404` **without a body**. A path that is not 64 lowercase hex characters does not match the route; WordPress then answers `404` with the JSON error `rest_no_route`. `GET /packages/{token}` (stream of a locally stored package) behaves the same way.
 
@@ -345,7 +350,7 @@ The product client must verify the signatures of the metadata and the SHA-256 of
 | `license_expired` | 403 | activations | Paid period and grace period are over. Offer renewal. |
 | `license_suspended` | 403 | activations | Blocked by the shop. Refer to support. |
 | `license_revoked` | 403 | activations | Ended for good. |
-| `license_inactive` | 403 | activations, updates | Activations: another state without access (`data.license_status`). Updates: no access, or another product. |
+| `license_inactive` | 403 | activations, updates | Activations: another state without access (`data.license_status`). Updates: the license belongs to another product; a license of the right product without access gets a signed `200` with `license_active: false` and a `reason` instead. |
 | `activation_mismatch` | 403 | deactivation | The path names another activation than the signing installation. |
 | `activation_deactivated` | 403 | signed | The activation was released; `data.signed` is a signed envelope. Drop credentials and cached rights. (`POST /activations` uses the same code with status 409 for a released installation ID.) |
 | `license_not_found` | 404 | entitlements | The license of the activation no longer exists. |
@@ -386,7 +391,7 @@ Errors of the signed routes (`DELETE /activations/{activation_id}`, `POST /entit
 | 429 | `rate_limited` | More than 120 requests by this installation within the current minute, or 100 failed authentications from the client address |
 | 503 | `replay_store_unavailable`, `rate_limit_store_unavailable` | Replay protection or rate limiting could not be recorded; retry later |
 
-Route-specific errors on top: `DELETE /activations/{activation_id}` answers `403 activation_mismatch`, `409 deactivation_failed` and `503 retry_later` (license busy); `POST /entitlements/check` answers `404 license_not_found`; `POST /updates/check` answers `400` for missing arguments, `403 license_inactive` and `503 package_configuration_invalid` or `download_token_error`. `docs/openapi-v1.json` declares all of them.
+Route-specific errors on top: `DELETE /activations/{activation_id}` answers `403 activation_mismatch`, `409 deactivation_failed` and `503 retry_later` (license busy); `POST /entitlements/check` answers `404 license_not_found`; `POST /updates/check` answers `400` for missing arguments, `403 license_inactive` (another product) and `503 package_configuration_invalid` or `download_token_error`. `docs/openapi-v1.json` declares all of them.
 
 ## Rate limits behind a proxy or CDN
 
