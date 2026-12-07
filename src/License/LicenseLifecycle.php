@@ -1637,16 +1637,17 @@ final class LicenseLifecycle {
 			$actor_user_id
 		);
 
-		/**
-		 * Fires after the automatic renewal of a license was cancelled for the end of the paid
-		 * period, whoever asked for it (account, public cancellation page, administrator, CLI).
-		 * The notification package confirms the cancellation by email.
-		 *
-		 * @param int $license_id   License ID.
-		 * @param int $cancelled_at Unix timestamp at which the cancellation was received.
-		 */
+		// Only the cancellation itself, not a repeated request for an already cancelled license.
 		if ( empty( $license['cancel_at_period_end'] ) ) {
-			// Only the cancellation itself, not a repeated request for an already cancelled license.
+			/**
+			 * Fires after the automatic renewal of a license was cancelled for the end of the paid period.
+			 *
+			 * Whoever asked for it: account, public cancellation page, administrator, CLI.
+			 * The notification package confirms the cancellation by email.
+			 *
+			 * @param int $license_id   License ID.
+			 * @param int $cancelled_at Unix timestamp at which the cancellation was received.
+			 */
 			do_action( 'wplc/cancellation_scheduled', $license_id, $received_at > 0 ? $received_at : time() );
 		}
 

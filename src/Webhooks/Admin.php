@@ -28,6 +28,12 @@ final class Admin {
 	public const ACTION       = 'wplc_webhook';
 	public const NONCE_ACTION = 'wplc_webhook';
 
+	/** Anchor of the form to add or change an endpoint ("Edit" jumps to it, AUD-21). */
+	public const FORM_ANCHOR = 'wplc-webhook-form';
+
+	/** Anchor of the delivery log ("Delivery log" jumps to it, AUD-21). */
+	public const LOG_ANCHOR = 'wplc-webhook-log';
+
 	/** Seconds a newly generated secret stays available for the one display. */
 	private const SECRET_TTL = 600;
 
@@ -149,7 +155,7 @@ final class Admin {
 
 		echo '<div class="wrap wplc-webhooks"><h1>' . esc_html__( 'License webhooks', 'wp-license' ) . '</h1>';
 		self::render_result();
-		echo '<p>' . esc_html__( 'A webhook sends license events of this shop to another system as a signed HTTPS request: a new license, a status change, a new plan, a new or removed site, a reached site limit, a published or withdrawn release. The request carries record IDs and codes only, never a license key, a site address, an email address or payment data. Each request is signed with the secret of the endpoint; failed requests are tried again up to five times.', 'wp-license' ) . '</p>';
+		echo '<p>' . esc_html__( 'A webhook sends license events of this shop to another system as a signed HTTPS request: a new license, a status change, a new plan, a new or removed site, a reached site limit, a published or withdrawn release. The request carries record IDs and codes only, never a license key, a site address, an email address or payment data. Each request is signed with the secret of the endpoint.', 'wp-license' ) . ' ' . esc_html( self::attempts_text() ) . '</p>';
 
 		$endpoints = Endpoints::all();
 		if ( $endpoints ) {
@@ -186,7 +192,7 @@ final class Admin {
 			$context = self::endpoint_label( $endpoint );
 			echo '<tr><td>' . esc_html( '' !== $endpoint['name'] ? (string) $endpoint['name'] : '—' ) . '</td>';
 			echo '<td><code>' . esc_html( (string) $endpoint['url'] ) . '</code></td>';
-			echo '<td>' . esc_html( implode( ', ', (array) $endpoint['events'] ) ) . '</td><td>';
+			echo '<td>' . self::events_html( (array) $endpoint['events'] ) . '</td><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- events_html() returns escaped HTML.
 			if ( $endpoint['active'] ) {
 				echo esc_html__( 'On', 'wp-license' );
 			} elseif ( Endpoints::REASON_FAILURES === $endpoint['disabled_reason'] ) {
@@ -204,8 +210,8 @@ final class Admin {
 			/* translators: %s: date and time. */
 			echo esc_html( sprintf( __( 'Failure: %s', 'wp-license' ), '' !== $endpoint['last_failure_at'] ? Format::date( (string) $endpoint['last_failure_at'], true ) : '—' ) );
 			echo '</td><td>';
-			echo '<a class="button button-secondary" href="' . esc_url( self::url( array( 'edit' => $id ) ) ) . '">' . esc_html__( 'Edit', 'wp-license' ) . self::context_suffix( $context ) . '</a> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- context_suffix() returns escaped HTML.
-			echo '<a class="button button-secondary" href="' . esc_url( self::url( array( 'log' => $id ) ) ) . '">' . esc_html__( 'Delivery log', 'wp-license' ) . self::context_suffix( $context ) . '</a> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- context_suffix() returns escaped HTML.
+			echo '<a class="button button-secondary" href="' . esc_url( self::url( array( 'edit' => $id ) ) . '#' . self::FORM_ANCHOR ) . '">' . esc_html__( 'Edit', 'wp-license' ) . self::context_suffix( $context ) . '</a> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- context_suffix() returns escaped HTML.
+			echo '<a class="button button-secondary" href="' . esc_url( self::url( array( 'log' => $id ) ) . '#' . self::LOG_ANCHOR ) . '">' . esc_html__( 'Delivery log', 'wp-license' ) . self::context_suffix( $context ) . '</a> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- context_suffix() returns escaped HTML.
 			self::action_button( 'test', $id, __( 'Send test event', 'wp-license' ), '', 'endpoint_id', $context );
 			self::action_button( $endpoint['active'] ? 'disable' : 'enable', $id, $endpoint['active'] ? __( 'Switch off', 'wp-license' ) : __( 'Switch on', 'wp-license' ), '', 'endpoint_id', $context );
 			self::action_button( 'rotate', $id, __( 'Generate new secret', 'wp-license' ), __( 'The old secret stops working at once', 'wp-license' ), 'endpoint_id', $context );
@@ -291,7 +297,8 @@ final class Admin {
 		$field     = self::error_field( $error );
 		$url_error = 'url' === $field ? '<p class="wplc-field-error" id="wplc-webhook-url-error"><strong>' . esc_html( self::message( $error ) ) . '</strong></p>' : '';
 		$ev_error  = 'events' === $field ? '<p class="wplc-field-error" id="wplc-webhook-events-error"><strong>' . esc_html( self::message( $error ) ) . '</strong></p>' : '';
-		echo '<h2>' . esc_html( $editing ? __( 'Change endpoint', 'wp-license' ) : __( 'Add endpoint', 'wp-license' ) ) . '</h2>';
+		// AUD-21: "Edit" jumps here; the heading takes the focus target, the form follows it.
+		echo '<h2 id="' . esc_attr( self::FORM_ANCHOR ) . '">' . esc_html( $editing ? __( 'Change endpoint', 'wp-license' ) : __( 'Add endpoint', 'wp-license' ) ) . '</h2>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
 		echo '<input type="hidden" name="operation" value="save">';
@@ -351,7 +358,7 @@ final class Admin {
 	private static function render_log( array $endpoint ): void {
 		$label = self::endpoint_label( $endpoint );
 		/* translators: %s: name of the webhook endpoint. */
-		echo '<h2 id="wplc-webhook-log">' . esc_html( sprintf( __( 'Delivery log: %s', 'wp-license' ), $label ) ) . '</h2>';
+		echo '<h2 id="' . esc_attr( self::LOG_ANCHOR ) . '">' . esc_html( sprintf( __( 'Delivery log: %s', 'wp-license' ), $label ) ) . '</h2>';
 		/* translators: %d: number of deliveries kept. */
 		echo '<p>' . esc_html( sprintf( __( 'The newest %d deliveries are kept; older ones are removed by the retention period "Keep the webhook delivery log for" (License settings → Legal and privacy).', 'wp-license' ), Deliveries::KEEP_PER_ENDPOINT ) ) . '</p>';
 		$rows = Deliveries::for_endpoint( (int) $endpoint['id'], 50 );
@@ -366,7 +373,7 @@ final class Admin {
 		echo '</tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			echo '<tr><td>' . esc_html( Format::date( (string) $row['created_at'], true ) ) . '</td>';
-			echo '<td><code>' . esc_html( (string) $row['event'] ) . '</code></td>';
+			echo '<td>' . self::events_html( array( (string) $row['event'] ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- events_html() returns escaped HTML.
 			echo '<td><code>' . esc_html( (string) $row['event_id'] ) . '</code></td>';
 			echo '<td>' . esc_html( self::status_label( (string) $row['status'] ) );
 			if ( Deliveries::RETRYING === $row['status'] && '' !== $row['next_attempt_at'] ) {
@@ -635,6 +642,43 @@ final class Admin {
 			default:
 				return $detail;
 		}
+	}
+
+	/**
+	 * Events as the form shows them: the technical name and what it means (AUD-22).
+	 *
+	 * @param array<int,mixed> $events Event names.
+	 * @return string Escaped HTML, one event per line.
+	 */
+	public static function events_html( array $events ): string {
+		$lines = array();
+		foreach ( $events as $event ) {
+			$event = (string) $event;
+			$label = self::event_label( $event );
+			$lines[] = '<code>' . esc_html( $event ) . '</code>' . ( $label !== $event ? ' – ' . esc_html( $label ) : '' );
+		}
+
+		return implode( '<br>', $lines );
+	}
+
+	/**
+	 * Sentence on how often a request is tried, from the retry schedule in force (AUD-23).
+	 *
+	 * @return string
+	 */
+	public static function attempts_text(): string {
+		$attempts = count( Dispatcher::retry_delays() ) + 1;
+
+		return sprintf(
+			/* translators: %s: number of attempts. */
+			_n(
+				'A request is tried %s time: a failed request is not sent again.',
+				'A failed request is sent again until it was tried %s times in all.',
+				$attempts,
+				'wp-license'
+			),
+			number_format_i18n( $attempts )
+		);
 	}
 
 	/**

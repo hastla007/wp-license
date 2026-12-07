@@ -31,6 +31,11 @@ final class Notifications {
 	 *
 	 * @var array<string,string>
 	 */
+	/**
+	 * ID of the email "Upcoming automatic renewal" (RenewalNoticeEmail), which names its settings option.
+	 */
+	public const RENEWAL_NOTICE_EMAIL_ID = 'wplc_renewal_notice';
+
 	private const EMAILS = array(
 		'issued' => 'LicenseIssuedEmail',
 		'expiry_reminder' => 'ExpiryReminderEmail',
@@ -129,6 +134,11 @@ final class Notifications {
 	public static function licenses_blocked_by_disabled_renewal_notice(): int {
 		global $wpdb;
 
+		// AUD-19: this runs for the admin notice on every screen of the plugin and the shop. The
+		// usual case, the email is on, is answered from its settings without loading the mailer.
+		if ( self::renewal_notice_enabled_in_settings() ) {
+			return 0;
+		}
 		$email = self::email( 'renewal_notice' );
 		if ( null === $email || $email->is_enabled() ) {
 			return 0;
@@ -136,6 +146,25 @@ final class Notifications {
 		$tables = Schema::table_names();
 
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE renewal_enabled = 1 AND cancel_at_period_end = 0 AND status IN (%s,%s)', $tables['licenses'], 'active', 'past_due' ) );
+	}
+
+	/**
+	 * Whether the stored settings alone say that the email "Upcoming automatic renewal" is on (AUD-19).
+	 *
+	 * Reads what WC_Email reads (option `woocommerce_<id>_settings`, field `enabled`, default yes)
+	 * without loading the WooCommerce mailer and its email classes. False means "ask the email
+	 * object": the email is switched off there, or a filter on `woocommerce_email_enabled_<id>`
+	 * may decide otherwise.
+	 *
+	 * @return bool
+	 */
+	public static function renewal_notice_enabled_in_settings(): bool {
+		if ( has_filter( 'woocommerce_email_enabled_' . self::RENEWAL_NOTICE_EMAIL_ID ) ) {
+			return false;
+		}
+		$settings = get_option( 'woocommerce_' . self::RENEWAL_NOTICE_EMAIL_ID . '_settings', null );
+
+		return ! is_array( $settings ) || ! isset( $settings['enabled'] ) || 'yes' === $settings['enabled'];
 	}
 
 	/**

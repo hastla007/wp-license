@@ -25,7 +25,7 @@ final class RenewalNoticeEmail extends LicenseEmail {
 	 */
 	public function __construct() {
 		parent::__construct(
-			'wplc_renewal_notice',
+			\WPLC\Notifications\Notifications::RENEWAL_NOTICE_EMAIL_ID,
 			'wplc-renewal-notice.php',
 			__( 'Upcoming automatic renewal', 'wp-license' ),
 			self::description_text( \WPLC\Notifications\Notifications::notice_days() )

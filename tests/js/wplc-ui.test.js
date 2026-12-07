@@ -56,7 +56,7 @@ function page( options ) {
 	const nodes = [];
 	const timers = [];
 	const field = element( 'input', { id: 'key', value: 'WPLC-TEST' } );
-	const button = element( 'button', { 'data-wplc-copy': 'key', 'data-wplc-copied': 'Copied', 'data-wplc-copy-failed': 'Copying failed', text: 'Copy' } );
+	const button = element( 'button', Object.assign( { 'data-wplc-copy': 'key', 'data-wplc-copied': 'Copied', 'data-wplc-copy-failed': 'Copying failed', text: 'Copy' }, options.buttonAttributes || {} ) );
 	nodes.push( field, button );
 	if ( options.region ) {
 		nodes.push( element( 'span', { role: 'status', 'aria-live': 'polite', 'data-wplc-copy-status': 'key' } ) );
@@ -100,6 +100,11 @@ function page( options ) {
 		click() {
 			listeners.click.forEach( ( callback ) => callback( { target: button, preventDefault() {} } ) );
 		},
+		flushAllTimers() {
+			while ( timers.length ) {
+				timers.shift()();
+			}
+		},
 		// Runs the timer that writes the message (the first queued one after the click).
 		flushFirstTimer() {
 			const callback = timers.shift();
@@ -138,4 +143,22 @@ test( 'without a region in the markup a polite live region is created once', () 
 	assert.strictEqual( region.getAttribute( 'role' ), 'status' );
 	assert.strictEqual( region.getAttribute( 'aria-live' ), 'polite' );
 	assert.strictEqual( region.textContent, 'Copied' );
+} );
+
+// AUD-20: several licenses on one page; each button names its license and still starts with the visible word.
+test( 'a button with an accessible name keeps name and visible text in step', async () => {
+	const ui = page( { region: true, clipboard: 'ok', buttonAttributes: { 'aria-label': 'Copy: Voucher Captain Pro' } } );
+	ui.click();
+	await Promise.resolve();
+	ui.flushFirstTimer();
+	assert.strictEqual( ui.button.textContent, 'Copied' );
+	assert.strictEqual( ui.button.getAttribute( 'aria-label' ), 'Copied' );
+	ui.flushAllTimers();
+	assert.strictEqual( ui.button.textContent, 'Copy' );
+	assert.strictEqual( ui.button.getAttribute( 'aria-label' ), 'Copy: Voucher Captain Pro' );
+	// A second click must not take "Copied" for the original name.
+	ui.click();
+	await Promise.resolve();
+	ui.flushAllTimers();
+	assert.strictEqual( ui.button.getAttribute( 'aria-label' ), 'Copy: Voucher Captain Pro' );
 } );

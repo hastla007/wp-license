@@ -221,11 +221,9 @@ final class PublicCancellation {
 		 * @param int $limit Requests per hour. Default: the setting "Cancellation page: requests per hour" (5).
 		 */
 		$limit   = max( 1, (int) apply_filters( 'wplc_public_cancel_hourly_limit', \WPLC\Settings\Registry::int( 'public_cancel_hourly_limit' ) ) );
-		$ip      = class_exists( ClientIp::class ) ? ClientIp::current() : '';
-		$buckets = array();
-		if ( '' !== $ip ) {
-			$buckets['public-cancel-ip'] = $ip;
-		}
+		// AUD-03: counted like the activation attempts: an IPv6 client per /64 (one connection has a
+		// whole /64 to choose from), a request without a resolvable address in one shared bucket.
+		$buckets = array( 'public-cancel-ip' => ClientIp::current_bucket() );
 		// P3-A6: only order numbers, which are easy to guess, are counted per reference before the
 		// lookup. A license reference or key is not: anyone who knew it could otherwise block its
 		// owner's cancellation for the hour. Its misses are counted afterwards (count_miss()).

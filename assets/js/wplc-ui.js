@@ -62,10 +62,21 @@
 		if ( ! button.hasAttribute( 'data-wplc-label' ) ) {
 			button.setAttribute( 'data-wplc-label', button.textContent );
 		}
+		// AUD-20: a button that names its license in aria-label ("Copy: Product") takes the name
+		// "Copied" for as long as it shows that word, so the spoken name matches the visible one.
+		if ( button.hasAttribute( 'aria-label' ) && ! button.hasAttribute( 'data-wplc-aria-label' ) ) {
+			button.setAttribute( 'data-wplc-aria-label', button.getAttribute( 'aria-label' ) );
+		}
+		if ( button.hasAttribute( 'data-wplc-aria-label' ) ) {
+			button.setAttribute( 'aria-label', copied );
+		}
 		button.textContent = copied;
 		speak( button, copied );
 		window.setTimeout( function () {
 			button.textContent = button.getAttribute( 'data-wplc-label' );
+			if ( button.hasAttribute( 'data-wplc-aria-label' ) ) {
+				button.setAttribute( 'aria-label', button.getAttribute( 'data-wplc-aria-label' ) );
+			}
 		}, 2000 );
 	}
 

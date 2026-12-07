@@ -335,6 +335,33 @@ final class PublicCancellationIntegrationTest extends WPLC_Portal_TestCase {
 		$this->assertSame( 1, (int) $this->license( $license['id'] )['cancel_at_period_end'] );
 	}
 
+	// AUD-03: an IPv6 client has a whole /64 to choose addresses from; the limit counts the /64.
+	public function test_AUD03_ipv6_clients_are_limited_per_64_prefix(): void {
+		$license = $this->seed_auto_license();
+		$limit   = PublicCancellation::DEFAULT_HOURLY_LIMIT;
+		for ( $attempt = 1; $attempt <= $limit; ++$attempt ) {
+			$_SERVER['REMOTE_ADDR'] = '2001:db8:aa:1::' . dechex( $attempt );
+			$this->assertSame( 'done', $this->cancel_through_the_page( 'six' . $attempt . '@example.test', 'WPLC-0000001' . $attempt )['done']['view'], 'Attempt ' . $attempt . ' is within the limit.' );
+		}
+		$_SERVER['REMOTE_ADDR'] = '2001:db8:aa:1:ffff:1234:5678:9abc';
+		$this->assertSame( 'limited', $this->cancel_through_the_page( $license['order']->get_billing_email(), $license['prefix'] )['done']['view'], 'Another address of the same /64 shares the counter.' );
+		$this->assertSame( 0, (int) $this->license( $license['id'] )['cancel_at_period_end'] );
+
+		$_SERVER['REMOTE_ADDR'] = '2001:db8:aa:2::1';
+		$this->assertSame( 'done', $this->cancel_through_the_page( $license['order']->get_billing_email(), $license['prefix'] )['done']['view'], 'The neighbouring /64 is another client.' );
+		$this->assertSame( 1, (int) $this->license( $license['id'] )['cancel_at_period_end'] );
+	}
+
+	// AUD-03: without a resolvable client address the requests share one counter instead of none.
+	public function test_AUD03_requests_without_a_client_address_share_one_counter(): void {
+		$limit = PublicCancellation::DEFAULT_HOURLY_LIMIT;
+		unset( $_SERVER['REMOTE_ADDR'] );
+		for ( $attempt = 1; $attempt <= $limit; ++$attempt ) {
+			$this->assertSame( 'done', $this->cancel_through_the_page( 'none' . $attempt . '@example.test', 'WPLC-0000002' . $attempt )['done']['view'] );
+		}
+		$this->assertSame( 'limited', $this->cancel_through_the_page( 'none9@example.test', 'WPLC-00000029' )['done']['view'] );
+	}
+
 	// P3-A6: order numbers, which are easy to guess, stay limited per order number before the lookup.
 	public function test_order_numbers_stay_limited_per_reference(): void {
 		$limit = PublicCancellation::DEFAULT_HOURLY_LIMIT;

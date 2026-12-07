@@ -137,9 +137,9 @@ final class AdminNotices {
 			'price_change_failed'             => array( 'error', __( 'Nothing was announced. A new price can be announced for active and past-due licenses with a renewal amount only.', 'wp-license' ) ),
 			'price_change_not_confirmed'      => array( 'error', __( 'Nothing was announced: tick the confirmation to send the emails.', 'wp-license' ) ),
 			/* translators: 1: number of licenses with a new announcement, 2: number of skipped licenses. */
-			'price_change_plan_done'          => array( 'success', __( 'Announced for %1$d licenses; %2$d were skipped.', 'wp-license' ) ),
+			'price_change_plan_done'          => array( 'success', __( 'Licenses with the announcement: %1$s. Skipped: %2$s.', 'wp-license' ) ),
 			/* translators: 1: number of licenses with a new announcement, 2: number of skipped licenses. */
-			'price_change_plan_more'          => array( 'error', __( 'Announced for %1$d licenses; %2$d were skipped. More licenses remain: submit the form again.', 'wp-license' ) ),
+			'price_change_plan_more'          => array( 'error', __( 'Licenses with the announcement: %1$s. Skipped: %2$s. More licenses remain: submit the form again.', 'wp-license' ) ),
 			'renewal_amount_failed'           => array( 'error', __( 'The renewal amount was not changed. It can be changed for active and past-due licenses only.', 'wp-license' ) ),
 		);
 	}
@@ -194,7 +194,7 @@ final class AdminNotices {
 	}
 
 	/**
-	 * Append up to two non-negative integers that a message shows as %1$d and %2$d.
+	 * Append up to two non-negative integers that a message shows as %1$s and %2$s.
 	 *
 	 * @param string $url     Target URL.
 	 * @param int[]  $numbers Numbers.
@@ -266,7 +266,8 @@ final class AdminNotices {
 		}
 
 		$class = 'success' === $message[0] ? 'notice-success' : 'notice-error';
-		// Counts are shown in the "Label: number" form, which needs no plural, with localized digits.
+		// Every message with a count shows it in the "Label: number" form with %s, which needs no
+		// plural and takes the localized digits (AUD-17: %d would cut "1,000" down to 1).
 		$text  = false !== strpos( $message[1], '%1$' ) ? sprintf( $message[1], number_format_i18n( $first ), number_format_i18n( $second ) ) : $message[1];
 		echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p></div>';
 	}

@@ -31,7 +31,42 @@ final class RenewalNoticeDisabledIntegrationTest extends WPLC_Integration_TestCa
 	}
 
 	private function set_notice_enabled( bool $enabled ): void {
-		$this->notice_email()->enabled = $enabled ? 'yes' : 'no';
+		// As the email settings screen does: the stored setting and the loaded object.
+		$email = $this->notice_email();
+		update_option( $email->get_option_key(), array( 'enabled' => $enabled ? 'yes' : 'no' ) + (array) get_option( $email->get_option_key(), array() ) );
+		$email->enabled = $enabled ? 'yes' : 'no';
+	}
+
+	// AUD-19: the usual case is answered from the stored settings, without the mailer.
+	public function test_AUD19_settings_answer_without_the_mailer_and_agree_with_the_email(): void {
+		$email = $this->notice_email();
+		$this->assertSame( Notifications::RENEWAL_NOTICE_EMAIL_ID, $email->id );
+		$this->assertSame( 'woocommerce_' . Notifications::RENEWAL_NOTICE_EMAIL_ID . '_settings', $email->get_option_key() );
+		$this->seed_license( array( 'renewal_enabled' => 1 ) );
+
+		// Never saved: the default of the email class is "on".
+		delete_option( $email->get_option_key() );
+		$email->init_settings();
+		$email->enabled = $email->get_option( 'enabled' );
+		$this->assertTrue( $email->is_enabled() );
+		$this->assertTrue( Notifications::renewal_notice_enabled_in_settings() );
+
+		// Saved without the field (settings of an older version): still the default.
+		update_option( $email->get_option_key(), array( 'subject' => 'x' ) );
+		$this->assertTrue( Notifications::renewal_notice_enabled_in_settings() );
+
+		// Switched off: the settings do not answer, the email object does.
+		$this->set_notice_enabled( false );
+		$this->assertFalse( Notifications::renewal_notice_enabled_in_settings() );
+		$this->assertSame( 1, Notifications::licenses_blocked_by_disabled_renewal_notice() );
+
+		// A filter on the WooCommerce switch decides last, so the email object is asked.
+		$this->set_notice_enabled( true );
+		$this->assertSame( 0, Notifications::licenses_blocked_by_disabled_renewal_notice() );
+		add_filter( 'woocommerce_email_enabled_' . Notifications::RENEWAL_NOTICE_EMAIL_ID, '__return_false' );
+		$this->assertFalse( Notifications::renewal_notice_enabled_in_settings() );
+		$this->assertSame( 1, Notifications::licenses_blocked_by_disabled_renewal_notice() );
+		remove_filter( 'woocommerce_email_enabled_' . Notifications::RENEWAL_NOTICE_EMAIL_ID, '__return_false' );
 	}
 
 	private function warning_html(): string {

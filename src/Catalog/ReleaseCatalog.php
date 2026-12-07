@@ -215,10 +215,10 @@ final class ReleaseCatalog {
 			case self::STATUS_IMPORTED:
 				$text = sprintf(
 					/* translators: 1: number of added entitlements, 2: number of removed entitlements, 3: number of changed entitlements. */
-					__( 'The catalog file of the package was imported: %1$d entitlements added, %2$d removed, %3$d changed.', 'wp-license' ),
-					count( (array) $result['added'] ),
-					count( (array) $result['removed'] ),
-					count( (array) $result['changed'] )
+					__( 'The catalog file of the package was imported. Entitlements added: %1$s, removed: %2$s, changed: %3$s.', 'wp-license' ),
+					number_format_i18n( count( (array) $result['added'] ) ),
+					number_format_i18n( count( (array) $result['removed'] ) ),
+					number_format_i18n( count( (array) $result['changed'] ) )
 				);
 				$warning = \WPLC\Admin\CatalogFileAdmin::in_use_message( $result );
 

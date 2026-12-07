@@ -383,16 +383,29 @@ final class Settings {
 	/**
 	 * The `aria-invalid` and `aria-describedby` attributes of a field (P5-I2).
 	 *
-	 * @param string $key Setting key.
+	 * @param string $key  Setting key.
+	 * @param bool   $unit Whether a unit follows the field (`<span id="…_unit">`, AUD-25): it is read
+	 *                     with the field, right after its value.
 	 * @return string Attributes with a leading space, escaped.
 	 */
-	private static function field_aria( string $key ): string {
-		$id = 'wplc_' . $key;
+	private static function field_aria( string $key, bool $unit = false ): string {
+		$id   = 'wplc_' . $key;
+		$unit = $unit ? $id . '_unit ' : '';
 		if ( null === self::field_problem( $key ) ) {
-			return ' aria-describedby="' . esc_attr( $id . '_help' ) . '"';
+			return ' aria-describedby="' . esc_attr( $unit . $id . '_help' ) . '"';
 		}
 
-		return ' aria-invalid="true" aria-describedby="' . esc_attr( $id . '_error ' . $id . '_help' ) . '"';
+		return ' aria-invalid="true" aria-describedby="' . esc_attr( $unit . $id . '_error ' . $id . '_help' ) . '"';
+	}
+
+	/**
+	 * The unit "days" behind a number field, with the ID the field refers to (AUD-25).
+	 *
+	 * @param string $key Setting key.
+	 * @return void
+	 */
+	private static function render_days_unit( string $key ): void {
+		echo ' <span id="' . esc_attr( 'wplc_' . $key . '_unit' ) . '">' . esc_html__( 'days', 'wp-license' ) . '</span>';
 	}
 
 	/**
@@ -1295,7 +1308,7 @@ final class Settings {
 		// A read-only field has no name: a missing key keeps the stored value.
 		$name_attr = $readonly ? '' : ' name="' . esc_attr( $name ) . '"';
 		$lock      = $readonly ? ' readonly' : '';
-		$help      = self::field_aria( $key );
+		$help      = self::field_aria( $key, 'int' === $definition['type'] && 'days' === ( $definition['unit'] ?? '' ) );
 		$refilled  = false;
 		if ( ! $readonly && null !== self::field_problem( $key ) ) {
 			// P5-I2: the field shows the value that was submitted and rejected, so it can be corrected.
@@ -1321,7 +1334,7 @@ final class Settings {
 				}
 				echo '<input type="number" id="' . esc_attr( $id ) . '"' . $name_attr . ' value="' . esc_attr( $number ) . '" class="small-text" min="' . esc_attr( (string) (int) ( $definition['min'] ?? 0 ) ) . '" max="' . esc_attr( (string) (int) ( $definition['max'] ?? 0 ) ) . '" step="1"' . $lock . $help . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts.
 				if ( 'days' === ( $definition['unit'] ?? '' ) ) {
-					echo ' ' . esc_html__( 'days', 'wp-license' );
+					self::render_days_unit( $key );
 				}
 				break;
 			case 'choice':
@@ -1632,9 +1645,9 @@ final class Settings {
 	private static function render_number( string $key, int $min, int $max, string $help, bool $days = false ): void {
 		$id    = 'wplc_' . $key;
 		$value = self::shown_value( $key, (int) self::get( $key ) );
-		echo '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( self::OPTION . '[' . $key . ']' ) . '" value="' . esc_attr( is_scalar( $value ) ? (string) $value : '' ) . '" class="small-text" min="' . esc_attr( (string) $min ) . '" max="' . esc_attr( (string) $max ) . '" step="1"' . self::field_aria( $key ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_aria() escapes.
+		echo '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( self::OPTION . '[' . $key . ']' ) . '" value="' . esc_attr( is_scalar( $value ) ? (string) $value : '' ) . '" class="small-text" min="' . esc_attr( (string) $min ) . '" max="' . esc_attr( (string) $max ) . '" step="1"' . self::field_aria( $key, $days ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_aria() escapes.
 		if ( $days ) {
-			echo ' ' . esc_html__( 'days', 'wp-license' );
+			self::render_days_unit( $key );
 		}
 		self::render_field_error( $key );
 		echo '<p class="description" id="' . esc_attr( $id ) . '_help">' . esc_html( $help );

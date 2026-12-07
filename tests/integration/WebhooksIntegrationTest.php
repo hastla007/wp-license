@@ -524,6 +524,60 @@ final class WebhooksIntegrationTest extends WPLC_Integration_TestCase {
 		}
 	}
 
+	// AUD-21: "Edit" and "Delivery log" lead to the part of the page they open.
+	public function test_AUD21_edit_and_log_links_jump_to_their_content(): void {
+		$endpoint = $this->endpoint();
+		$_GET['log']  = (string) $endpoint['id'];
+		$_GET['edit'] = (string) $endpoint['id'];
+		ob_start();
+		Admin::render();
+		$html = (string) ob_get_clean();
+		unset( $_GET['log'], $_GET['edit'] );
+
+		$this->assertMatchesRegularExpression( '/href="[^"]*edit=' . $endpoint['id'] . '#wplc-webhook-form">Edit</', $html );
+		$this->assertMatchesRegularExpression( '/href="[^"]*log=' . $endpoint['id'] . '#wplc-webhook-log">Delivery log</', $html );
+		$this->assertSame( 1, substr_count( $html, '<h2 id="wplc-webhook-form">Change endpoint</h2>' ) );
+		$this->assertSame( 1, substr_count( $html, '<h2 id="wplc-webhook-log">' ) );
+		$this->assertLessThan( strpos( $html, '<form method="post" action=' ), strpos( $html, 'id="wplc-webhook-form"' ), 'The form follows its heading.' );
+	}
+
+	// AUD-22: table and log say what an event means, with the technical name next to it as in the form.
+	public function test_AUD22_table_and_log_name_the_events_in_words(): void {
+		$endpoint = $this->endpoint( array( 'license.issued' ) );
+		Dispatcher::emit( 'license.issued', array( 'license_id' => 1, 'order_id' => 2 ) );
+		$_GET['log'] = (string) $endpoint['id'];
+		ob_start();
+		Admin::render();
+		$html = (string) ob_get_clean();
+		unset( $_GET['log'] );
+
+		$line = '<code>license.issued</code> – a license was issued (order or by hand)';
+		$this->assertSame( $line . '<br><code>x.unknown</code>', Admin::events_html( array( 'license.issued', 'x.unknown' ) ) );
+		$this->assertSame( '<code>&lt;b&gt;</code>', Admin::events_html( array( '<b>' ) ) );
+		$this->assertGreaterThanOrEqual( 2, substr_count( $html, '<td>' . $line ), 'Once in the table of endpoints, once in the delivery log.' );
+	}
+
+	// AUD-23: the help text counts the attempts of the retry schedule in force.
+	public function test_AUD23_help_text_names_the_real_number_of_attempts(): void {
+		$this->assertSame( 4, count( Dispatcher::retry_delays() ), 'Four retries: five attempts in all (docs/WEBHOOKS.md).' );
+		$this->assertSame( 'A failed request is sent again until it was tried 5 times in all.', Admin::attempts_text() );
+		ob_start();
+		Admin::render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'signed with the secret of the endpoint. A failed request is sent again until it was tried 5 times in all.</p>', $html );
+		$this->assertStringNotContainsString( 'tried again up to five times', $html );
+
+		$two = static function () {
+			return array( 60, 120 );
+		};
+		add_filter( 'wplc_webhook_retry_delays', $two );
+		$this->assertSame( 'A failed request is sent again until it was tried 3 times in all.', Admin::attempts_text() );
+		remove_filter( 'wplc_webhook_retry_delays', $two );
+		add_filter( 'wplc_webhook_retry_delays', '__return_empty_array' );
+		$this->assertSame( 'A request is tried 1 time: a failed request is not sent again.', Admin::attempts_text() );
+		remove_filter( 'wplc_webhook_retry_delays', '__return_empty_array' );
+	}
+
 	public function test_private_and_plain_http_targets_cannot_be_saved(): void {
 		$this->dns['internal.example.com'] = '10.0.0.8';
 		foreach ( array(

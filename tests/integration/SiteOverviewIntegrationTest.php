@@ -160,8 +160,8 @@ final class SiteOverviewIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertStringContainsString( 'https://kunde-eins.example.test', $html );
 		$this->assertStringContainsString( 'https://kunde-zwei.example.test', $html );
 		$this->assertStringContainsString( 'https://staging.kunde-drei.example.test', $html );
-		$this->assertStringContainsString( 'Voucher Captain Pro — business', $html );
-		$this->assertStringContainsString( 'Pass Captain Pro — single', $html );
+		$this->assertStringContainsString( 'Voucher Captain Pro — Business', $html );
+		$this->assertStringContainsString( 'Pass Captain Pro — Single', $html );
 		$this->assertStringNotContainsString( 'https://fremd.example.test', $html, 'Another customer\'s site leaked into the overview.' );
 		$this->assertStringNotContainsString( 'https://alt.example.test', $html, 'A released activation is still listed.' );
 		$this->assertStringContainsString( 'Sites: 3 (live: 2). Need attention: 2. Update available: 1.', $html );
@@ -178,6 +178,11 @@ final class SiteOverviewIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertStringContainsString( 'License is not active', $html, 'Expired Pass license must be flagged.' );
 		$this->assertStringContainsString( 'No contact for more than 14 days.', $html );
 		$this->assertStringContainsString( 'Nothing to do', $html, 'The healthy site must say so.' );
+
+		// AUD-17: one day is "1 day".
+		update_option( 'wplc_settings', array( 'account_stale_days' => 1 ) );
+		$html = $this->render_page();
+		$this->assertStringContainsString( 'No contact for more than 1 day.', $html );
 	}
 
 	public function test_license_that_ends_without_renewal_is_flagged(): void {
@@ -251,9 +256,39 @@ final class SiteOverviewIntegrationTest extends WPLC_Integration_TestCase {
 
 		$this->assertStringStartsWith( "\xEF\xBB\xBF\"Site\",\"Product\",\"Environment\",\"Version\",\"Last contact\",\"License\",\"Needs attention\",\"Latest version\"\r\n", $csv );
 		$this->assertSame( 5, substr_count( $csv, "\r\n" ), 'Header plus four active activations.' );
-		$this->assertStringContainsString( '"https://kunde-eins.example.test","Voucher Captain Pro — business"', $csv );
+		// AUD-16: the plan as the customer knows it, never the internal plan key.
+		$this->assertStringContainsString( '"https://kunde-eins.example.test","Voucher Captain Pro — Business"', $csv );
+		$this->assertStringNotContainsString( '— business', $csv );
 		$this->assertStringContainsString( 'Version 1.1.0 is available.', $csv );
 		$this->assertStringNotContainsString( 'fremd.example.test', $csv );
+	}
+
+	// AUD-16 (T-139): page and CSV name the plan like the license page does.
+	public function test_AUD16_page_and_csv_show_the_plan_name_not_the_plan_key(): void {
+		$license = $this->seed_license(
+			array(
+				'customer_id' => $this->customer_a,
+				'product_key' => 'voucher-captain-pro',
+				'plan_key'    => 'single-site_2',
+			)
+		)['id'];
+		$this->seed_activation( $license, array( 'site_url' => 'https://tarif.example.test' ) );
+		wp_set_current_user( $this->customer_a );
+
+		$html = $this->render_page();
+		$this->assertStringContainsString( 'Voucher Captain Pro — Single Site 2', $html );
+		$this->assertStringNotContainsString( 'single-site_2', $html );
+		$csv = SiteOverview::csv_for_customer( $this->customer_a, time() );
+		$this->assertStringContainsString( '"https://tarif.example.test","Voucher Captain Pro — Single Site 2"', $csv );
+		$this->assertStringNotContainsString( 'single-site_2', $csv );
+
+		$named = static function ( $label, $plan_key ) {
+			return 'single-site_2' === $plan_key ? 'Eine Website' : $label;
+		};
+		add_filter( 'wplc_plan_label', $named, 10, 2 );
+		$html = $this->render_page();
+		remove_filter( 'wplc_plan_label', $named, 10 );
+		$this->assertStringContainsString( 'Voucher Captain Pro — Eine Website', $html );
 	}
 
 	public function test_csv_download_requires_login_and_nonce(): void {

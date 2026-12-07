@@ -260,6 +260,21 @@ final class WiringIntegrationTest extends WPLC_Renewal_TestCase {
 		$this->assertFalse( doing_action( 'wplc/health_alert' ), 'The hook stack is clean after a throwing receiver.' );
 	}
 
+	// AUD-12: a forwarded event passes the four documented arguments, so a receiver that requires all four works.
+	public function test_AUD12_forwarded_events_pass_the_admin_url_as_fourth_argument(): void {
+		$seen     = array();
+		$receiver = static function ( string $metric, int $value, int $threshold, string $admin_url ) use ( &$seen ): void {
+			$seen[ $metric ] = array( $value, $threshold, $admin_url );
+		};
+		add_action( 'wplc/health_alert', $receiver, 10, 4 );
+		do_action( 'wplc/renewal_blocked', 1, 'renewal_gateway_unavailable', 2 );
+		do_action( 'wplc/price_change_not_applied', 7 );
+		remove_action( 'wplc/health_alert', $receiver, 10 );
+
+		$this->assertSame( array( 'renewal_blocked', 'price_change_not_applied' ), array_keys( $seen ) );
+		$this->assertSame( array( 1, 1, admin_url( 'admin.php?page=wplc-diagnostics' ) ), $seen['renewal_blocked'] );
+	}
+
 	// Wave 2: one check for license products without a plan (Catalog), used by diagnostics.
 	public function test_unmapped_license_products_metric_uses_the_catalog_check(): void {
 		$stray = $this->create_simple_product();

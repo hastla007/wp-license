@@ -106,7 +106,7 @@ final class Diagnostics {
 	}
 
 	/**
-	 * Pass an event of another package on as `wplc/health_alert` (metric, 1, 1).
+	 * Pass an event of another package on as `wplc/health_alert` (metric, 1, 1, admin screen).
 	 *
 	 * A receiver that throws must not break the renewal or request that raised the event.
 	 *
@@ -118,8 +118,9 @@ final class Diagnostics {
 			return;
 		}
 		try {
+			// AUD-12: always the four documented arguments, so a receiver that requires all four works.
 			/** This action is documented in src/Admin/Diagnostics.php */
-			do_action( 'wplc/health_alert', self::EVENT_ALERTS[ $hook ], 1, 1 );
+			do_action( 'wplc/health_alert', self::EVENT_ALERTS[ $hook ], 1, 1, self::screen_url( self::EVENT_ALERTS[ $hook ] ) );
 		} catch ( \Throwable $error ) {
 			global $wp_current_filter;
 			if ( is_array( $wp_current_filter ) && 'wplc/health_alert' === end( $wp_current_filter ) ) {
@@ -616,6 +617,17 @@ final class Diagnostics {
 		foreach ( $thresholds as $metric => $threshold ) {
 			if ( isset( $metrics[ $metric ] ) && is_numeric( $threshold ) && $metrics[ $metric ] >= (int) $threshold ) {
 				try {
+					/**
+					 * Fires when a figure of the diagnostics page reached its alert threshold, and for events that need attention at once.
+					 *
+					 * Always called with four arguments. The plugin's own receiver mails the alerts
+					 * to the configured recipients (HealthAlertMail).
+					 *
+					 * @param string $metric_key Figure or event, e.g. `review_required_renewals`.
+					 * @param int    $value      Current value (1 for an event).
+					 * @param int    $threshold  Threshold that was reached (1 for an event).
+					 * @param string $admin_url  Admin screen where the cause is handled.
+					 */
 					do_action( 'wplc/health_alert', sanitize_key( (string) $metric ), $metrics[ $metric ], (int) $threshold, self::screen_url( (string) $metric ) );
 				} catch ( \Throwable $error ) {
 					// WordPress does not unwind its hook stack when a callback throws.
@@ -643,6 +655,7 @@ final class Diagnostics {
 	public static function emit_alert( string $metric, int $value ): void {
 		$thresholds = self::thresholds();
 		if ( isset( $thresholds[ $metric ] ) && is_numeric( $thresholds[ $metric ] ) && $value >= (int) $thresholds[ $metric ] ) {
+			/** This action is documented in src/Admin/Diagnostics.php */
 			do_action( 'wplc/health_alert', sanitize_key( $metric ), $value, (int) $thresholds[ $metric ], self::screen_url( $metric ) );
 		}
 	}
