@@ -149,6 +149,53 @@ final class PricingTableIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertStringContainsString( 'variation_id=' . $variations[1]->get_id(), $html );
 	}
 
+	// AUD-24: the number of queries on the plan table does not grow with the number of variations.
+	public function test_AUD24_variations_do_not_cost_one_plan_query_each(): void {
+		global $wpdb;
+		list( $parent, $variations ) = $this->create_variable_product(
+			array(
+				'one'   => '10.00',
+				'two'   => '20.00',
+				'three' => '30.00',
+				'four'  => '40.00',
+				'five'  => '50.00',
+				'six'   => '60.00',
+			)
+		);
+		$this->assertTrue( Catalog::save_mapping( $parent->get_id(), 0, $this->mapping_data( array( 'product_key' => 'pricing-product', 'plan_key' => 'basic' ) ) ) );
+		$this->assertTrue( Catalog::save_mapping( $parent->get_id(), $variations[5]->get_id(), $this->mapping_data( array( 'product_key' => 'pricing-product', 'plan_key' => 'pro' ) ) ) );
+		// A variation sold as a plan of another license product is not a variation of the parent plan either.
+		$this->assertTrue( Catalog::save_mapping( $parent->get_id(), $variations[4]->get_id(), $this->mapping_data( array( 'product_key' => 'other-product', 'plan_key' => 'solo' ) ) ) );
+
+		$plans   = \WPLC\Infrastructure\Database\Schema::table_names()['plans'];
+		$queries = 0;
+		$counter = static function ( $query ) use ( &$queries, $plans ) {
+			if ( false !== strpos( (string) $query, $plans ) ) {
+				++$queries;
+			}
+			return $query;
+		};
+		wp_cache_flush();
+		add_filter( 'query', $counter );
+		$html = PricingTable::html( 'pricing-product' );
+		remove_filter( 'query', $counter );
+
+		$this->assertSame( 5, substr_count( $html, '<section class="wplc-pricing__plan' ), 'Four variations of the parent plan and the variation with its own plan.' );
+		$this->assertStringNotContainsString( 'variation_id=' . $variations[4]->get_id(), $html );
+		$this->assertLessThanOrEqual( 2, $queries, 'The plans of the product and the variations with an own plan: not one query per variation.' );
+	}
+
+	// AUD-20: several plans on one page; every "Buy" link names its plan and starts with the visible word.
+	public function test_AUD20_buy_links_name_their_plan(): void {
+		$this->named_license_product( 'Agency plan', '149.00', array( 'plan_key' => 'agency' ) );
+		$this->named_license_product( 'Starter "S" plan', '49.00', array( 'plan_key' => 'starter' ) );
+
+		$html = PricingTable::html( 'pricing-product' );
+
+		$this->assertSame( 1, preg_match_all( '/aria-label="Buy: Agency plan">Buy<\/a>/', $html ) );
+		$this->assertStringContainsString( 'aria-label="Buy: Starter &quot;S&quot; plan">Buy</a>', $html );
+	}
+
 	public function test_b117_hides_unpublished_unmapped_and_inactive_products(): void {
 		global $wpdb;
 		$t = $this->tables();

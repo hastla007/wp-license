@@ -20,7 +20,7 @@ final class UiScriptTest extends TestCase {
 		exec( escapeshellarg( $node ) . ' --test --test-reporter=tap ' . escapeshellarg( $script ) . ' 2>&1', $output, $status );
 
 		$this->assertSame( 0, $status, implode( "\n", $output ) );
-		$this->assertStringContainsString( '# pass 3', implode( "\n", $output ) );
+		$this->assertStringContainsString( '# pass 4', implode( "\n", $output ) );
 	}
 
 	public function test_product_editor_offers_only_the_group_the_catalog_maps_the_key_to(): void {

@@ -139,7 +139,7 @@ final class PricingTable {
 			}
 			$html .= '</ul>';
 			if ( $plan['in_stock'] ) {
-				$html .= '<p class="wplc-pricing__buy"><a class="button wp-element-button" rel="nofollow" href="' . esc_url( $plan['buy_url'] ) . '">' . esc_html__( 'Buy', 'wp-license' ) . '</a></p>';
+				$html .= '<p class="wplc-pricing__buy"><a class="button wp-element-button" rel="nofollow" href="' . esc_url( $plan['buy_url'] ) . '" aria-label="' . esc_attr( __( 'Buy', 'wp-license' ) . ': ' . $plan['name'] ) . '">' . esc_html__( 'Buy', 'wp-license' ) . '</a></p>';
 			} else {
 				$html .= '<p class="wplc-pricing__buy wplc-pricing__buy--unavailable">' . esc_html__( 'Currently unavailable', 'wp-license' ) . '</p>';
 			}
@@ -182,12 +182,18 @@ final class PricingTable {
 			if ( $variation_id > 0 ) {
 				$products = array( wc_get_product( $variation_id ) );
 			} elseif ( $parent->is_type( 'variable' ) ) {
-				$products = array();
-				foreach ( $parent->get_children() as $child_id ) {
+				$products  = array();
+				$child_ids = array_map( 'intval', (array) $parent->get_children() );
+				// AUD-24: the table is public. One query names the variations with a plan of their own
+				// (of whatever license product) and one loads the variations, instead of one each per variation.
+				$own_plans = $child_ids ? array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT woocommerce_variation_id FROM %i WHERE active = 1 AND woocommerce_product_id = %d AND woocommerce_variation_id > 0', $tables['plans'], $parent_id ) ) ) : array();
+				$child_ids = array_values( array_diff( $child_ids, $own_plans ) );
+				if ( $child_ids && function_exists( '_prime_post_caches' ) ) {
+					_prime_post_caches( $child_ids );
+				}
+				foreach ( $child_ids as $child_id ) {
 					// A variation with a plan of its own appears through that plan.
-					if ( null === Catalog::find_exact_mapping( $parent_id, (int) $child_id ) ) {
-						$products[] = wc_get_product( $child_id );
-					}
+					$products[] = wc_get_product( $child_id );
 				}
 			} else {
 				$products = array( $parent );

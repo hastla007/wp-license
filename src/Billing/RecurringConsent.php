@@ -85,7 +85,7 @@ final class RecurringConsent {
 		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
 			return;
 		}
-		wp_enqueue_script( 'wplc-checkout', plugins_url( 'assets/js/wplc-checkout.js', WPLC_FILE ), array( 'jquery' ), WPLC_VERSION, true );
+		wp_enqueue_script( 'wplc-checkout', plugins_url( 'assets/js/wplc-checkout.js', WPLC_FILE ), array( 'jquery' ), \WPLC\Account\CustomerPortal::asset_version( 'assets/js/wplc-checkout.js' ), true );
 	}
 
 	/**

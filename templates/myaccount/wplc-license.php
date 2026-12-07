@@ -59,7 +59,8 @@ do_action( 'wplc_before_account_license', $wplc_license, $view );
 		<p class="wplc-license-key">
 			<label for="<?php echo esc_attr( $wplc_key_id ); ?>"><strong><?php esc_html_e( 'License key:', 'wp-license' ); ?></strong></label>
 			<input type="text" readonly id="<?php echo esc_attr( $wplc_key_id ); ?>" class="input-text" value="<?php echo esc_attr( (string) $view['key'] ); ?>" size="40" data-wplc-select spellcheck="false" autocomplete="off">
-			<button type="button" class="button" data-wplc-copy="<?php echo esc_attr( $wplc_key_id ); ?>" data-wplc-copied="<?php esc_attr_e( 'Copied', 'wp-license' ); ?>" data-wplc-copy-failed="<?php esc_attr_e( 'Copying failed. Please select the key and copy it yourself.', 'wp-license' ); ?>"><?php esc_html_e( 'Copy', 'wp-license' ); ?></button>
+			<?php // AUD-20: with several licenses on the page every button names its license; the name starts with the visible word (WCAG 2.5.3). ?>
+			<button type="button" class="button" aria-label="<?php echo esc_attr( __( 'Copy', 'wp-license' ) . ': ' . (string) $view['title'] ); ?>" data-wplc-copy="<?php echo esc_attr( $wplc_key_id ); ?>" data-wplc-copied="<?php esc_attr_e( 'Copied', 'wp-license' ); ?>" data-wplc-copy-failed="<?php esc_attr_e( 'Copying failed. Please select the key and copy it yourself.', 'wp-license' ); ?>"><?php esc_html_e( 'Copy', 'wp-license' ); ?></button>
 			<?php // Announces the result of copying to screen readers; filled by wplc-ui.js. ?>
 			<span class="wplc-copy-status" role="status" aria-live="polite" data-wplc-copy-status="<?php echo esc_attr( $wplc_key_id ); ?>"></span>
 		</p>
