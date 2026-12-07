@@ -327,7 +327,67 @@ final class CatalogFile {
 			$errors[] = self::error( 'text_missing', $path . '.en' );
 		}
 
-		return $texts;
+		return self::sort_texts( $texts );
+	}
+
+	/**
+	 * Texts per locale in the one order of the normal form (AUD-06): English first, the other locales in byte order.
+	 *
+	 * @param array<string,string> $texts Locale => text.
+	 * @return array<string,string>
+	 */
+	private static function sort_texts( array $texts ): array {
+		$english = array_key_exists( 'en', $texts ) ? array( 'en' => $texts['en'] ) : array();
+		unset( $texts['en'] );
+		ksort( $texts, SORT_STRING );
+
+		return $english + $texts;
+	}
+
+	/**
+	 * A normalized product with every text in the order of the normal form (AUD-06).
+	 *
+	 * The order of the locales in a file has no meaning. parse() returns this form since 7 Dec 2026;
+	 * a product that an earlier version stored keeps its texts in the order of its file until it is
+	 * imported again. encode() and fingerprint() use this form, so both give the same result for a
+	 * product stored then and for its file read now. Fields other than the texts are not touched.
+	 *
+	 * @param array<string,mixed> $catalog Normalized product from parse() or the store.
+	 * @return array<string,mixed>
+	 */
+	public static function canonical( array $catalog ): array {
+		if ( isset( $catalog['name'] ) && is_array( $catalog['name'] ) ) {
+			$catalog['name'] = self::sort_texts( $catalog['name'] );
+		}
+		if ( isset( $catalog['entitlements'] ) && is_array( $catalog['entitlements'] ) ) {
+			foreach ( $catalog['entitlements'] as $index => $entitlement ) {
+				foreach ( array( 'label', 'description' ) as $field ) {
+					if ( is_array( $entitlement ) && isset( $entitlement[ $field ] ) && is_array( $entitlement[ $field ] ) ) {
+						$catalog['entitlements'][ $index ][ $field ] = self::sort_texts( $entitlement[ $field ] );
+					}
+				}
+			}
+		}
+		if ( isset( $catalog['docs_url'] ) && is_array( $catalog['docs_url'] ) ) {
+			$catalog['docs_url'] = self::sort_texts( $catalog['docs_url'] );
+		}
+		if ( isset( $catalog['install_steps'] ) && is_array( $catalog['install_steps'] ) ) {
+			foreach ( $catalog['install_steps'] as $index => $step ) {
+				if ( is_array( $step ) ) {
+					$catalog['install_steps'][ $index ] = self::sort_texts( $step );
+				}
+			}
+		}
+		if ( isset( $catalog['plans'] ) && is_array( $catalog['plans'] ) ) {
+			foreach ( $catalog['plans'] as $plan_key => $plan ) {
+				if ( is_array( $plan ) && isset( $plan['name'] ) && is_array( $plan['name'] ) ) {
+					$catalog['plans'][ $plan_key ]['name'] = self::sort_texts( $plan['name'] );
+				}
+			}
+			ksort( $catalog['plans'], SORT_STRING );
+		}
+
+		return $catalog;
 	}
 
 	/**
@@ -337,6 +397,8 @@ final class CatalogFile {
 	 * @return string JSON with a trailing newline.
 	 */
 	public static function encode( array $catalog ): string {
+		// AUD-06: one order of the locales, also for a product an earlier version stored in the order of its file.
+		$catalog      = self::canonical( $catalog );
 		$entitlements = array();
 		foreach ( (array) ( $catalog['entitlements'] ?? array() ) as $entitlement ) {
 			$entry = array(
@@ -370,6 +432,12 @@ final class CatalogFile {
 
 	/**
 	 * Fingerprint of a normalized product: equal for two files with the same meaning.
+	 *
+	 * The order of the object keys of a file, of its locales and of its plans does not count (AUD-06).
+	 * Versions before 7 Dec 2026 hashed the texts in the order of the file, so the `fingerprint` they
+	 * stored with a product can differ from this value although the content is the same. Compare a
+	 * stored product by fingerprint( $stored ), never by its stored `fingerprint` (CatalogStore::import(),
+	 * BundledCatalogs::import_files()).
 	 *
 	 * @param array<string,mixed> $catalog Normalized product.
 	 * @return string SHA-256, hexadecimal.
