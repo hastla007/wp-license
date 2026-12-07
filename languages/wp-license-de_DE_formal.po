@@ -1,16 +1,15 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: License Captain 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01T09:57:47+00:00\n"
-"PO-Revision-Date: 2026-12-01 09:58+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
-"Language: de_DE_formal\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-07T09:36:44+00:00\n"
+"PO-Revision-Date: 2026-12-01 09:58+0000\n"
+"Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: wp-license\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -450,7 +449,7 @@ msgid "Not loaded"
 msgstr "Nicht geladen"
 
 #: src/Admin/Diagnostics.php:1150
-#: src/Settings/Texts.php:421
+#: src/Settings/Texts.php:425
 msgid "Pending Stripe events"
 msgstr "Ausstehende Stripe-Ereignisse"
 
@@ -1276,7 +1275,7 @@ msgstr "Erneut veröffentlichen"
 msgid "Publish"
 msgstr "Veröffentlichen"
 
-#: src/Account/LicenseSharing.php:315
+#: src/Account/LicenseSharing.php:317
 #: src/Admin/ReleaseAdmin.php:405
 msgid "Withdraw"
 msgstr "Zurückziehen"
@@ -1503,7 +1502,7 @@ msgstr "Ihren Lizenzschlüssel und Ihre Website-Aktivierungen finden Sie in Ihre
 
 #: src/Billing/RenewalOrder.php:203
 #: src/Billing/RenewalOrder.php:1278
-#: src/License/AuditReason.php:360
+#: src/License/AuditReason.php:362
 msgid "WooCommerce order services are unavailable."
 msgstr "Die Bestellfunktionen von WooCommerce sind nicht verfügbar."
 
@@ -1512,28 +1511,28 @@ msgid "The saved renewal order does not match this license renewal."
 msgstr "Die gespeicherte Verlängerungsbestellung passt nicht zu dieser Lizenzverlängerung."
 
 #: src/Billing/RenewalOrder.php:237
-#: src/License/AuditReason.php:353
+#: src/License/AuditReason.php:355
 msgid "Multiple WooCommerce orders reference this license renewal; manual review is required."
 msgstr "Mehrere WooCommerce-Bestellungen verweisen auf diese Lizenzverlängerung; eine manuelle Prüfung ist erforderlich."
 
 #: src/Billing/RenewalOrder.php:241
-#: src/License/AuditReason.php:354
+#: src/License/AuditReason.php:356
 msgid "An existing WooCommerce order conflicts with this license renewal."
 msgstr "Eine vorhandene WooCommerce-Bestellung steht im Konflikt mit dieser Lizenzverlängerung."
 
 #: src/Billing/RenewalOrder.php:245
-#: src/License/AuditReason.php:355
+#: src/License/AuditReason.php:357
 msgid "The existing renewal order could not be linked."
 msgstr "Die vorhandene Verlängerungsbestellung konnte nicht verknüpft werden."
 
 #: src/Billing/RenewalOrder.php:266
 #: src/Billing/RenewalOrder.php:1286
-#: src/License/AuditReason.php:356
+#: src/License/AuditReason.php:358
 msgid "The source product is no longer available for renewal."
 msgstr "Das ursprüngliche Produkt ist für eine Verlängerung nicht mehr verfügbar."
 
 #: src/Billing/RenewalOrder.php:269
-#: src/License/AuditReason.php:357
+#: src/License/AuditReason.php:359
 msgid "This license has no renewal price."
 msgstr "Für diese Lizenz gibt es keinen Verlängerungspreis."
 
@@ -1549,21 +1548,21 @@ msgid "The renewal order was created but could not be linked. A retry will attem
 msgstr "Die Verlängerungsbestellung wurde angelegt, konnte aber nicht verknüpft werden. Bei einem erneuten Versuch wird dies nachgeholt."
 
 #: src/Billing/RenewalOrder.php:547
-#: src/License/AuditReason.php:352
+#: src/License/AuditReason.php:354
 msgid "Existing renewal orders could not be checked safely."
 msgstr "Vorhandene Verlängerungsbestellungen konnten nicht zuverlässig geprüft werden."
 
-#: src/License/AuditReason.php:350
+#: src/License/AuditReason.php:352
 msgid "A verified automatic renewal payment method is unavailable."
 msgstr "Eine bestätigte Zahlungsart für die automatische Verlängerung ist nicht verfügbar."
 
-#: src/License/AuditReason.php:351
+#: src/License/AuditReason.php:353
 msgid "The renewal order is waiting for a payment started by the customer."
 msgstr "Die Verlängerungsbestellung wartet auf eine vom Kunden gestartete Zahlung."
 
 #: src/Billing/CombinedRenewal.php:507
 #: src/Billing/RenewalProcessor.php:423
-#: src/License/AuditReason.php:349
+#: src/License/AuditReason.php:351
 msgid "The payment gateway did not confirm the renewal."
 msgstr "Das Zahlungs-Gateway hat die Verlängerung nicht bestätigt."
 
@@ -1626,43 +1625,43 @@ msgid "Optional JSON object for numeric limits and entitlement keys that are not
 msgstr "Optionales JSON-Objekt für numerische Limits und Berechtigungsschlüssel, die in der Liste oben nicht enthalten sind. Das Limit für Live-Websites und die Support-Stufe werden automatisch ergänzt."
 
 #: src/Gateway/StripeRecurringAdapter.php:415
-#: src/License/AuditReason.php:364
+#: src/License/AuditReason.php:366
 msgid "The renewal order could not be verified."
 msgstr "Die Verlängerungsbestellung konnte nicht geprüft werden."
 
 #: src/Gateway/StripeRecurringAdapter.php:423
-#: src/License/AuditReason.php:365
+#: src/License/AuditReason.php:367
 msgid "A saved Stripe card is unavailable for this customer."
 msgstr "Für diesen Kunden ist keine gespeicherte Stripe-Karte verfügbar."
 
 #: src/Gateway/StripeRecurringAdapter.php:435
-#: src/License/AuditReason.php:366
+#: src/License/AuditReason.php:368
 msgid "The renewal amount is not valid for Stripe."
 msgstr "Der Verlängerungsbetrag ist für Stripe nicht gültig."
 
 #: src/Gateway/StripeRecurringAdapter.php:529
 #: src/Gateway/StripeRecurringAdapter.php:765
-#: src/License/AuditReason.php:362
+#: src/License/AuditReason.php:364
 msgid "Stripe did not return a definite result for the renewal payment."
 msgstr "Stripe hat für die Verlängerungszahlung kein eindeutiges Ergebnis zurückgegeben."
 
 #: src/Gateway/StripeRecurringAdapter.php:686
 #: src/Gateway/StripeRecurringAdapter.php:763
-#: src/License/AuditReason.php:363
+#: src/License/AuditReason.php:365
 msgid "The customer must authenticate this payment method before renewal can continue."
 msgstr "Der Kunde muss diese Zahlungsart authentifizieren, bevor die Verlängerung fortgesetzt werden kann."
 
 #: src/Gateway/StripeRecurringAdapter.php:815
-#: src/License/AuditReason.php:367
+#: src/License/AuditReason.php:369
 msgid "Stripe declined the renewal payment."
 msgstr "Stripe hat die Verlängerungszahlung abgelehnt."
 
 #: src/Gateway/StripeRecurringAdapter.php:561
-#: src/License/AuditReason.php:368
+#: src/License/AuditReason.php:370
 msgid "Stripe did not confirm the renewal payment as succeeded."
 msgstr "Stripe hat die Verlängerungszahlung nicht als erfolgreich bestätigt."
 
-#: src/License/AuditReason.php:369
+#: src/License/AuditReason.php:371
 msgid "Stripe did not return a transaction reference."
 msgstr "Stripe hat keine Transaktionsreferenz zurückgegeben."
 
@@ -2316,7 +2315,7 @@ msgid "Response signing key (Ed25519, public)"
 msgstr "Signaturschlüssel für Antworten (Ed25519, öffentlich)"
 
 #: src/Admin/Diagnostics.php:1152
-#: src/Settings/Texts.php:423
+#: src/Settings/Texts.php:427
 msgid "Stuck renewals (job not run, grace period over)"
 msgstr "Hängende Verlängerungen (Auftrag nicht gelaufen, Kulanzfrist vorbei)"
 
@@ -2367,7 +2366,7 @@ msgid "The result of the automatic renewal payment is still unknown and automati
 msgstr "Das Ergebnis der automatischen Verlängerungszahlung ist weiterhin unklar, und die automatischen Versuche wurden beendet. Prüfen Sie die Zahlung im Zahlungs-Gateway: Wurde sie eingezogen, setzen Sie diese Bestellung auf „In Bearbeitung“ oder „Abgeschlossen“, um die Verlängerung zu buchen. Wurde sie nicht eingezogen, setzen Sie sie auf „Fehlgeschlagen“, damit die automatischen Wiederholungen weiterlaufen."
 
 #: src/Billing/RenewalProcessor.php:1362
-#: src/License/AuditReason.php:361
+#: src/License/AuditReason.php:363
 msgid "The renewal order was set to failed after its payment result was checked."
 msgstr "Die Verlängerungsbestellung wurde nach Prüfung des Zahlungsergebnisses auf „Fehlgeschlagen“ gesetzt."
 
@@ -2383,181 +2382,181 @@ msgstr "%1$s: Lizenzverlängerung, Bestellung #%2$d"
 msgid "%1$s: renewal of %2$s, order #%3$d"
 msgstr "%1$s: Verlängerung von %2$s, Bestellung #%3$d"
 
-#: src/License/AuditReason.php:221
+#: src/License/AuditReason.php:222
 msgid "Product installation activated."
 msgstr "Produktinstallation aktiviert."
 
-#: src/License/AuditReason.php:222
+#: src/License/AuditReason.php:223
 msgid "Replaced by a new installation of the same site."
 msgstr "Durch eine neue Installation derselben Website ersetzt."
 
-#: src/License/AuditReason.php:223
+#: src/License/AuditReason.php:224
 msgid "Deactivated by the installation owner."
 msgstr "Von der Installation selbst deaktiviert."
 
-#: src/License/AuditReason.php:224
+#: src/License/AuditReason.php:225
 msgid "Deactivated by the license owner."
 msgstr "Vom Lizenzinhaber deaktiviert."
 
-#: src/License/AuditReason.php:225
+#: src/License/AuditReason.php:226
 msgid "Staging site deactivated together with its live site."
 msgstr "Staging-Website zusammen mit ihrer Live-Website deaktiviert."
 
-#: src/License/AuditReason.php:229
+#: src/License/AuditReason.php:230
 msgid "The order unit of this license was refunded."
 msgstr "Die Bestelleinheit dieser Lizenz wurde erstattet."
 
-#: src/License/AuditReason.php:230
+#: src/License/AuditReason.php:231
 msgid "The order was refunded in full."
 msgstr "Die Bestellung wurde vollständig erstattet."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:234
+#: src/License/AuditReason.php:235
 #, php-format
 msgid "Renewal order #%d was refunded in full."
 msgstr "Die Verlängerungsbestellung #%d wurde vollständig erstattet."
 
 #. translators: 1: WooCommerce order number, 2: refunded amount, 3: currency code.
-#: src/License/AuditReason.php:236
+#: src/License/AuditReason.php:237
 #, php-format
 msgid "Renewal order #%1$d was partially refunded (%2$s %3$s); the license term is unchanged."
 msgstr "Die Verlängerungsbestellung #%1$d wurde teilweise erstattet (%2$s %3$s); die Laufzeit der Lizenz bleibt unverändert."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:238
+#: src/License/AuditReason.php:239
 #, php-format
 msgid "Renewed from WooCommerce order #%d."
 msgstr "Verlängert durch die WooCommerce-Bestellung #%d."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:240
+#: src/License/AuditReason.php:241
 #, php-format
 msgid "Manually renewed from WooCommerce order #%d."
 msgstr "Manuell verlängert durch die WooCommerce-Bestellung #%d."
 
-#: src/License/AuditReason.php:241
+#: src/License/AuditReason.php:242
 msgid "The grace period of the automatic renewal ended."
 msgstr "Die Kulanzfrist der automatischen Verlängerung ist abgelaufen."
 
-#: src/License/AuditReason.php:242
+#: src/License/AuditReason.php:243
 msgid "The paid period ended."
 msgstr "Der bezahlte Zeitraum ist abgelaufen."
 
-#: src/License/AuditReason.php:243
+#: src/License/AuditReason.php:244
 msgid "The customer requested the cancellation."
 msgstr "Der Kunde hat die Kündigung beantragt."
 
-#: src/License/AuditReason.php:244
+#: src/License/AuditReason.php:245
 msgid "The cancellation was withdrawn."
 msgstr "Die Kündigung wurde zurückgenommen."
 
-#: src/License/AuditReason.php:246
+#: src/License/AuditReason.php:247
 msgid "License key ID corrected after matching the stored verifier."
 msgstr "Schlüssel-ID der Lizenz nach Abgleich mit dem gespeicherten Prüfwert korrigiert."
 
-#: src/License/AuditReason.php:247
+#: src/License/AuditReason.php:248
 msgid "Installation secret encrypted with the configured current key."
 msgstr "Installationsgeheimnis mit dem konfigurierten aktuellen Schlüssel verschlüsselt."
 
-#: src/License/AuditReason.php:248
+#: src/License/AuditReason.php:249
 msgid "Response signing key rotated."
 msgstr "Signaturschlüssel für Antworten rotiert."
 
-#: src/License/AuditReason.php:253
+#: src/License/AuditReason.php:254
 msgid "The customer started a manual renewal."
 msgstr "Der Kunde hat eine manuelle Verlängerung gestartet."
 
-#: src/License/AuditReason.php:254
+#: src/License/AuditReason.php:255
 msgid "The customer paid a manual renewal order."
 msgstr "Der Kunde hat eine manuelle Verlängerungsbestellung bezahlt."
 
-#: src/License/AuditReason.php:255
+#: src/License/AuditReason.php:256
 msgid "The license period changed after the renewal order was created."
 msgstr "Der Lizenzzeitraum hat sich nach dem Anlegen der Verlängerungsbestellung geändert."
 
-#: src/License/AuditReason.php:256
+#: src/License/AuditReason.php:257
 msgid "The license status or renewal window did not allow a manual renewal."
 msgstr "Lizenzstatus oder Verlängerungszeitraum ließen keine manuelle Verlängerung zu."
 
-#: src/License/AuditReason.php:257
+#: src/License/AuditReason.php:258
 msgid "The paid order line did not match the renewal price."
 msgstr "Die bezahlte Bestellposition passte nicht zum Verlängerungspreis."
 
-#: src/License/AuditReason.php:323
+#: src/License/AuditReason.php:325
 msgid "The renewal order was already paid."
 msgstr "Die Verlängerungsbestellung war bereits bezahlt."
 
-#: src/License/AuditReason.php:324
+#: src/License/AuditReason.php:326
 msgid "The payment gateway confirmed the renewal."
 msgstr "Das Zahlungs-Gateway hat die Verlängerung bestätigt."
 
-#: src/License/AuditReason.php:325
+#: src/License/AuditReason.php:327
 msgid "A verified successful Stripe payment was booked."
 msgstr "Eine geprüfte erfolgreiche Stripe-Zahlung wurde gebucht."
 
-#: src/License/AuditReason.php:327
+#: src/License/AuditReason.php:329
 msgid "The customer paid the renewal order."
 msgstr "Der Kunde hat die Verlängerungsbestellung bezahlt."
 
-#: src/License/AuditReason.php:328
+#: src/License/AuditReason.php:330
 msgid "A stuck renewal had a paid order."
 msgstr "Zu einer hängenden Verlängerung gab es eine bezahlte Bestellung."
 
-#: src/License/AuditReason.php:329
+#: src/License/AuditReason.php:331
 msgid "The renewal order was set to failed: the payment was not taken."
 msgstr "Die Verlängerungsbestellung wurde auf „Fehlgeschlagen“ gesetzt: Die Zahlung wurde nicht eingezogen."
 
 #. translators: 1: Stripe dispute ID, 2: dispute reason reported by Stripe (a code such as "fraudulent").
-#: src/License/AuditReason.php:331
+#: src/License/AuditReason.php:333
 #, php-format
 msgid "Stripe dispute %1$s (reason: %2$s)."
 msgstr "Stripe-Zahlungsstreit %1$s (Grund: %2$s)."
 
-#: src/License/AuditReason.php:332
+#: src/License/AuditReason.php:334
 msgid "The Stripe event metadata did not match its renewal order."
 msgstr "Die Metadaten des Stripe-Ereignisses passten nicht zu seiner Verlängerungsbestellung."
 
-#: src/License/AuditReason.php:333
+#: src/License/AuditReason.php:335
 msgid "A payment event arrived for a cancelled, expired, refunded, revoked or suspended record."
 msgstr "Ein Zahlungsereignis ging für einen gekündigten, abgelaufenen, erstatteten, widerrufenen oder gesperrten Datensatz ein."
 
-#: src/License/AuditReason.php:334
+#: src/License/AuditReason.php:336
 msgid "The Stripe amount or currency did not match the WooCommerce renewal order."
 msgstr "Betrag oder Währung bei Stripe passten nicht zur WooCommerce-Verlängerungsbestellung."
 
-#: src/License/AuditReason.php:335
+#: src/License/AuditReason.php:337
 msgid "The metadata of the paid renewal order did not match its license."
 msgstr "Die Metadaten der bezahlten Verlängerungsbestellung passten nicht zu ihrer Lizenz."
 
-#: src/License/AuditReason.php:336
+#: src/License/AuditReason.php:338
 msgid "The renewal status did not allow a customer payment recovery."
 msgstr "Der Verlängerungsstatus ließ keine Nachzahlung durch den Kunden zu."
 
-#: src/License/AuditReason.php:337
+#: src/License/AuditReason.php:339
 msgid "The paid recovery order did not match the stored renewal amount."
 msgstr "Die bezahlte Nachzahlungsbestellung passte nicht zum gespeicherten Verlängerungsbetrag."
 
-#: src/License/AuditReason.php:340
+#: src/License/AuditReason.php:342
 msgid "The license of this renewal no longer exists."
 msgstr "Die Lizenz dieser Verlängerung existiert nicht mehr."
 
-#: src/License/AuditReason.php:341
+#: src/License/AuditReason.php:343
 msgid "The license can no longer be renewed."
 msgstr "Die Lizenz kann nicht mehr verlängert werden."
 
-#: src/License/AuditReason.php:342
+#: src/License/AuditReason.php:344
 msgid "The renewal was cancelled."
 msgstr "Die Verlängerung wurde storniert."
 
-#: src/License/AuditReason.php:343
+#: src/License/AuditReason.php:345
 msgid "The renewal order no longer exists."
 msgstr "Die Verlängerungsbestellung existiert nicht mehr."
 
-#: src/License/AuditReason.php:344
+#: src/License/AuditReason.php:346
 msgid "The renewal order was closed."
 msgstr "Die Verlängerungsbestellung wurde geschlossen."
 
-#: src/License/AuditReason.php:347
+#: src/License/AuditReason.php:349
 msgid "The payment result stayed unknown for too long."
 msgstr "Das Zahlungsergebnis blieb zu lange unklar."
 
@@ -2608,7 +2607,7 @@ msgstr "Innerhalb des Webroots; der HTTP-Selbsttest ist per Filter abgeschaltet.
 msgid "Inside the web root; the HTTP self-check could not reach the site. Verify the deny rule manually."
 msgstr "Innerhalb des Webroots; der HTTP-Selbsttest konnte die Website nicht erreichen. Prüfen Sie die deny-Regel von Hand."
 
-#: src/License/AuditReason.php:339
+#: src/License/AuditReason.php:341
 msgid "The renewal was paid, but the license status changed while the payment was running, so the license was not extended."
 msgstr "Die Verlängerung wurde bezahlt, aber der Lizenzstatus hat sich während der Zahlung geändert; die Lizenz wurde deshalb nicht verlängert."
 
@@ -2649,7 +2648,7 @@ msgid "The renewal could not be booked. Check the license status and try again."
 msgstr "Die Verlängerung konnte nicht gebucht werden. Prüfen Sie den Lizenzstatus und versuchen Sie es erneut."
 
 #: src/Admin/Diagnostics.php:1154
-#: src/Settings/Texts.php:429
+#: src/Settings/Texts.php:433
 msgid "Renewals needing review (unknown payment result, payment not applied)"
 msgstr "Zu prüfende Verlängerungen (unklares Zahlungsergebnis, Zahlung nicht angewendet)"
 
@@ -2796,39 +2795,39 @@ msgstr "WP License Captain: Verlängerung nach Prüfung gebucht; Lizenz #%1$d l�
 msgid "WP License Captain: payment confirmed during the renewal review."
 msgstr "WP License Captain: Zahlung während der Prüfung der Verlängerung bestätigt."
 
-#: src/License/AuditReason.php:258
+#: src/License/AuditReason.php:259
 msgid "The license could not be extended when the paid manual renewal was booked."
 msgstr "Die Lizenz konnte beim Buchen der bezahlten manuellen Verlängerung nicht verlängert werden."
 
 #. translators: %s: reason entered by the administrator.
-#: src/License/AuditReason.php:261
+#: src/License/AuditReason.php:262
 #, php-format
 msgid "Renewal booked by an administrator after review: %s"
 msgstr "Verlängerung nach Prüfung durch einen Administrator gebucht: %s"
 
 #. translators: %s: reason entered by the administrator.
-#: src/License/AuditReason.php:263
+#: src/License/AuditReason.php:264
 #, php-format
 msgid "Marked as not paid by an administrator after review: %s"
 msgstr "Nach Prüfung durch einen Administrator als nicht bezahlt markiert: %s"
 
 #. translators: %s: reason entered by the administrator.
-#: src/License/AuditReason.php:265
+#: src/License/AuditReason.php:266
 #, php-format
 msgid "Review closed without booking the renewal: %s"
 msgstr "Prüfung ohne Buchung der Verlängerung abgeschlossen: %s"
 
 #. translators: 1: WooCommerce order number, 2: reason entered by the administrator.
-#: src/License/AuditReason.php:267
+#: src/License/AuditReason.php:268
 #, php-format
 msgid "Renewed by an administrator after reviewing order #%1$d: %2$s"
 msgstr "Nach Prüfung der Bestellung #%1$d durch einen Administrator verlängert: %2$s"
 
-#: src/License/AuditReason.php:268
+#: src/License/AuditReason.php:269
 msgid "The license was changed while the payment result was still unknown."
 msgstr "Die Lizenz wurde geändert, während das Zahlungsergebnis noch unklar war."
 
-#: src/License/AuditReason.php:269
+#: src/License/AuditReason.php:270
 msgid "The renewal order was paid after its review had been closed without booking."
 msgstr "Die Verlängerungsbestellung wurde bezahlt, nachdem ihre Prüfung ohne Buchung abgeschlossen war."
 
@@ -2836,7 +2835,7 @@ msgstr "Die Verlängerungsbestellung wurde bezahlt, nachdem ihre Prüfung ohne B
 msgid "WP License Captain: Stripe reported that the renewal payment of this attempt failed; recorded as a decline."
 msgstr "WP License Captain: Stripe hat gemeldet, dass die Verlängerungszahlung dieses Versuchs fehlgeschlagen ist; als Ablehnung erfasst."
 
-#: src/License/AuditReason.php:326
+#: src/License/AuditReason.php:328
 msgid "A verified failed Stripe payment of the attempt with unknown result was recorded as a decline."
 msgstr "Eine geprüfte fehlgeschlagene Stripe-Zahlung des Versuchs mit unklarem Ergebnis wurde als Ablehnung erfasst."
 
@@ -3126,7 +3125,7 @@ msgstr "Erledigt:"
 msgid "Skipped because"
 msgstr "Übersprungen, weil"
 
-#: src/Admin/Format.php:296
+#: src/Admin/Format.php:297
 #: src/Admin/LicenseListTable.php:348
 msgid "Renewal needs review"
 msgstr "Verlängerung muss geprüft werden"
@@ -3135,7 +3134,7 @@ msgstr "Verlängerung muss geprüft werden"
 msgid "Renewal result being checked"
 msgstr "Ergebnis der Verlängerung wird geprüft"
 
-#: src/Admin/Format.php:295
+#: src/Admin/Format.php:296
 #: src/Admin/LicenseListTable.php:350
 msgid "Renewal payment failed"
 msgstr "Verlängerungszahlung fehlgeschlagen"
@@ -3868,7 +3867,7 @@ msgid "Scheduled work falls back to WP-Cron, which is less reliable."
 msgstr "Geplante Aufgaben greifen auf WP-Cron zurück, was weniger zuverlässig ist."
 
 #: src/Admin/Diagnostics.php:1104
-#: src/Settings/Texts.php:426
+#: src/Settings/Texts.php:430
 msgid "Failed scheduled actions (group wplc)"
 msgstr "Fehlgeschlagene geplante Aktionen (Gruppe wplc)"
 
@@ -3918,7 +3917,7 @@ msgid "Events that were received but not processed yet. They are retried by the 
 msgstr "Ereignisse, die empfangen, aber noch nicht verarbeitet wurden. Sie werden von der Hintergrundwarteschlange erneut versucht."
 
 #: src/Admin/Diagnostics.php:1151
-#: src/Settings/Texts.php:422
+#: src/Settings/Texts.php:426
 msgid "Stripe events needing review (24 hours)"
 msgstr "Stripe-Ereignisse, die geprüft werden müssen (24 Stunden)"
 
@@ -3931,7 +3930,7 @@ msgid "Renewals whose queued attempt or check should have run more than an hour 
 msgstr "Verlängerungen, deren eingeplanter Versuch oder Prüfung vor mehr als einer Stunde hätte laufen sollen oder deren Kulanzfrist endete, ohne dass die Lizenz abgelaufen ist. Verlängerungen, die auf ihre nächste Wiederholung warten, werden nicht gezählt."
 
 #: src/Admin/Diagnostics.php:1153
-#: src/Settings/Texts.php:424
+#: src/Settings/Texts.php:428
 msgid "Renewals stuck in processing (over 1 hour)"
 msgstr "In der Verarbeitung hängende Verlängerungen (über 1 Stunde)"
 
@@ -3952,7 +3951,7 @@ msgid "These licenses would not be charged at the end of their term. The daily r
 msgstr "Diese Lizenzen würden am Ende ihrer Laufzeit nicht belastet. Der tägliche Lauf plant fehlende Verlängerungen ein."
 
 #: src/Admin/Diagnostics.php:1156
-#: src/Settings/Texts.php:425
+#: src/Settings/Texts.php:429
 msgid "Paid renewals without extension"
 msgstr "Bezahlte Verlängerungen ohne Verlängerung der Laufzeit"
 
@@ -3961,7 +3960,7 @@ msgid "The latest renewal of these licenses is paid, but the license does not ru
 msgstr "Die letzte Verlängerung dieser Lizenzen ist bezahlt, aber die Lizenz läuft nicht bis zum Ende des bezahlten Zeitraums. Verlängern Sie die Laufzeit von Hand oder erstatten Sie die Bestellung."
 
 #: src/Admin/Diagnostics.php:1160
-#: src/Settings/Texts.php:427
+#: src/Settings/Texts.php:431
 msgid "License products without a plan"
 msgstr "Lizenzprodukte ohne Tarif"
 
@@ -3970,7 +3969,7 @@ msgid "These products are ticked as license product but have no product key and 
 msgstr "Diese Produkte sind als Lizenzprodukt markiert, haben aber keinen Produktschlüssel und keinen Tarif. Sie werden ohne Lizenz verkauft. Öffnen Sie das Produkt und füllen Sie die Lizenzfelder aus."
 
 #: src/Admin/Diagnostics.php:1163
-#: src/Settings/Texts.php:430
+#: src/Settings/Texts.php:434
 msgid "Paid orders without their licenses"
 msgstr "Bezahlte Bestellungen ohne ihre Lizenzen"
 
@@ -4879,7 +4878,7 @@ msgstr "Bitte beachten Sie"
 msgid "You already have a license for this product. This purchase adds another license with a new key. To extend the existing license, use \"Renew\" in your account instead."
 msgstr "Sie haben bereits eine Lizenz für dieses Produkt. Mit diesem Kauf erhalten Sie eine weitere Lizenz mit einem neuen Schlüssel. Um die vorhandene Lizenz zu verlängern, verwenden Sie stattdessen „Verlängern“ in Ihrem Konto."
 
-#: src/Admin/Format.php:305
+#: src/Admin/Format.php:306
 #: src/Client/Messages.php:267
 msgid "Site address changed"
 msgstr "Website-Adresse geändert"
@@ -5005,82 +5004,82 @@ msgid "WP License Captain could not update its database tables. The plugin keeps
 msgstr "WP License Captain konnte seine Datenbanktabellen nicht aktualisieren. Das Plugin arbeitet mit der bisherigen Struktur weiter und versucht es automatisch erneut. Details: %s"
 
 #. translators: %d: order number.
-#: src/License/AuditReason.php:232
+#: src/License/AuditReason.php:233
 #, php-format
 msgid "Order #%d was refunded in full."
 msgstr "Bestellung #%d wurde vollständig erstattet."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:284
+#: src/License/AuditReason.php:285
 #, php-format
 msgid "The customer started a plan upgrade (order #%d)."
 msgstr "Der Kunde hat ein Tarif-Upgrade gestartet (Bestellung #%d)."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:286
+#: src/License/AuditReason.php:287
 #, php-format
 msgid "Plan upgraded after WooCommerce order #%d was paid."
 msgstr "Tarif-Upgrade durchgeführt, nachdem die WooCommerce-Bestellung #%d bezahlt wurde."
 
-#: src/License/AuditReason.php:287
+#: src/License/AuditReason.php:288
 msgid "The customer chose another plan from the next renewal."
 msgstr "Der Kunde hat ab der nächsten Verlängerung einen anderen Tarif gewählt."
 
-#: src/License/AuditReason.php:288
+#: src/License/AuditReason.php:289
 msgid "The customer kept the current plan; the scheduled plan change was withdrawn."
 msgstr "Der Kunde hat den aktuellen Tarif beibehalten; der geplante Tarifwechsel wurde zurückgenommen."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:290
+#: src/License/AuditReason.php:291
 #, php-format
 msgid "Plan changed with the renewal paid by order #%d."
 msgstr "Tarif mit der durch Bestellung #%d bezahlten Verlängerung gewechselt."
 
-#: src/License/AuditReason.php:291
+#: src/License/AuditReason.php:292
 msgid "The scheduled plan is no longer available in the catalog; the change was dropped."
 msgstr "Der geplante Tarif ist im Katalog nicht mehr verfügbar; der Wechsel wurde verworfen."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:293
+#: src/License/AuditReason.php:294
 #, php-format
 msgid "Plan upgrade order #%d was refunded in full."
 msgstr "Die Bestellung #%d für das Tarif-Upgrade wurde vollständig erstattet."
 
 #. translators: 1: WooCommerce order number, 2: refunded amount, 3: currency code.
-#: src/License/AuditReason.php:295
+#: src/License/AuditReason.php:296
 #, php-format
 msgid "Plan upgrade order #%1$d was partially refunded (%2$s %3$s); the plan is unchanged."
 msgstr "Die Bestellung #%1$d für das Tarif-Upgrade wurde teilweise erstattet (%2$s %3$s); der Tarif bleibt unverändert."
 
-#: src/License/AuditReason.php:296
+#: src/License/AuditReason.php:297
 msgid "The license was no longer active when the upgrade was paid."
 msgstr "Die Lizenz war nicht mehr aktiv, als das Upgrade bezahlt wurde."
 
-#: src/License/AuditReason.php:297
+#: src/License/AuditReason.php:298
 msgid "The paid period of the license changed or ended after the upgrade order was created."
 msgstr "Der bezahlte Zeitraum der Lizenz hat sich geändert oder ist abgelaufen, nachdem die Upgrade-Bestellung angelegt wurde."
 
-#: src/License/AuditReason.php:298
+#: src/License/AuditReason.php:299
 msgid "The plan of the license changed after the upgrade order was created."
 msgstr "Der Tarif der Lizenz hat sich geändert, nachdem die Upgrade-Bestellung angelegt wurde."
 
-#: src/License/AuditReason.php:299
+#: src/License/AuditReason.php:300
 msgid "The plan of the upgrade order is no longer available in the catalog."
 msgstr "Der Tarif der Upgrade-Bestellung ist im Katalog nicht mehr verfügbar."
 
-#: src/License/AuditReason.php:300
+#: src/License/AuditReason.php:301
 msgid "The paid upgrade order line or currency did not match the upgrade price."
 msgstr "Die Position oder Währung der bezahlten Upgrade-Bestellung entsprach nicht dem Upgrade-Preis."
 
-#: src/License/AuditReason.php:301
+#: src/License/AuditReason.php:302
 msgid "The upgrade order has no consent to the new automatic renewal amount."
 msgstr "Für die Upgrade-Bestellung liegt keine Zustimmung zum neuen Betrag der automatischen Verlängerung vor."
 
-#: src/License/AuditReason.php:302
+#: src/License/AuditReason.php:303
 msgid "The plan upgrade could not be applied to the license."
 msgstr "Das Tarif-Upgrade konnte nicht auf die Lizenz angewendet werden."
 
-#: src/License/AuditReason.php:306
+#: src/License/AuditReason.php:307
 msgid "Taken over from an earlier version: the payment result was unclear or the payment could not be applied. Compare the renewal order with the payment at the provider."
 msgstr "Aus einer früheren Version übernommen: Das Zahlungsergebnis war unklar oder die Zahlung konnte nicht angewendet werden. Vergleichen Sie die Verlängerungsbestellung mit der Zahlung beim Zahlungsanbieter."
 
@@ -6334,51 +6333,51 @@ msgstr "WP License Captain: Stripe hat die gespeicherte Karte oder den Kunden di
 msgid "The saved card or the customer no longer exists at Stripe. The renewal is not charged."
 msgstr "Die gespeicherte Karte oder der Kunde existiert bei Stripe nicht mehr. Die Verlängerung wird nicht abgebucht."
 
-#: src/License/AuditReason.php:270
+#: src/License/AuditReason.php:271
 msgid "Automatic renewal was cancelled or switched off while the payment was being taken. The renewal was not booked: refund the payment, or book the renewal on the review screen."
 msgstr "Die automatische Verlängerung wurde gekündigt oder ausgeschaltet, während die Zahlung eingezogen wurde. Die Verlängerung wurde nicht gebucht: Erstatten Sie die Zahlung, oder buchen Sie die Verlängerung in der Prüfansicht."
 
-#: src/License/AuditReason.php:271
+#: src/License/AuditReason.php:272
 msgid "An administrator set the renewal order to paid although no payment had been attempted and the order has no transaction ID. The renewal was not booked: book it on the review screen if the money was received."
 msgstr "Ein Administrator hat die Verlängerungsbestellung auf bezahlt gesetzt, obwohl kein Zahlungsversuch stattgefunden hat und die Bestellung keine Transaktions-ID hat. Die Verlängerung wurde nicht gebucht: Buchen Sie sie in der Prüfansicht, wenn das Geld eingegangen ist."
 
 #. translators: %d: WordPress user ID of the administrator.
-#: src/License/AuditReason.php:273
+#: src/License/AuditReason.php:274
 #, php-format
 msgid "The renewal order was set to paid by an administrator (user #%d) without a transaction ID."
 msgstr "Die Verlängerungsbestellung wurde von einem Administrator (Benutzer #%d) ohne Transaktions-ID auf bezahlt gesetzt."
 
 #. translators: 1: Stripe PaymentIntent ID, 2: reason code.
-#: src/License/AuditReason.php:275
+#: src/License/AuditReason.php:276
 #, php-format
 msgid "Stripe reports a successful payment %1$s that could not be booked (%2$s). Check the payment in Stripe: refund it there, or book the renewal."
 msgstr "Stripe meldet eine erfolgreiche Zahlung %1$s, die nicht gebucht werden konnte (%2$s). Prüfen Sie die Zahlung in Stripe: Erstatten Sie sie dort, oder buchen Sie die Verlängerung."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:277
+#: src/License/AuditReason.php:278
 #, php-format
 msgid "Review closed automatically: renewal order #%d was refunded."
 msgstr "Prüfung automatisch abgeschlossen: Verlängerungsbestellung #%d wurde erstattet."
 
 #. translators: %d: WooCommerce order number.
-#: src/License/AuditReason.php:279
+#: src/License/AuditReason.php:280
 #, php-format
 msgid "Review closed automatically: renewal order #%d was cancelled."
 msgstr "Prüfung automatisch abgeschlossen: Verlängerungsbestellung #%d wurde storniert."
 
 #. translators: 1: WooCommerce order number, 2: transaction or PaymentIntent ID of the second payment.
-#: src/License/AuditReason.php:281
+#: src/License/AuditReason.php:282
 #, php-format
 msgid "Renewal order #%1$d was refunded while a second payment (%2$s) for the same period remains. The renewal was not rolled back."
 msgstr "Verlängerungsbestellung #%1$d wurde erstattet, während eine zweite Zahlung (%2$s) für denselben Zeitraum bestehen bleibt. Die Verlängerung wurde nicht zurückgenommen."
 
 #. translators: 1: WooCommerce order number, 2: new order status (for example "cancelled" or "failed").
-#: src/License/AuditReason.php:304
+#: src/License/AuditReason.php:305
 #, php-format
 msgid "Plan upgrade order #%1$d was set to \"%2$s\" after it had been paid."
 msgstr "Tarif-Upgrade-Bestellung #%1$d wurde nach der Bezahlung auf „%2$s“ gesetzt."
 
-#: src/License/AuditReason.php:305
+#: src/License/AuditReason.php:306
 msgid "The upgrade price was calculated too long ago; start the upgrade again for a new price."
 msgstr "Der Upgrade-Preis wurde vor zu langer Zeit berechnet; starten Sie das Upgrade erneut, um einen neuen Preis zu erhalten."
 
@@ -6541,7 +6540,7 @@ msgid "These emails are switched off under WooCommerce → Settings → Emails a
 msgstr "Diese E-Mails sind unter WooCommerce → Einstellungen → E-Mails ausgeschaltet und werden nicht an Kunden gesendet (jede übersprungene E-Mail wird unter der Quelle wp-license protokolliert)."
 
 #: src/Admin/Diagnostics.php:1149
-#: src/Settings/Texts.php:433
+#: src/Settings/Texts.php:437
 msgid "Minutes with rejected Stripe webhook requests (24 hours)"
 msgstr "Minuten mit abgelehnten Stripe-Webhook-Anfragen (24 Stunden)"
 
@@ -6624,100 +6623,100 @@ msgstr "Tarifwechsel zurückgenommen"
 msgid "New key issued"
 msgstr "Neuer Schlüssel ausgestellt"
 
-#: src/Admin/Format.php:288
+#: src/Admin/Format.php:289
 msgid "Key email sent again"
 msgstr "Schlüssel-E-Mail erneut gesendet"
 
-#: src/Admin/Format.php:289
+#: src/Admin/Format.php:290
 msgid "Owner changed"
 msgstr "Inhaber geändert"
 
-#: src/Admin/Format.php:290
+#: src/Admin/Format.php:291
 msgid "Cancelled for the end of the term"
 msgstr "Zum Ende der Laufzeit gekündigt"
 
-#: src/Admin/Format.php:291
+#: src/Admin/Format.php:292
 msgid "Cancellation withdrawn"
 msgstr "Kündigung zurückgenommen"
 
-#: src/Admin/Format.php:292
+#: src/Admin/Format.php:293
 msgid "Automatic renewal switched on"
 msgstr "Automatische Verlängerung eingeschaltet"
 
-#: src/Admin/Format.php:293
+#: src/Admin/Format.php:294
 msgid "Automatic renewal switched off"
 msgstr "Automatische Verlängerung ausgeschaltet"
 
-#: src/Admin/Format.php:294
+#: src/Admin/Format.php:295
 msgid "Renewal paid"
 msgstr "Verlängerung bezahlt"
 
-#: src/Admin/Format.php:297
+#: src/Admin/Format.php:298
 msgid "Reviewed renewal booked"
 msgstr "Geprüfte Verlängerung verbucht"
 
-#: src/Admin/Format.php:298
+#: src/Admin/Format.php:299
 msgid "Renewal review closed"
 msgstr "Prüffall zur Verlängerung abgeschlossen"
 
-#: src/Admin/Format.php:299
+#: src/Admin/Format.php:300
 msgid "Renewal refunded"
 msgstr "Verlängerung erstattet"
 
-#: src/Admin/Format.php:300
+#: src/Admin/Format.php:301
 msgid "Renewal cancelled"
 msgstr "Verlängerung storniert"
 
-#: src/Admin/Format.php:301
+#: src/Admin/Format.php:302
 msgid "Manual renewal started"
 msgstr "Manuelle Verlängerung gestartet"
 
-#: src/Admin/Format.php:302
+#: src/Admin/Format.php:303
 msgid "Manual renewal paid"
 msgstr "Manuelle Verlängerung bezahlt"
 
-#: src/Admin/Format.php:303
+#: src/Admin/Format.php:304
 msgid "Site activated"
 msgstr "Website aktiviert"
 
-#: src/Admin/Format.php:304
+#: src/Admin/Format.php:305
 msgid "Site deactivated"
 msgstr "Website deaktiviert"
 
-#: src/Admin/Format.php:309
+#: src/Admin/Format.php:310
 msgid "Chargeback received"
 msgstr "Rückbuchung eingegangen"
 
-#: src/Admin/Format.php:311
+#: src/Admin/Format.php:312
 msgid "Payment method changed"
 msgstr "Zahlungsart geändert"
 
-#: src/Admin/Format.php:312
+#: src/Admin/Format.php:313
 msgid "Package downloaded"
 msgstr "Paket heruntergeladen"
 
-#: src/Admin/Format.php:313
+#: src/Admin/Format.php:314
 msgid "Settings changed"
 msgstr "Einstellungen geändert"
 
-#: src/Admin/Format.php:314
+#: src/Admin/Format.php:315
 msgid "Licenses exported"
 msgstr "Lizenzen exportiert"
 
-#: src/Admin/Format.php:315
+#: src/Admin/Format.php:316
 msgid "Audit log exported"
 msgstr "Audit-Protokoll exportiert"
 
-#: src/Admin/Format.php:316
+#: src/Admin/Format.php:317
 msgid "Personal data erased"
 msgstr "Personenbezogene Daten gelöscht"
 
-#: src/Admin/Format.php:317
+#: src/Admin/Format.php:318
 msgid "License anonymized"
 msgstr "Lizenz anonymisiert"
 
 #. translators: %s: site timezone, for example Europe/Berlin or +02:00.
-#: src/Admin/Format.php:357
+#: src/Admin/Format.php:358
 #, php-format
 msgid "Date (%s)"
 msgstr "Datum (%s)"
@@ -6964,12 +6963,12 @@ msgid "Identifier of this plan within the license product, for example single or
 msgstr "Kennung dieses Tarifs innerhalb des Lizenzprodukts, zum Beispiel single oder agency; jeder Tarif (Produkt oder Variante) eines Lizenzprodukts benötigt eine eigene. Lizenzen speichern sie, lassen Sie sie daher unverändert, sobald der Tarif verkauft ist. Nur Kleinbuchstaben, Ziffern und Bindestriche."
 
 #. translators: %s: license key ID (an identifier from wp-config.php, not a secret).
-#: src/License/AuditReason.php:250
+#: src/License/AuditReason.php:251
 #, php-format
 msgid "New key issued because the license-key secret \"%s\" was retired."
 msgstr "Neuer Schlüssel ausgestellt, weil das Lizenzschlüssel-Geheimnis „%s“ außer Betrieb genommen wurde."
 
-#: src/License/AuditReason.php:251
+#: src/License/AuditReason.php:252
 msgid "Entitlements updated to the current settings of the plan."
 msgstr "Berechtigungen auf die aktuellen Einstellungen des Tarifs aktualisiert."
 
@@ -7150,12 +7149,12 @@ msgstr "Nicht installiert"
 msgid "If this site is deleted from the network admin while the plugin is not active on the main site, its wplc_* tables stay behind. Install the optional helper with wp wplc schema install-mu-helper (docs/manual/09-operations.md)."
 msgstr "Wenn diese Website in der Netzwerkverwaltung gelöscht wird, während das Plugin auf der Hauptwebsite nicht aktiv ist, bleiben ihre wplc_*-Tabellen zurück. Installieren Sie die optionale Hilfsdatei mit wp wplc schema install-mu-helper (docs/manual/09-operations.md)."
 
-#: src/Admin/Format.php:306
 #: src/Admin/Format.php:307
+#: src/Admin/Format.php:308
 msgid "Site moved to another license"
 msgstr "Website zu einer anderen Lizenz verschoben"
 
-#: src/Admin/Format.php:308
+#: src/Admin/Format.php:309
 msgid "Site taken over from another license"
 msgstr "Website von einer anderen Lizenz übernommen"
 
@@ -7270,7 +7269,7 @@ msgid "Could not delete %s. Check the file permissions or delete the file by han
 msgstr "%s konnte nicht gelöscht werden. Prüfen Sie die Dateiberechtigungen oder löschen Sie die Datei manuell."
 
 #. translators: 1: ID of the license the site left, 2: ID of the license it moved to.
-#: src/License/AuditReason.php:227
+#: src/License/AuditReason.php:228
 #, php-format
 msgid "Moved by the license owner from license #%1$d to license #%2$d."
 msgstr "Vom Lizenzinhaber von Lizenz #%1$d zu Lizenz #%2$d verschoben."
@@ -7348,7 +7347,7 @@ msgstr "Kommandozeile"
 msgid "planned, not offered"
 msgstr "vorgemerkt, nicht angeboten"
 
-#: src/Account/LicenseSharing.php:315
+#: src/Account/LicenseSharing.php:317
 #: src/Admin/CatalogFileAdmin.php:350
 #: src/Admin/LicenseDetail.php:628
 msgid "Remove"
@@ -8134,156 +8133,156 @@ msgstr "Sie sind bereits Mitbenutzer dieser Lizenz."
 msgid "This license already belongs to your account."
 msgstr "Diese Lizenz gehört bereits zu Ihrem Konto."
 
-#: src/Account/LicenseSharing.php:83
+#: src/Account/LicenseSharing.php:84
 msgid "A renewal of this license is being processed. Please try again in a few minutes."
 msgstr "Eine Verlängerung dieser Lizenz wird gerade verarbeitet. Bitte versuchen Sie es in einigen Minuten erneut."
 
-#: src/Account/LicenseSharing.php:186
+#: src/Account/LicenseSharing.php:188
 msgid "Invitation"
 msgstr "Einladung"
 
 #. translators: %s: masked email address such as j***@example.com.
-#: src/Account/LicenseSharing.php:191
+#: src/Account/LicenseSharing.php:193
 #, php-format
 msgid "The invitation is for %s."
 msgstr "Die Einladung gilt für %s."
 
-#: src/Account/LicenseSharing.php:202
+#: src/Account/LicenseSharing.php:204
 msgid "License transfer"
 msgstr "Lizenzübergabe"
 
 #. translators: 1: name of the license owner, 2: product name, 3: license reference such as WPLC-1A2B3C4D.
-#: src/Account/LicenseSharing.php:206
+#: src/Account/LicenseSharing.php:208
 #, php-format
 msgid "%1$s wants to transfer the license %3$s for %2$s to your account. After you accept, the license is yours; it does not renew automatically, and you can renew it or switch on automatic renewal with your own payment method."
 msgstr "%1$s möchte die Lizenz %3$s für %2$s an Ihr Konto übergeben. Nach Ihrer Annahme gehört die Lizenz Ihnen; sie verlängert sich nicht automatisch, und Sie können sie verlängern oder die automatische Verlängerung mit Ihrer eigenen Zahlungsart einschalten."
 
-#: src/Account/LicenseSharing.php:212
+#: src/Account/LicenseSharing.php:214
 #: templates/emails/plain/wplc-transfer-offer.php:52
 #: templates/emails/wplc-transfer-offer.php:52
 msgid "Accept the transfer"
 msgstr "Übergabe annehmen"
 
-#: src/Account/LicenseSharing.php:214
+#: src/Account/LicenseSharing.php:216
 #: src/Notifications/Emails/MemberInvitationEmail.php:51
 msgid "Invitation to a license"
 msgstr "Einladung zu einer Lizenz"
 
 #. translators: 1: name of the license owner, 2: product name, 3: license reference such as WPLC-1A2B3C4D.
-#: src/Account/LicenseSharing.php:218
+#: src/Account/LicenseSharing.php:220
 #, php-format
 msgid "%1$s invites you to use the license %3$s for %2$s. You will see its key, sites and downloads in your account and can deactivate sites. Payments and renewal stay with the owner."
 msgstr "%1$s lädt Sie ein, die Lizenz %3$s für %2$s zu nutzen. Sie sehen ihren Schlüssel, ihre Websites und Downloads in Ihrem Konto und können Websites deaktivieren. Zahlungen und Verlängerung bleiben beim Inhaber."
 
-#: src/Account/LicenseSharing.php:224
+#: src/Account/LicenseSharing.php:226
 #: templates/emails/plain/wplc-member-invitation.php:51
 #: templates/emails/wplc-member-invitation.php:51
 msgid "Accept the invitation"
 msgstr "Einladung annehmen"
 
 #. translators: %s: name of the license owner.
-#: src/Account/LicenseSharing.php:262
+#: src/Account/LicenseSharing.php:264
 #, php-format
 msgid "Shared with you by %s. Payments, renewal and cancellation are handled by the owner."
 msgstr "Von %s mit Ihnen geteilt. Zahlungen, Verlängerung und Kündigung übernimmt der Inhaber."
 
-#: src/Account/LicenseSharing.php:263
+#: src/Account/LicenseSharing.php:265
 msgid "Shared with you. Payments, renewal and cancellation are handled by the owner."
 msgstr "Mit Ihnen geteilt. Zahlungen, Verlängerung und Kündigung übernimmt der Inhaber."
 
-#: src/Account/LicenseSharing.php:265
+#: src/Account/LicenseSharing.php:267
 msgid "Stop using this license? It disappears from your account; the owner can invite you again."
 msgstr "Diese Lizenz nicht mehr nutzen? Sie verschwindet aus Ihrem Konto; der Inhaber kann Sie erneut einladen."
 
-#: src/Account/LicenseSharing.php:266
+#: src/Account/LicenseSharing.php:268
 msgid "Leave license"
 msgstr "Mitbenutzung beenden"
 
-#: src/Account/LicenseSharing.php:287
+#: src/Account/LicenseSharing.php:289
 msgid "Co-users"
 msgstr "Mitbenutzer"
 
-#: src/Account/LicenseSharing.php:288
+#: src/Account/LicenseSharing.php:290
 msgid "Co-users see this license with its key, sites and downloads in their own account and can deactivate sites. They cannot pay, renew, cancel, change the plan or transfer the license."
 msgstr "Mitbenutzer sehen diese Lizenz mit ihrem Schlüssel, ihren Websites und Downloads in ihrem eigenen Konto und können Websites deaktivieren. Sie können die Lizenz weder bezahlen, verlängern, kündigen noch übergeben und den Tarif nicht ändern."
 
 #. translators: %s: date.
-#: src/Account/LicenseSharing.php:298
+#: src/Account/LicenseSharing.php:300
 #, php-format
 msgid "Invitation open until %s"
 msgstr "Einladung offen bis %s"
 
 #. translators: %s: name or email address of the co-user.
-#: src/Account/LicenseSharing.php:302
+#: src/Account/LicenseSharing.php:304
 #, php-format
 msgid "Remove %s as a co-user? The license disappears from their account."
 msgstr "%s als Mitbenutzer entfernen? Die Lizenz verschwindet aus dem Konto dieser Person."
 
 #. translators: %s: email address.
-#: src/Account/LicenseSharing.php:304
+#: src/Account/LicenseSharing.php:306
 #, php-format
 msgid "Withdraw the invitation to %s? The link in the email stops working."
 msgstr "Einladung an %s zurückziehen? Der Link in der E-Mail funktioniert dann nicht mehr."
 
-#: src/Account/LicenseSharing.php:320
+#: src/Account/LicenseSharing.php:322
 msgid "Nobody else uses this license."
 msgstr "Niemand sonst nutzt diese Lizenz."
 
-#: src/Account/LicenseSharing.php:326
+#: src/Account/LicenseSharing.php:328
 msgid "Invite a co-user (email address)"
 msgstr "Mitbenutzer einladen (E-Mail-Adresse)"
 
-#: src/Account/LicenseSharing.php:328
+#: src/Account/LicenseSharing.php:330
 msgid "Send invitation"
 msgstr "Einladung senden"
 
 #. translators: %d: maximum number of co-users.
-#: src/Account/LicenseSharing.php:332
+#: src/Account/LicenseSharing.php:334
 #, php-format
 msgid "A license can have %d co-user."
 msgid_plural "A license can have %d co-users."
 msgstr[0] "Eine Lizenz kann %d Mitbenutzer haben."
 msgstr[1] "Eine Lizenz kann %d Mitbenutzer haben."
 
-#: src/Account/LicenseSharing.php:339
+#: src/Account/LicenseSharing.php:341
 msgid "Transfer"
 msgstr "Übergabe"
 
 #. translators: 1: email address, 2: date.
-#: src/Account/LicenseSharing.php:344
+#: src/Account/LicenseSharing.php:346
 #, php-format
 msgid "Waiting for %1$s to accept the transfer (until %2$s). The license stays yours until then."
 msgstr "Warten darauf, dass %1$s die Übergabe annimmt (bis %2$s). Bis dahin gehört die Lizenz weiterhin Ihnen."
 
-#: src/Account/LicenseSharing.php:349
+#: src/Account/LicenseSharing.php:351
 msgid "Cancel the transfer? The link in the email stops working."
 msgstr "Übergabe abbrechen? Der Link in der E-Mail funktioniert dann nicht mehr."
 
-#: src/Account/LicenseSharing.php:350
+#: src/Account/LicenseSharing.php:352
 msgid "Cancel transfer"
 msgstr "Übergabe abbrechen"
 
-#: src/Account/LicenseSharing.php:354
+#: src/Account/LicenseSharing.php:356
 msgid "Transfer this license to another customer"
 msgstr "Diese Lizenz an einen anderen Kunden übergeben"
 
-#: src/Account/LicenseSharing.php:355
+#: src/Account/LicenseSharing.php:357
 msgid "The recipient gets an email and must accept the transfer in their own account. Then the license, its key and its sites belong to them, co-users are removed and automatic renewal ends: your saved payment method is no longer used."
 msgstr "Der Empfänger erhält eine E-Mail und muss die Übergabe in seinem eigenen Konto annehmen. Danach gehören ihm die Lizenz, ihr Schlüssel und ihre Websites, Mitbenutzer werden entfernt und die automatische Verlängerung endet: Ihre gespeicherte Zahlungsart wird nicht mehr verwendet."
 
-#: src/Account/LicenseSharing.php:356
+#: src/Account/LicenseSharing.php:358
 msgid "Offer this license to the recipient? It stays yours until they accept."
 msgstr "Diese Lizenz dem Empfänger anbieten? Sie gehört weiterhin Ihnen, bis er sie annimmt."
 
-#: src/Account/LicenseSharing.php:357
+#: src/Account/LicenseSharing.php:359
 msgid "Email address of the recipient"
 msgstr "E-Mail-Adresse des Empfängers"
 
-#: src/Account/LicenseSharing.php:359
+#: src/Account/LicenseSharing.php:361
 msgid "I understand that automatic renewal ends with the transfer."
 msgstr "Mir ist bewusst, dass die automatische Verlängerung mit der Übergabe endet."
 
-#: src/Account/LicenseSharing.php:360
+#: src/Account/LicenseSharing.php:362
 msgid "Offer transfer"
 msgstr "Übergabe anbieten"
 
@@ -8402,13 +8401,13 @@ msgid "The combined renewal payment was declined."
 msgstr "Die gemeinsame Verlängerungszahlung wurde abgelehnt."
 
 #: src/Billing/RenewalOrder.php:391
-#: src/License/AuditReason.php:359
+#: src/License/AuditReason.php:361
 msgid "The payment method does not accept the currency of this license. The renewal is not charged; a license renews in the currency of its order and is never converted."
 msgstr "Die Zahlungsart akzeptiert die Währung dieser Lizenz nicht. Die Verlängerung wird nicht abgebucht; eine Lizenz verlängert in der Währung ihrer Bestellung und wird nie umgerechnet."
 
 #: src/Billing/RenewalOrder.php:392
 #: src/Billing/RenewalOrder.php:1352
-#: src/License/AuditReason.php:358
+#: src/License/AuditReason.php:360
 msgid "The renewal order does not carry the currency of the license. The renewal is not charged; a license renews in the currency of its order and is never converted. Check multi-currency plugins that change the order currency."
 msgstr "Die Verlängerungsbestellung hat nicht die Währung der Lizenz. Die Verlängerung wird nicht abgebucht; eine Lizenz verlängert in der Währung ihrer Bestellung und wird nie umgerechnet. Prüfen Sie Mehrwährungs-Plugins, die die Bestellwährung ändern."
 
@@ -8442,47 +8441,47 @@ msgstr "Adressierung: Pfad-Stil (path-style)"
 msgid "Addressing: virtual-hosted-style"
 msgstr "Adressierung: virtueller Host (virtual-hosted-style)"
 
-#: src/License/AuditReason.php:308
+#: src/License/AuditReason.php:309
 msgid "Deactivated by a co-user of the license."
 msgstr "Von einem Mitbenutzer der Lizenz deaktiviert."
 
-#: src/License/AuditReason.php:309
+#: src/License/AuditReason.php:310
 msgid "The license owner invited a co-user by email."
 msgstr "Der Lizenzinhaber hat einen Mitbenutzer per E-Mail eingeladen."
 
-#: src/License/AuditReason.php:310
+#: src/License/AuditReason.php:311
 msgid "A co-user accepted the invitation in their account."
 msgstr "Ein Mitbenutzer hat die Einladung in seinem Konto angenommen."
 
-#: src/License/AuditReason.php:311
+#: src/License/AuditReason.php:312
 msgid "The license owner removed a co-user or withdrew an invitation."
 msgstr "Der Lizenzinhaber hat einen Mitbenutzer entfernt oder eine Einladung zurückgezogen."
 
-#: src/License/AuditReason.php:312
+#: src/License/AuditReason.php:313
 msgid "A co-user left the license."
 msgstr "Ein Mitbenutzer hat die Mitbenutzung beendet."
 
-#: src/License/AuditReason.php:313
+#: src/License/AuditReason.php:314
 msgid "Co-users and open invitations were removed because the license has a new owner."
 msgstr "Mitbenutzer und offene Einladungen wurden entfernt, weil die Lizenz einen neuen Inhaber hat."
 
-#: src/License/AuditReason.php:314
+#: src/License/AuditReason.php:316
 msgid "The license owner started a transfer to another customer. It takes effect when the recipient accepts it."
 msgstr "Der Lizenzinhaber hat eine Übergabe an einen anderen Kunden gestartet. Sie wird wirksam, wenn der Empfänger sie annimmt."
 
-#: src/License/AuditReason.php:315
+#: src/License/AuditReason.php:317
 msgid "The license owner cancelled the open transfer."
 msgstr "Der Lizenzinhaber hat die offene Übergabe abgebrochen."
 
-#: src/License/AuditReason.php:316
+#: src/License/AuditReason.php:318
 msgid "Transferred by the previous owner; the recipient accepted the transfer in their account."
 msgstr "Vom bisherigen Inhaber übergeben; der Empfänger hat die Übergabe in seinem Konto angenommen."
 
-#: src/License/AuditReason.php:345
+#: src/License/AuditReason.php:347
 msgid "The combined renewal order of this license is in review; check the payment of the whole order."
 msgstr "Die gemeinsame Verlängerungsbestellung dieser Lizenz wird geprüft; prüfen Sie die Zahlung der ganzen Bestellung."
 
-#: src/License/AuditReason.php:346
+#: src/License/AuditReason.php:348
 msgid "Renewed together with other licenses of the customer in one order and one payment."
 msgstr "Zusammen mit anderen Lizenzen des Kunden in einer Bestellung und mit einer Zahlung verlängert."
 
@@ -9653,49 +9652,49 @@ msgid "One host name per line, for example downloads.example.com. Update package
 msgstr "Ein Hostname pro Zeile, zum Beispiel downloads.example.com. Update-Pakete werden nur von HTTPS-Adressen auf diesen Hosts ausgeliefert. Diese Website gilt immer als vertrauenswürdig."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:507
+#: src/Settings/Texts.php:511
 #, php-format
 msgid "\"%s\" was not changed: enter a whole number."
 msgstr "„%s“ wurde nicht geändert: Geben Sie eine ganze Zahl ein."
 
 #. translators: 1: name of a setting, 2: smallest value, 3: largest value.
-#: src/Settings/Texts.php:510
+#: src/Settings/Texts.php:514
 #, php-format
 msgid "\"%1$s\" was not changed: enter whole numbers from %2$s to %3$s."
 msgstr "„%1$s“ wurde nicht geändert: Geben Sie ganze Zahlen von %2$s bis %3$s ein."
 
 #. translators: 1: name of a setting, 2: largest number of entries.
-#: src/Settings/Texts.php:513
+#: src/Settings/Texts.php:517
 #, php-format
 msgid "\"%1$s\" was not changed: at most %2$s entries are possible."
 msgstr "„%1$s“ wurde nicht geändert: Höchstens %2$s Einträge sind möglich."
 
 #. translators: 1: name of a setting, 2: largest number of characters.
-#: src/Settings/Texts.php:516
+#: src/Settings/Texts.php:520
 #, php-format
 msgid "\"%1$s\" was not changed: the text is longer than %2$s characters."
 msgstr "„%1$s“ wurde nicht geändert: Der Text ist länger als %2$s Zeichen."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:519
+#: src/Settings/Texts.php:523
 #, php-format
 msgid "\"%s\" was not changed: enter valid email addresses."
 msgstr "„%s“ wurde nicht geändert: Geben Sie gültige E-Mail-Adressen ein."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:522
+#: src/Settings/Texts.php:526
 #, php-format
 msgid "\"%s\" was not changed: enter an address that starts with https://."
 msgstr "„%s“ wurde nicht geändert: Geben Sie eine Adresse ein, die mit https:// beginnt."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:532
+#: src/Settings/Texts.php:536
 #, php-format
 msgid "\"%s\" was not changed: at least one entry is not valid. Enter one entry per line, lowercase letters, digits, dots and hyphens only."
 msgstr "„%s“ wurde nicht geändert: Mindestens ein Eintrag ist ungültig. Geben Sie einen Eintrag pro Zeile ein, nur Kleinbuchstaben, Ziffern, Punkte und Bindestriche."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:536
+#: src/Settings/Texts.php:540
 #, php-format
 msgid "\"%s\" was not changed: the value is not valid."
 msgstr "„%s“ wurde nicht geändert: Der Wert ist ungültig."
@@ -9742,119 +9741,119 @@ msgstr "Bis so viele Tage nach dem Ende der bezahlten Zeit kann eine abgelaufene
 msgid "Off. Ended licenses stay linked to the customer account until an erasure request or the deletion of the account. Set a period that matches your privacy notice under \"Legal and privacy\" below."
 msgstr "Aus. Beendete Lizenzen bleiben mit dem Kundenkonto verknüpft, bis eine Löschanfrage eingeht oder das Konto gelöscht wird. Legen Sie unten unter „Recht und Datenschutz“ eine Frist fest, die zu Ihrer Datenschutzerklärung passt."
 
-#: src/Settings/Texts.php:327
+#: src/Settings/Texts.php:331
 msgid "Consent to the immediate start (right of withdrawal)"
 msgstr "Zustimmung zum sofortigen Beginn (Widerrufsrecht)"
 
-#: src/Settings/Texts.php:328
+#: src/Settings/Texts.php:332
 msgid "Whether the checkout asks the customer to agree that the license is provided before the withdrawal period ends. \"Automatic\" (default) asks unless Germanized or German Market is active, because these plugins ask themselves."
 msgstr "Ob die Kasse den Kunden um die Zustimmung bittet, dass die Lizenz vor Ablauf der Widerrufsfrist bereitgestellt wird. „Automatisch“ (Vorgabe) fragt, außer Germanized oder German Market ist aktiv, weil diese Plugins selbst fragen."
 
-#: src/Settings/Texts.php:331
+#: src/Settings/Texts.php:335
 msgid "The consent is required to buy"
 msgstr "Die Zustimmung ist für den Kauf nötig"
 
-#: src/Settings/Texts.php:332
+#: src/Settings/Texts.php:336
 msgid "On (default): a license can only be bought with the consent. Off: the box is optional and only recorded when ticked; the customer then keeps the right of withdrawal."
 msgstr "An (Vorgabe): Eine Lizenz kann nur mit der Zustimmung gekauft werden. Aus: Das Kästchen ist freiwillig und wird nur festgehalten, wenn es angekreuzt ist; der Kunde behält dann sein Widerrufsrecht."
 
-#: src/Settings/Texts.php:335
+#: src/Settings/Texts.php:339
 msgid "Wording of the withdrawal consent"
 msgstr "Wortlaut der Zustimmung zum Widerruf"
 
-#: src/Settings/Texts.php:343
+#: src/Settings/Texts.php:347
 msgid "Wording of the consent to automatic renewal"
 msgstr "Wortlaut der Zustimmung zur automatischen Verlängerung"
 
-#: src/Settings/Texts.php:347
+#: src/Settings/Texts.php:351
 msgid "Keep the audit log for"
 msgstr "Audit-Protokoll aufbewahren für"
 
-#: src/Settings/Texts.php:348
+#: src/Settings/Texts.php:352
 msgid "Days after which entries of the audit log are deleted. Default: 730. 0 = never delete."
 msgstr "Tage, nach denen Einträge des Audit-Protokolls gelöscht werden. Vorgabe: 730. 0 = nie löschen."
 
-#: src/Settings/Texts.php:351
+#: src/Settings/Texts.php:355
 msgid "Keep processed payment events for"
 msgstr "Verarbeitete Zahlungsereignisse aufbewahren für"
 
-#: src/Settings/Texts.php:352
+#: src/Settings/Texts.php:356
 msgid "Days after which payment events that were processed completely are deleted. Default: 180. 0 = never delete."
 msgstr "Tage, nach denen vollständig verarbeitete Zahlungsereignisse gelöscht werden. Vorgabe: 180. 0 = nie löschen."
 
-#: src/Settings/Texts.php:355
+#: src/Settings/Texts.php:359
 msgid "Keep unresolved payment events for"
 msgstr "Ungelöste Zahlungsereignisse aufbewahren für"
 
-#: src/Settings/Texts.php:356
+#: src/Settings/Texts.php:360
 msgid "Days after which payment events that still need work are deleted. Default: 730. 0 = never delete."
 msgstr "Tage, nach denen Zahlungsereignisse gelöscht werden, die noch Arbeit brauchen. Vorgabe: 730. 0 = nie löschen."
 
-#: src/Settings/Texts.php:359
+#: src/Settings/Texts.php:363
 msgid "Keep deactivated sites of ended licenses for"
 msgstr "Deaktivierte Websites beendeter Lizenzen aufbewahren für"
 
-#: src/Settings/Texts.php:360
+#: src/Settings/Texts.php:364
 msgid "Days after which deactivated installations of ended licenses are deleted. Default: 365. 0 = never delete."
 msgstr "Tage, nach denen deaktivierte Installationen beendeter Lizenzen gelöscht werden. Vorgabe: 365. 0 = nie löschen."
 
-#: src/Settings/Texts.php:363
+#: src/Settings/Texts.php:367
 msgid "Keep deactivated sites of running licenses for"
 msgstr "Deaktivierte Websites laufender Lizenzen aufbewahren für"
 
-#: src/Settings/Texts.php:364
+#: src/Settings/Texts.php:368
 msgid "Days after which deactivated installations of running licenses are deleted. Default: 365. 0 = never delete."
 msgstr "Tage, nach denen deaktivierte Installationen laufender Lizenzen gelöscht werden. Vorgabe: 365. 0 = nie löschen."
 
-#: src/Settings/Texts.php:367
+#: src/Settings/Texts.php:371
 msgid "Switch off sites of an ended license after"
 msgstr "Websites einer beendeten Lizenz abschalten nach"
 
-#: src/Settings/Texts.php:368
+#: src/Settings/Texts.php:372
 msgid "Days after the paid period of an expired license at which its still active installations are deactivated. Default: 30. 0 = never."
 msgstr "Tage nach der bezahlten Zeit einer abgelaufenen Lizenz, nach denen ihre noch aktiven Installationen deaktiviert werden. Vorgabe: 30. 0 = nie."
 
-#: src/Settings/Texts.php:371
+#: src/Settings/Texts.php:375
 msgid "Keep the email log for"
 msgstr "E-Mail-Protokoll aufbewahren für"
 
-#: src/Settings/Texts.php:372
+#: src/Settings/Texts.php:376
 msgid "Days after which entries of the notification log are deleted. Default: 730. 0 = never delete."
 msgstr "Tage, nach denen Einträge des Benachrichtigungsprotokolls gelöscht werden. Vorgabe: 730. 0 = nie löschen."
 
-#: src/Settings/Texts.php:375
+#: src/Settings/Texts.php:379
 msgid "Detach ended licenses from the customer after"
 msgstr "Beendete Lizenzen vom Kunden lösen nach"
 
-#: src/Settings/Texts.php:376
+#: src/Settings/Texts.php:380
 msgid "Days after the end of a license at which the owner, the payment token reference and the installations are removed. Counted from the end of the calendar year in which the license ended. Default: 3650 (ten years, the technical default so far). 0 = never."
 msgstr "Tage nach dem Ende einer Lizenz, nach denen der Inhaber, der Verweis auf das Zahlungsmittel und die Installationen entfernt werden. Gezählt ab dem Ende des Kalenderjahres, in dem die Lizenz endete. Vorgabe: 3650 (zehn Jahre, die bisherige technische Vorgabe). 0 = nie."
 
-#: src/Settings/Texts.php:474
+#: src/Settings/Texts.php:478
 msgid "Automatic: ask, unless Germanized or German Market is active"
 msgstr "Automatisch: fragen, außer Germanized oder German Market ist aktiv"
 
-#: src/Settings/Texts.php:475
+#: src/Settings/Texts.php:479
 msgid "Always ask"
 msgstr "Immer fragen"
 
-#: src/Settings/Texts.php:476
+#: src/Settings/Texts.php:480
 msgid "Never ask"
 msgstr "Nie fragen"
 
-#: src/Settings/Texts.php:336
+#: src/Settings/Texts.php:340
 msgid "Text next to the checkbox. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored with the order as proof."
 msgstr "Text neben dem Kästchen. Leer (Vorgabe) = der eingebaute Wortlaut in der Sprache des Kunden. Ihr eigener Wortlaut wird in jeder Sprache unverändert gezeigt. Der Text, den der Kunde gesehen hat, wird als Nachweis an der Bestellung gespeichert."
 
-#: src/Settings/Texts.php:344
+#: src/Settings/Texts.php:348
 msgid "Text next to the checkbox for automatic renewal, in the classic and in the block checkout. Empty (default) = the built-in wording in the language of the customer. Your own wording is shown as it is in every language. The text the customer saw is stored as proof of the consent."
 msgstr "Text neben dem Kästchen für die automatische Verlängerung, in der klassischen und in der Block-Kasse. Leer (Vorgabe) = der eingebaute Wortlaut in der Sprache des Kunden. Ihr eigener Wortlaut wird in jeder Sprache unverändert gezeigt. Der Text, den der Kunde gesehen hat, wird als Nachweis der Zustimmung gespeichert."
 
-#: src/Settings/Texts.php:379
+#: src/Settings/Texts.php:383
 msgid "Keep proof of renewal consent for"
 msgstr "Nachweise der Zustimmung zur Verlängerung aufbewahren für"
 
-#: src/Settings/Texts.php:380
+#: src/Settings/Texts.php:384
 msgid "Days after which the proof of a consent to automatic renewal is deleted, once its license has ended. Counted from the end of the calendar year of the consent. Default: 3650 (ten years, the technical default so far). 0 = never delete."
 msgstr "Tage, nach denen der Nachweis einer Zustimmung zur automatischen Verlängerung gelöscht wird, sobald ihre Lizenz beendet ist. Gezählt ab dem Ende des Kalenderjahres der Zustimmung. Vorgabe: 3650 (zehn Jahre, die bisherige technische Vorgabe). 0 = nie löschen."
 
@@ -10114,27 +10113,27 @@ msgstr "Europäische Union (allgemein)"
 msgid "Other country"
 msgstr "Anderes Land"
 
-#: src/Settings/Texts.php:395
+#: src/Settings/Texts.php:399
 msgid "Send health alerts to"
 msgstr "Meldungen zum Zustand senden an"
 
-#: src/Settings/Texts.php:396
+#: src/Settings/Texts.php:400
 msgid "Email addresses, separated by commas, that get a message when a figure of the diagnostics page reaches its alert threshold (for example failed background jobs or rejected webhooks). At most one collected email per day. Empty (default) = no email; the alerts are then only available to code (action wplc/health_alert)."
 msgstr "E-Mail-Adressen, durch Kommas getrennt, die eine Nachricht bekommen, wenn eine Kennzahl der Diagnoseseite ihre Meldeschwelle erreicht (zum Beispiel fehlgeschlagene Hintergrundaufgaben oder abgelehnte Webhooks). Höchstens eine Sammel-E-Mail pro Tag. Leer (Vorgabe) = keine E-Mail; die Meldungen stehen dann nur Code zur Verfügung (Action wplc/health_alert)."
 
-#: src/Settings/Texts.php:408
+#: src/Settings/Texts.php:412
 msgid "When the plugin is deleted"
 msgstr "Wenn das Plugin gelöscht wird"
 
-#: src/Settings/Texts.php:409
+#: src/Settings/Texts.php:413
 msgid "Keep (default): licenses, activations, renewals, the audit log and the settings stay in the database when the plugin is deleted, because they are business records. Delete: the tables and options of the plugin are removed for good when it is deleted; uploaded packages and order data are never removed. The constant WPLC_REMOVE_ALL_DATA in wp-config.php also deletes. Deleting cannot be undone; make a backup first."
 msgstr "Behalten (Vorgabe): Lizenzen, Aktivierungen, Verlängerungen, das Audit-Protokoll und die Einstellungen bleiben in der Datenbank, wenn das Plugin gelöscht wird, weil sie Geschäftsunterlagen sind. Löschen: Die Tabellen und Optionen des Plugins werden beim Löschen endgültig entfernt; hochgeladene Pakete und Bestelldaten werden nie entfernt. Auch die Konstante WPLC_REMOVE_ALL_DATA in der wp-config.php löscht. Das Löschen lässt sich nicht rückgängig machen; erstellen Sie vorher eine Sicherung."
 
-#: src/Settings/Texts.php:484
+#: src/Settings/Texts.php:488
 msgid "Keep all data"
 msgstr "Alle Daten behalten"
 
-#: src/Settings/Texts.php:485
+#: src/Settings/Texts.php:489
 msgid "Delete tables and options"
 msgstr "Tabellen und Optionen löschen"
 
@@ -10271,62 +10270,62 @@ msgstr "Neue Websites je Lizenz und Stunde"
 msgid "How many new installations one license may activate within an hour, at least twice its live-site limit, so that an agency can still set up all its sites. Activating a known installation again does not count. Default: 10. 0 = no limit."
 msgstr "Wie viele neue Installationen eine Lizenz innerhalb einer Stunde aktivieren darf, mindestens das Doppelte ihres Live-Limits, damit eine Agentur alle ihre Websites einrichten kann. Eine bekannte Installation erneut zu aktivieren zählt nicht. Vorgabe: 10. 0 = keine Grenze."
 
-#: src/Settings/Texts.php:387
+#: src/Settings/Texts.php:391
 msgid "Support email address"
 msgstr "E-Mail-Adresse des Supports"
 
-#: src/Settings/Texts.php:388
+#: src/Settings/Texts.php:392
 msgid "Address that license emails, the customer account and the cancellation page name for questions. Empty (default) = the sender address of the WooCommerce emails, else the address of the site administrator."
 msgstr "Adresse, die Lizenz-E-Mails, das Kundenkonto und die Kündigungsseite für Fragen nennen. Leer (Vorgabe) = die Absenderadresse der WooCommerce-E-Mails, sonst die Adresse des Website-Administrators."
 
-#: src/Settings/Texts.php:391
+#: src/Settings/Texts.php:395
 #: templates/wplc-cancel.php:61
 msgid "Support page"
 msgstr "Support-Seite"
 
-#: src/Settings/Texts.php:392
+#: src/Settings/Texts.php:396
 msgid "Optional address of your support or contact page (https://…). The customer account and the cancellation page link to it next to the support address. Empty (default) = no link."
 msgstr "Optionale Adresse Ihrer Support- oder Kontaktseite (https://…). Das Kundenkonto und die Kündigungsseite verlinken sie neben der Support-Adresse. Leer (Vorgabe) = kein Link."
 
-#: src/Settings/Texts.php:404
+#: src/Settings/Texts.php:408
 msgid "Verbose log"
 msgstr "Ausführliches Protokoll"
 
-#: src/Settings/Texts.php:405
+#: src/Settings/Texts.php:409
 msgid "Writes additional lines of the level debug to the WooCommerce log (source wp-license) to trace a problem. It switches itself off after the chosen time. Off (default). The constant WPLC_DEBUG in wp-config.php switches it on permanently."
 msgstr "Schreibt zusätzliche Zeilen der Stufe debug in das WooCommerce-Protokoll (Quelle wp-license), um einem Fehler nachzugehen. Es schaltet sich nach der gewählten Zeit selbst aus. Aus (Vorgabe). Die Konstante WPLC_DEBUG in wp-config.php schaltet es dauerhaft ein."
 
-#: src/Settings/Texts.php:431
+#: src/Settings/Texts.php:435
 msgid "Failed background jobs (24 hours)"
 msgstr "Fehlgeschlagene Hintergrundaufgaben (24 Stunden)"
 
-#: src/Settings/Texts.php:432
+#: src/Settings/Texts.php:436
 msgid "Problems with update packages"
 msgstr "Probleme mit Update-Paketen"
 
 #. translators: %s: name of a figure of the diagnostics page.
-#: src/Settings/Texts.php:448
+#: src/Settings/Texts.php:452
 #, php-format
 msgid "Alert from: %s"
 msgstr "Meldung ab: %s"
 
 #. translators: %s: default threshold.
-#: src/Settings/Texts.php:451
+#: src/Settings/Texts.php:455
 #, php-format
 msgid "A health alert is raised when this figure of the diagnostics page reaches this number: the action wplc/health_alert fires and, with recipients above, the collected email is sent. Default: %s. 0 = never alert for this figure."
 msgstr "Eine Meldung zum Zustand entsteht, wenn diese Kennzahl der Diagnoseseite diese Zahl erreicht: Die Aktion wplc/health_alert wird ausgelöst und, mit Empfängern oben, die gesammelte E-Mail versandt. Vorgabe: %s. 0 = für diese Kennzahl nie melden."
 
 #: src/Admin/Settings.php:1310
-#: src/Settings/Texts.php:479
+#: src/Settings/Texts.php:483
 #: src/Webhooks/Admin.php:195
 msgid "Off"
 msgstr "Aus"
 
-#: src/Settings/Texts.php:480
+#: src/Settings/Texts.php:484
 msgid "On for 24 hours"
 msgstr "Ein für 24 Stunden"
 
-#: src/Settings/Texts.php:481
+#: src/Settings/Texts.php:485
 msgid "On for 7 days"
 msgstr "Ein für 7 Tage"
 
@@ -10690,11 +10689,11 @@ msgstr "Neuer Lizenzschlüssel bei der Übergabe"
 msgid "Off (default): the license keeps its key and the activated sites keep working after a transfer accepted in the account. On: the transfer also issues a new key, so the previous owner can no longer use the old one; the new owner enters the new key on the sites."
 msgstr "Aus (Vorgabe): Nach einer im Konto angenommenen Übergabe behält die Lizenz ihren Schlüssel, und die aktivierten Websites funktionieren weiter. An: Die Übergabe stellt auch einen neuen Schlüssel aus, sodass der bisherige Inhaber den alten nicht mehr verwenden kann; der neue Inhaber trägt den neuen Schlüssel auf den Websites ein."
 
-#: src/Settings/Texts.php:339
+#: src/Settings/Texts.php:343
 msgid "Cancellation page: requests per hour"
 msgstr "Kündigungsseite: Anfragen je Stunde"
 
-#: src/Settings/Texts.php:340
+#: src/Settings/Texts.php:344
 msgid "How many cancellation requests the public cancellation page (shortcode [wplc_cancel]) accepts per hour, counted per visitor address, per license reference and, for order numbers, per email address. Default: 5. The page itself is shown where you place the shortcode. Whether it meets a legal requirement for a cancellation button in your country is for you to check."
 msgstr "Wie viele Kündigungsanfragen die öffentliche Kündigungsseite (Shortcode [wplc_cancel]) je Stunde annimmt, gezählt je Besucheradresse, je Lizenzreferenz und bei Bestellnummern je E-Mail-Adresse. Vorgabe: 5. Die Seite selbst erscheint dort, wo Sie den Shortcode einfügen. Ob sie eine rechtliche Vorgabe für einen Kündigungsbutton in Ihrem Land erfüllt, müssen Sie prüfen."
 
@@ -10930,79 +10929,79 @@ msgstr "Objektspeicher: Bucket im Pfad"
 msgid "On: the bucket is addressed in the path of the address (https://endpoint/bucket/…), which some providers such as MinIO need. Off (default): the bucket is a subdomain of the endpoint; bucket names with dots or capital letters always use the path. When WPLC_S3_PATH_STYLE is defined in wp-config.php, the constant wins and the field is read-only."
 msgstr "An: Der Bucket wird im Pfad der Adresse angesprochen (https://endpunkt/bucket/…), was manche Anbieter wie MinIO brauchen. Aus (Vorgabe): Der Bucket ist eine Subdomain des Endpunkts; Bucket-Namen mit Punkten oder Großbuchstaben nutzen immer den Pfad. Ist WPLC_S3_PATH_STYLE in der wp-config.php definiert, gewinnt die Konstante und das Feld ist schreibgeschützt."
 
-#: src/Settings/Texts.php:287
+#: src/Settings/Texts.php:291
 msgid "Address of the license page"
 msgstr "Adresse der Lizenzseite"
 
-#: src/Settings/Texts.php:288
+#: src/Settings/Texts.php:292
 msgid "Last part of the address of the license page in the customer account, for example licenses or lizenzen: lowercase letters, digits and hyphens. Default: wplc-licenses. The new address works at once; links in emails sent before lead to the old address and find no page. It must differ from the site page and from the other pages of the account."
 msgstr "Letzter Teil der Adresse der Lizenzseite im Kundenkonto, zum Beispiel licenses oder lizenzen: Kleinbuchstaben, Ziffern und Bindestriche. Vorgabe: wplc-licenses. Die neue Adresse gilt sofort; Links in vorher gesendeten E-Mails führen zur alten Adresse und finden keine Seite. Sie muss sich von der Website-Seite und den anderen Seiten des Kontos unterscheiden."
 
-#: src/Settings/Texts.php:291
+#: src/Settings/Texts.php:295
 msgid "Menu item of the license page"
 msgstr "Menüpunkt der Lizenzseite"
 
-#: src/Settings/Texts.php:292
+#: src/Settings/Texts.php:296
 msgid "Name of the license page in the menu of the customer account and its heading. Empty (default) = \"Licenses\" in the language of the customer. Your own name is shown as it is in every language."
 msgstr "Name der Lizenzseite im Menü des Kundenkontos und ihre Überschrift. Leer (Vorgabe) = „Lizenzen“ in der Sprache des Kunden. Ihr eigener Name wird in jeder Sprache so gezeigt, wie er ist."
 
-#: src/Settings/Texts.php:295
+#: src/Settings/Texts.php:299
 msgid "Licenses per page"
 msgstr "Lizenzen je Seite"
 
-#: src/Settings/Texts.php:296
+#: src/Settings/Texts.php:300
 msgid "How many licenses the license page of the customer account shows at a time; further licenses are on the next pages. Default: 10."
 msgstr "Wie viele Lizenzen die Lizenzseite des Kundenkontos auf einmal zeigt; weitere Lizenzen stehen auf den nächsten Seiten. Vorgabe: 10."
 
-#: src/Settings/Texts.php:299
+#: src/Settings/Texts.php:303
 msgid "Address of the site page"
 msgstr "Adresse der Website-Seite"
 
-#: src/Settings/Texts.php:300
+#: src/Settings/Texts.php:304
 msgid "Last part of the address of the page \"Sites\" in the customer account, for example sites or websites: lowercase letters, digits and hyphens. Default: wplc-sites. It must differ from the license page and from the other pages of the account."
 msgstr "Letzter Teil der Adresse der Seite „Websites“ im Kundenkonto, zum Beispiel sites oder websites: Kleinbuchstaben, Ziffern und Bindestriche. Vorgabe: wplc-sites. Sie muss sich von der Lizenzseite und den anderen Seiten des Kontos unterscheiden."
 
-#: src/Settings/Texts.php:303
+#: src/Settings/Texts.php:307
 msgid "Menu item of the site page"
 msgstr "Menüpunkt der Website-Seite"
 
-#: src/Settings/Texts.php:304
+#: src/Settings/Texts.php:308
 msgid "Name of the page \"Sites\" in the menu of the customer account. Empty (default) = \"Sites\" in the language of the customer. Your own name is shown as it is in every language."
 msgstr "Name der Seite „Websites“ im Menü des Kundenkontos. Leer (Vorgabe) = „Websites“ in der Sprache des Kunden. Ihr eigener Name wird in jeder Sprache so gezeigt, wie er ist."
 
-#: src/Settings/Texts.php:307
+#: src/Settings/Texts.php:311
 msgid "Sites per page"
 msgstr "Websites je Seite"
 
-#: src/Settings/Texts.php:308
+#: src/Settings/Texts.php:312
 msgid "How many sites the page \"Sites\" of the customer account shows at a time. Default: 25."
 msgstr "Wie viele Websites die Seite „Websites“ des Kundenkontos auf einmal zeigt. Vorgabe: 25."
 
-#: src/Settings/Texts.php:311
+#: src/Settings/Texts.php:315
 msgid "Site counts as not seen after"
 msgstr "Website gilt als nicht gesehen nach"
 
-#: src/Settings/Texts.php:312
+#: src/Settings/Texts.php:316
 msgid "Days without contact after which the page \"Sites\" marks a site with \"No contact for more than … days\". Default: 14."
 msgstr "Tage ohne Kontakt, nach denen die Seite „Websites“ eine Website mit „Seit mehr als … Tagen kein Kontakt“ markiert. Vorgabe: 14."
 
-#: src/Settings/Texts.php:315
+#: src/Settings/Texts.php:319
 msgid "License counts as ending soon"
 msgstr "Lizenz gilt als bald endend"
 
-#: src/Settings/Texts.php:316
+#: src/Settings/Texts.php:320
 msgid "Days before the end of the paid period from which the page \"Sites\" marks a license that does not renew automatically as ending soon. Default: 30."
 msgstr "Tage vor dem Ende der bezahlten Zeit, ab denen die Seite „Websites“ eine Lizenz ohne automatische Verlängerung als bald endend markiert. Vorgabe: 30."
 
-#: src/Settings/Texts.php:400
+#: src/Settings/Texts.php:404
 msgid "Remind to rotate keys after"
 msgstr "An Schlüsselwechsel erinnern nach"
 
-#: src/Settings/Texts.php:401
+#: src/Settings/Texts.php:405
 msgid "Months after which the license key secret, the installation secret encryption key and the response signing key should be replaced. A key that is older is shown on the diagnostics page, raises the health figure \"Keys due for rotation\" and a notice for administrators. Default: 0 = no reminder. The age counts from the day this server first saw the key (keys carry no date of their own; for keys that existed before, from the first day after the update that added this setting). Replacing a key stays a task for wp-config.php and WP-CLI."
 msgstr "Monate, nach denen das Geheimnis für Lizenzschlüssel, der Verschlüsselungsschlüssel für Installationsgeheimnisse und der Signaturschlüssel für Antworten ersetzt werden sollten. Ein älterer Schlüssel wird auf der Diagnoseseite gezeigt, erhöht die Kennzahl „Fällige Schlüsselwechsel“ und löst einen Hinweis für Administratoren aus. Vorgabe: 0 = keine Erinnerung. Das Alter zählt ab dem Tag, an dem dieser Server den Schlüssel zuerst gesehen hat (Schlüssel tragen kein eigenes Datum; bei schon vorhandenen Schlüsseln ab dem ersten Tag nach dem Update, das diese Einstellung gebracht hat). Der Wechsel selbst bleibt Aufgabe der wp-config.php und von WP-CLI."
 
-#: src/Settings/Texts.php:434
+#: src/Settings/Texts.php:438
 msgid "Keys due for rotation"
 msgstr "Fällige Schlüsselwechsel"
 
@@ -11034,11 +11033,11 @@ msgstr "Webhook"
 msgid "Manufacturer rules that act on every customer site: staging and development sites, offline period, downloads, co-users and transfer; outgoing webhooks"
 msgstr "Hersteller-Regeln, die auf jeder Kunden-Website wirken: Staging- und Entwicklungs-Websites, Offline-Frist, Downloads, Mitnutzer und Übertragung; ausgehende Webhooks"
 
-#: src/Settings/Texts.php:383
+#: src/Settings/Texts.php:387
 msgid "Keep the webhook delivery log for"
 msgstr "Zustellprotokoll der Webhooks aufbewahren für"
 
-#: src/Settings/Texts.php:384
+#: src/Settings/Texts.php:388
 msgid "Days after which entries of the delivery log of the outgoing webhooks (event, body with record IDs, status code, error) are deleted. Default: 30. 0 = never delete by age; in any case at most the newest 100 entries per endpoint are kept."
 msgstr "Tage, nach denen Einträge des Zustellprotokolls der ausgehenden Webhooks (Ereignis, Inhalt mit Datensatz-IDs, Statuscode, Fehler) gelöscht werden. Vorgabe: 30. 0 = nie nach Alter löschen; in jedem Fall bleiben höchstens die neuesten 100 Einträge je Endpunkt erhalten."
 
@@ -11405,7 +11404,7 @@ msgstr "Zugestellt"
 msgid "Not sent (endpoint off)"
 msgstr "Nicht gesendet (Endpunkt aus)"
 
-#: src/Admin/Format.php:310
+#: src/Admin/Format.php:311
 msgid "Partial refund: please review"
 msgstr "Teilerstattung: bitte prüfen"
 
@@ -11458,13 +11457,13 @@ msgid "WP License Captain: dispute %1$s was decided for the shop. The licenses s
 msgstr "WP License Captain: Der Zahlungsstreit %1$s wurde zugunsten des Shops entschieden. Die deshalb gesperrten Lizenzen wurden automatisch wieder aktiviert: %2$s."
 
 #. translators: 1: WooCommerce order number, 2: refunded amount, 3: currency code.
-#: src/License/AuditReason.php:319
+#: src/License/AuditReason.php:321
 #, php-format
 msgid "Order #%1$d was partially refunded (%2$s %3$s) without refunding licenses; the license was not changed. Please review it."
 msgstr "Die Bestellung #%1$d wurde teilweise erstattet (%2$s %3$s), ohne Lizenzen zu erstatten; die Lizenz wurde nicht geändert. Bitte prüfen Sie sie."
 
 #. translators: 1: Stripe dispute ID, 2: WooCommerce order number.
-#: src/License/AuditReason.php:321
+#: src/License/AuditReason.php:323
 #, php-format
 msgid "Stripe dispute %1$s about order #%2$d was decided for the shop; the license was reactivated automatically (setting \"Won payment dispute reactivates the license\")."
 msgstr "Der Stripe-Zahlungsstreit %1$s zur Bestellung #%2$d wurde zugunsten des Shops entschieden; die Lizenz wurde automatisch wieder aktiviert (Einstellung „Gewonnener Zahlungsstreit aktiviert die Lizenz wieder“)."
@@ -11536,13 +11535,13 @@ msgid "The first four characters of every license key and license reference, for
 msgstr "Die ersten vier Zeichen jedes Lizenzschlüssels und jeder Lizenzreferenz, zum Beispiel ACME für ACME-1A2B3C4D. Ein Buchstabe, gefolgt von drei Buchstaben oder Ziffern. Vorgabe: WPLC. Kann nur geändert werden, bevor die erste Lizenz ausgestellt ist, weil jeder Schlüssel es enthält; die Länge der Schlüssel bleibt gleich."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:525
+#: src/Settings/Texts.php:529
 #, php-format
 msgid "\"%s\" was not changed: enter four characters, a letter followed by letters or digits, for example ACME."
 msgstr "„%s“ wurde nicht geändert: Geben Sie vier Zeichen ein, einen Buchstaben gefolgt von Buchstaben oder Ziffern, zum Beispiel ACME."
 
 #. translators: %s: name of a setting.
-#: src/Settings/Texts.php:528
+#: src/Settings/Texts.php:532
 #, php-format
 msgid "\"%s\" was not changed: licenses were already issued with the current value, and their keys would stop working."
 msgstr "„%s“ wurde nicht geändert: Mit dem aktuellen Wert wurden schon Lizenzen ausgestellt, und ihre Schlüssel würden nicht mehr funktionieren."
@@ -11757,7 +11756,7 @@ msgstr "An (Vorgabe): Das Kundenkonto bietet einen teureren Tarif desselben Prod
 msgid "This download failed its integrity check and was stopped. The shop has been notified; please try again later."
 msgstr "Dieser Download hat die Integritätsprüfung nicht bestanden und wurde abgebrochen. Der Shop wurde benachrichtigt; bitte versuchen Sie es später erneut."
 
-#: src/Update/PackageStream.php:447
+#: src/Update/PackageStream.php:448
 msgid "The package failed its integrity check and was not sent. The shop has been notified; please try again later."
 msgstr "Das Paket hat die Integritätsprüfung nicht bestanden und wurde nicht gesendet. Der Shop wurde benachrichtigt; bitte versuchen Sie es später erneut."
 
@@ -11865,11 +11864,11 @@ msgstr "WP License Captain: Die zweite Zahlung für diesen Zeitraum (%s) wurde e
 msgid "Show license key"
 msgstr "Lizenzschlüssel anzeigen"
 
-#: src/Settings/Texts.php:319
+#: src/Settings/Texts.php:323
 msgid "Show the license key only on request"
 msgstr "Lizenzschlüssel nur auf Anforderung anzeigen"
 
-#: src/Settings/Texts.php:320
+#: src/Settings/Texts.php:324
 msgid "Off (default): the license page of the customer account shows every license key in full. On: the page shows the button \"Show license key\" instead, and the key of one license is sent to the browser only after the customer pressed it; the license reference stays visible. A theme that replaces the template myaccount/wplc-license.php needs the button from the current template."
 msgstr "Aus (Vorgabe): Die Lizenzseite im Kundenkonto zeigt jeden Lizenzschlüssel vollständig. An: Die Seite zeigt stattdessen die Schaltfläche „Lizenzschlüssel anzeigen“, und der Schlüssel einer Lizenz wird erst an den Browser gesendet, nachdem der Kunde sie gedrückt hat; die Lizenzreferenz bleibt sichtbar. Ein Theme, das die Vorlage myaccount/wplc-license.php ersetzt, braucht die Schaltfläche aus der aktuellen Vorlage."
 
@@ -11879,7 +11878,7 @@ msgstr "Ausgeblendet. Mit der Schaltfläche lässt er sich anzeigen."
 
 #: src/Admin/CatalogFileAdmin.php:117
 #: src/Admin/Diagnostics.php:1161
-#: src/Settings/Texts.php:428
+#: src/Settings/Texts.php:432
 msgid "Plans that sell entitlements which are held back"
 msgstr "Tarife, die zurückgehaltene Berechtigungen verkaufen"
 
@@ -12000,11 +11999,11 @@ msgstr "Lizenzschlüssel im Kundenkonto angezeigt"
 msgid "Hourly limit of shown license keys reached"
 msgstr "Stundengrenze der angezeigten Lizenzschlüssel erreicht"
 
-#: src/Settings/Texts.php:323
+#: src/Settings/Texts.php:327
 msgid "License keys shown per hour and account"
 msgstr "Angezeigte Lizenzschlüssel je Stunde und Konto"
 
-#: src/Settings/Texts.php:324
+#: src/Settings/Texts.php:328
 msgid "Only with \"Show the license key only on request\": how many license keys one customer account may show per hour. Default: 30; 0 = no limit. Over the limit the page answers with a message instead of the key (HTTP 429) until the next full hour. A co-user is counted on their own account. Every key that is shown is written to the audit log with the account, the license and the time, never with the key."
 msgstr "Nur mit „Lizenzschlüssel nur auf Anforderung anzeigen“: wie viele Lizenzschlüssel ein Kundenkonto je Stunde anzeigen darf. Standard: 30; 0 = keine Grenze. Über der Grenze antwortet die Seite bis zur nächsten vollen Stunde mit einer Meldung statt des Schlüssels (HTTP 429). Ein Mitnutzer wird auf seinem eigenen Konto gezählt. Jeder angezeigte Schlüssel wird mit Konto, Lizenz und Zeitpunkt ins Audit-Protokoll geschrieben, nie mit dem Schlüssel."
 
@@ -12104,3 +12103,23 @@ msgstr "Probelauf: Es wurde nichts geändert."
 #: wp-license.php
 msgid "License Captain"
 msgstr "License Captain"
+
+#: src/Account/LicenseSharing.php:83
+msgid "Nothing was sent: this account has sent too many invitations and transfer offers within one hour. Please try again in the next hour."
+msgstr "Es wurde nichts gesendet: Dieses Konto hat innerhalb einer Stunde zu viele Einladungen und Übergabeangebote verschickt. Bitte versuchen Sie es in der nächsten Stunde erneut."
+
+#: src/Admin/Format.php:288
+msgid "Hourly limit of invitations and transfer offers reached"
+msgstr "Stundengrenze der Einladungen und Übergabeangebote erreicht"
+
+#: src/License/AuditReason.php:315
+msgid "The account reached the hourly limit of co-user invitations and transfer offers; no further email was sent."
+msgstr "Das Konto hat die Stundengrenze der Mitnutzer-Einladungen und Übergabeangebote erreicht; es wurde keine weitere E-Mail gesendet."
+
+#: src/Settings/Texts.php:287
+msgid "Invitations and transfer offers per hour and account"
+msgstr "Einladungen und Übergabeangebote je Stunde und Konto"
+
+#: src/Settings/Texts.php:288
+msgid "How many co-user invitations and transfer offers one customer account may send per hour, counted together over all its licenses. Each of them sends an email of the shop to an address the customer typed; withdrawing an invitation frees its place on the license, so without this limit an account could write to any number of addresses. Default: 20; 0 = no limit. Over the limit nothing is sent and the customer sees a message until the next full hour; the first refused request of an hour is written to the audit log."
+msgstr "Wie viele Mitnutzer-Einladungen und Übergabeangebote ein Kundenkonto je Stunde senden darf, über alle seine Lizenzen zusammen gezählt. Jede davon sendet eine E-Mail des Shops an eine Adresse, die der Kunde eingegeben hat; das Zurückziehen einer Einladung gibt ihren Platz in der Lizenz wieder frei, ohne diese Grenze könnte ein Konto also an beliebig viele Adressen schreiben lassen. Standard: 20; 0 = keine Grenze. Über der Grenze wird bis zur nächsten vollen Stunde nichts gesendet und der Kunde sieht eine Meldung; die erste abgelehnte Anfrage einer Stunde wird ins Audit-Protokoll geschrieben."
