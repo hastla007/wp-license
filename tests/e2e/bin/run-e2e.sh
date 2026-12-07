@@ -156,7 +156,9 @@ PHP
 
 	wp plugin activate woocommerce || die "WooCommerce activation failed"
 	# No onboarding redirect; the pages WooCommerce needs; a fixed currency and base country.
-	wp transient delete _wc_activation_redirect >/dev/null 2>&1 || true
+	# A transient that does not exist is a warning with exit code 0. A real failure (database
+	# error, fatal error after the activation) ends with another code: show what WP-CLI said and stop.
+	redirect_output="$(wp transient delete _wc_activation_redirect 2>&1)" || die "wp transient delete _wc_activation_redirect failed: $redirect_output"
 	wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 	wp wc tool run install_pages --user=admin >/dev/null 2>&1 || true
 	wp option update woocommerce_currency EUR >/dev/null

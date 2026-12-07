@@ -204,4 +204,32 @@ final class ApiContractTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * A JSON parser keeps the last of two equal keys silently, so a duplicate hides one description.
+	 * The file is pretty-printed: keys of one object share their indentation.
+	 */
+	public function test_the_openapi_file_has_no_duplicate_keys(): void {
+		$lines      = (array) file( dirname( __DIR__, 2 ) . '/docs/openapi-v1.json', FILE_IGNORE_NEW_LINES );
+		$seen       = array();
+		$duplicates = array();
+		$keys       = 0;
+		foreach ( $lines as $number => $line ) {
+			$indent = strlen( $line ) - strlen( ltrim( $line, ' ' ) );
+			foreach ( array_keys( $seen ) as $depth ) {
+				if ( $depth > $indent ) {
+					unset( $seen[ $depth ] );
+				}
+			}
+			if ( 1 === preg_match( '/^ *"((?:[^"\\\\]|\\\\.)*)":/', $line, $match ) ) {
+				++$keys;
+				if ( isset( $seen[ $indent ][ $match[1] ] ) ) {
+					$duplicates[] = $match[1] . ' (line ' . ( $number + 1 ) . ', first in line ' . $seen[ $indent ][ $match[1] ] . ')';
+				}
+				$seen[ $indent ][ $match[1] ] = $number + 1;
+			}
+		}
+		$this->assertGreaterThan( 500, $keys, 'The file is expected to be pretty-printed, one key per line.' );
+		$this->assertSame( array(), $duplicates );
+	}
 }
