@@ -515,7 +515,7 @@ final class LicenseMembersIntegrationTest extends WPLC_Portal_TestCase {
 		$tables  = $this->tables();
 		$foreign = $this->seed_foreign_licenses( 3000 );
 		$this->assertCount( 3000, $foreign );
-		$wpdb->query( "ANALYZE TABLE {$tables['licenses']}" ); // phpcs:ignore WordPress.DB.PreparedSQL
+		// No ANALYZE TABLE here: it would commit the transaction the test runs in and leave the rows behind.
 
 		$shared = $this->shared_license();
 		$second = $this->seed_license( array( 'customer_id' => $this->owner ) );
