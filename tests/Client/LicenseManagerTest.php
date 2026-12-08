@@ -867,7 +867,7 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertTrue( $first->is_entitled( 'feature.flag' ) );
 		$this->assertFalse( $second->is_entitled( 'feature.flag' ) );
 		$this->assertSame( LicenseStatus::STATE_UNLICENSED, $second->status()->state );
-		$this->assertSame( '2.5.1', LicenseManager::VERSION );
+		$this->assertSame( '2.5.2', LicenseManager::VERSION );
 		$this->assertSame( LicenseManager::VERSION, LicenseClient::VERSION );
 	}
 
@@ -1271,7 +1271,7 @@ final class LicenseManagerTest extends TestCase {
 		$this->assertSame( 'production', $fields['environment']['debug'] );
 		$this->assertSame( 'stable', $fields['channel']['debug'] );
 		$this->assertSame( 'license.example', $fields['server']['value'] );
-		$this->assertSame( '2.5.1', $fields['version']['value'] );
+		$this->assertSame( '2.5.2', $fields['version']['value'] );
 		$this->assertSame( substr( hash( 'sha256', base64_decode( $this->kit->server->public_key ) ), 0, 16 ), $fields['keys']['debug'] );
 		$this->assertContains( $fields['signature']['debug'], array( 'native', 'compat' ) );
 

@@ -28,7 +28,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.1';
+		const VERSION = '2.5.2';
 
 		/**
 		 * A signed answer ended the activation: rights and credentials are dropped.
@@ -108,6 +108,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 		 * @var array<string,mixed>
 		 */
 		private $config;
+
+		/**
+		 * Name of the form field the message of the last form action is about, while the license screen is printed (since 2.5.2).
+		 *
+		 * @var string
+		 */
+		private $invalid_field = '';
 
 		/**
 		 * Prefix of options, hooks and form fields.
@@ -1045,11 +1052,17 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			$field = $this->prefix . '_license_key';
 
 			echo '<div class="wrap"><h1>' . esc_html( sprintf( '%s – %s', (string) $this->config['name'], $this->text( 'ui.title' ) ) ) . '</h1>';
+			$this->invalid_field = '';
 			if ( is_array( $flash ) && isset( $flash['type'], $flash['text'] ) ) {
-				printf( '<div class="notice notice-%s"><p>%s</p></div>', esc_attr( (string) $flash['type'] ), esc_html( (string) $flash['text'] ) );
+				// Since 2.5.2: the message of the form action is announced (an error at once), and it has an id,
+				// so that the field it is about can point to it.
+				$failed = 'error' === $flash['type'];
+				printf( '<div class="notice notice-%s" id="%s" role="%s"><p>%s</p></div>', esc_attr( (string) $flash['type'] ), esc_attr( $this->element_id( 'message' ) ), $failed ? 'alert' : 'status', esc_html( (string) $flash['text'] ) );
+				$this->invalid_field = $failed && isset( $flash['field'] ) && is_string( $flash['field'] ) ? $flash['field'] : '';
 			}
 
-			echo '<table class="form-table" role="presentation"><tbody>';
+			// A table of names and values, not a layout table: the row headers stay readable for a screen reader (since 2.5.2).
+			echo '<table class="form-table"><tbody>';
 			$this->row( $this->text( 'ui.status' ), $this->text( 'state.' . $status->state ) );
 			if ( '' !== $status->reason ) {
 				$this->row( $this->text( 'ui.reason' ), $this->text( 'reason.' . $status->reason ) );
@@ -1082,17 +1095,21 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			}
 
 			$this->open_form( true );
-			$key_input = '<input type="text" class="regular-text code" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" autocomplete="off" spellcheck="false" placeholder="' . esc_attr( $this->brand()['key_placeholder'] ) . '">';
+			// Since 2.5.2: on an activated site the key field names the note that the key is not stored as its description.
+			$key_help  = LicenseStatus::STATE_SITE_CHANGED !== $status->state && '' !== $status->installation_id ? $this->element_id( 'key_help' ) : '';
+			$key_input = '<input type="text" class="regular-text code" name="' . esc_attr( $field ) . '" id="' . esc_attr( $field ) . '" autocomplete="off" spellcheck="false" placeholder="' . esc_attr( $this->brand()['key_placeholder'] ) . '"' . $this->field_hints( $field, $key_help ) . '>';
 			$label     = '<label for="' . esc_attr( $field ) . '"><strong>' . esc_html( $this->text( 'ui.license_key' ) ) . '</strong></label><br>';
 			$allowed   = array(
 				'input'  => array(
-					'type'         => true,
-					'class'        => true,
-					'name'         => true,
-					'id'           => true,
-					'autocomplete' => true,
-					'spellcheck'   => true,
-					'placeholder'  => true,
+					'type'             => true,
+					'class'            => true,
+					'name'             => true,
+					'id'               => true,
+					'autocomplete'     => true,
+					'spellcheck'       => true,
+					'placeholder'      => true,
+					'aria-describedby' => true,
+					'aria-invalid'     => true,
 				),
 				'label'  => array( 'for' => true ),
 				'strong' => array(),
@@ -1103,7 +1120,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 				$old = $this->client()->activated_site_url();
 				$new = $this->client()->store()->site_url();
 				echo '<p>' . esc_html( $this->client()->messages()->error( 'wplc_site_changed' ) ) . '</p>';
-				echo '<table class="form-table" role="presentation"><tbody>';
+				echo '<table class="form-table"><tbody>';
 				$this->row( $this->text( 'ui.activated_address' ), $old );
 				$this->row( $this->text( 'ui.current_address' ), $new );
 				echo '</tbody></table>';
@@ -1114,19 +1131,20 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 				$this->button( 'deactivate', $this->text( 'ui.forget' ) );
 				echo '</p>';
 				// Transferring takes the license away from the address it was activated for: only after an explicit confirmation.
-				echo '<p class="description">' . esc_html( sprintf( $this->text( 'ui.move_warning' ), $old, $new ) );
+				// Since 2.5.2 the warning is the description of the confirmation field: a screen reader reads it there.
+				echo '<p class="description" id="' . esc_attr( $this->element_id( 'move_help' ) ) . '">' . esc_html( sprintf( $this->text( 'ui.move_warning' ), $old, $new ) );
 				if ( 'production' !== LicenseClient::detect_environment() ) {
 					echo ' ' . esc_html( $this->text( 'ui.move_not_live' ) );
 				}
-				echo '</p><p><label><input type="checkbox" name="wplc_confirm_move" value="1"> ' . esc_html( sprintf( $this->text( 'ui.move_confirm' ), $old ) ) . '</label></p><p>';
+				echo '</p><p><label><input type="checkbox" name="wplc_confirm_move" value="1"' . $this->field_hints( 'wplc_confirm_move', $this->element_id( 'move_help' ) ) . '> ' . esc_html( sprintf( $this->text( 'ui.move_confirm' ), $old ) ) . '</label></p><p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_hints() escapes its attribute values.
 				$this->button( 'move', $this->text( 'ui.move' ) );
 				echo '</p>';
 			} elseif ( '' !== $status->installation_id ) {
 				if ( $this->offers_channel_choice() ) {
 					// Since 2.4.0: the customer opts in to beta versions for this site (SET-LIC-33).
-					echo '<p><label><input type="checkbox" name="wplc_beta" value="1"' . ( $this->beta_chosen() ? ' checked="checked"' : '' ) . '> ' . esc_html( $this->text( 'ui.beta' ) ) . '</label> ';
+					echo '<p><label><input type="checkbox" name="wplc_beta" value="1"' . ( $this->beta_chosen() ? ' checked="checked"' : '' ) . $this->field_hints( 'wplc_beta', $this->element_id( 'beta_help' ) ) . '> ' . esc_html( $this->text( 'ui.beta' ) ) . '</label> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_hints() escapes its attribute values.
 					$this->button( 'channel', $this->text( 'ui.save_channel' ) );
-					echo '</p><p class="description">' . esc_html( $this->text( 'ui.beta_help' ) ) . '</p>';
+					echo '</p><p class="description" id="' . esc_attr( $this->element_id( 'beta_help' ) ) . '">' . esc_html( $this->text( 'ui.beta_help' ) ) . '</p>';
 				}
 				echo '<p>';
 				$this->button( 'check', $this->text( 'ui.check_now' ), true );
@@ -1134,16 +1152,17 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 					$this->button( 'forget', $this->text( 'ui.forget_local' ) );
 				}
 				// Releasing gives up the site slot and switches the features off at once: only after an explicit confirmation.
-				echo '</p><p><label><input type="checkbox" name="wplc_confirm_deactivate" value="1"> ' . esc_html( $this->text( 'ui.deactivate_confirm' ) ) . '</label></p><p>';
+				echo '</p><p><label><input type="checkbox" name="wplc_confirm_deactivate" value="1"' . $this->field_hints( 'wplc_confirm_deactivate' ) . '> ' . esc_html( $this->text( 'ui.deactivate_confirm' ) ) . '</label></p><p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_hints() escapes its attribute values.
 				$this->button( 'deactivate', $this->text( 'ui.deactivate' ) );
-				echo '</p><p class="description">' . esc_html( $this->text( 'ui.key_hidden' ) ) . '</p>';
+				echo '</p>';
 				// Since 2.4.1 (CP-P5-08): the key field has its own form. Enter in a text field sends the first
 				// submit button of its form, which in one form with the buttons above was "Save" or "Check now".
 				echo '</form>';
 				$this->open_form( false );
 				echo '<p>' . wp_kses( $label . $key_input, $allowed ) . ' ';
 				$this->button( 'activate', $this->text( 'ui.activate' ) );
-				echo '</p>';
+				// Since 2.5.2 the note stands with the key field it explains (before: at the end of the form above).
+				echo '</p><p class="description" id="' . esc_attr( $key_help ) . '">' . esc_html( $this->text( 'ui.key_hidden' ) ) . '</p>';
 				$this->render_site_type( false );
 			} else {
 				echo '<p>' . wp_kses( $label . $key_input, $allowed ) . ' ';
@@ -1154,6 +1173,40 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			echo '</form>';
 			$this->render_support();
 			echo '</div>';
+			$this->invalid_field = '';
+		}
+
+		/**
+		 * Id of an element of the license screen (since 2.5.2): `{prefix}_license_{name}`.
+		 *
+		 * `message` is the message of the last form action; `key_help`, `move_help`, `beta_help` and
+		 * `site_type_help` are the help texts the fields name with `aria-describedby`.
+		 *
+		 * @param string $name Short name of the element.
+		 * @return string
+		 */
+		private function element_id( string $name ): string {
+			return $this->prefix . '_license_' . $name;
+		}
+
+		/**
+		 * Attributes that connect a form field with its help text and with the error message about it (since 2.5.2).
+		 *
+		 * `aria-describedby` names the help text and, when the last form action failed because of this
+		 * field, the message at the top of the screen; the field then carries `aria-invalid="true"` too.
+		 *
+		 * @param string $name    Name of the form field.
+		 * @param string $help_id Id of its help text; empty when it has none.
+		 * @return string Escaped attributes with a leading space, or an empty string.
+		 */
+		private function field_hints( string $name, string $help_id = '' ): string {
+			$invalid = '' !== $this->invalid_field && $name === $this->invalid_field;
+			$ids     = '' === $help_id ? array() : array( $help_id );
+			if ( $invalid ) {
+				$ids[] = $this->element_id( 'message' );
+			}
+
+			return ( empty( $ids ) ? '' : ' aria-describedby="' . esc_attr( implode( ' ', $ids ) ) . '"' ) . ( $invalid ? ' aria-invalid="true"' : '' );
 		}
 
 		/**
@@ -1192,17 +1245,20 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			$detected = LicenseClient::detect_environment();
 			$select   = $this->prefix . '_license_environment';
 			$parent   = $this->prefix . '_license_staging_parent';
-			echo '<details' . ( 'production' === $detected ? '' : ' open' ) . '><summary>' . esc_html( $this->text( 'ui.site_type' ) ) . '</summary>';
-			echo '<p><label for="' . esc_attr( $select ) . '">' . esc_html( $this->text( 'ui.site_type' ) ) . '</label><br><select name="wplc_environment" id="' . esc_attr( $select ) . '">';
+			$help     = $this->element_id( 'site_type_help' );
+			// Since 2.5.2: open as well when the last message is about a field in here, so the marked field can be seen.
+			$open = 'production' !== $detected || in_array( $this->invalid_field, array( 'wplc_environment', 'wplc_staging_parent' ), true );
+			echo '<details' . ( $open ? ' open' : '' ) . '><summary>' . esc_html( $this->text( 'ui.site_type' ) ) . '</summary>';
+			echo '<p><label for="' . esc_attr( $select ) . '">' . esc_html( $this->text( 'ui.site_type' ) ) . '</label><br><select name="wplc_environment" id="' . esc_attr( $select ) . '"' . $this->field_hints( 'wplc_environment', $help ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_hints() escapes its attribute values.
 			echo '<option value="">' . esc_html( sprintf( $this->text( 'ui.site_type.detected' ), $this->text( 'ui.environment.' . $detected ) ) ) . '</option>';
 			foreach ( LicenseClient::ENVIRONMENTS as $environment ) {
 				echo '<option value="' . esc_attr( $environment ) . '">' . esc_html( $this->text( 'ui.environment.' . $environment ) ) . '</option>';
 			}
 			echo '</select></p>';
 			if ( ! $copy ) {
-				echo '<p><label for="' . esc_attr( $parent ) . '">' . esc_html( $this->text( 'ui.staging_parent' ) ) . '</label><br><input type="text" class="regular-text code" name="wplc_staging_parent" id="' . esc_attr( $parent ) . '" autocomplete="off" spellcheck="false"></p>';
+				echo '<p><label for="' . esc_attr( $parent ) . '">' . esc_html( $this->text( 'ui.staging_parent' ) ) . '</label><br><input type="text" class="regular-text code" name="wplc_staging_parent" id="' . esc_attr( $parent ) . '" autocomplete="off" spellcheck="false"' . $this->field_hints( 'wplc_staging_parent', $help ) . '></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_hints() escapes its attribute values.
 			}
-			echo '<p class="description">' . esc_html( $this->text( 'ui.site_type_help' ) ) . '</p></details>';
+			echo '<p class="description" id="' . esc_attr( $help ) . '">' . esc_html( $this->text( 'ui.site_type_help' ) ) . '</p></details>';
 		}
 
 		/**
@@ -1279,7 +1335,10 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 		 *                                         For `deactivate` (since 2.1.0): the administrator confirmed that this site gives up its license.
 		 * @param array<string,mixed> $options     Since 2.4.0: `environment` (`production`, `staging`, `development` or empty),
 		 *                                         `staging_parent` (installation ID) for `activate`; `beta` (bool) for `channel`.
-		 * @return array{type:string,text:string} Message for the next page view.
+		 * @return array{type:string,text:string,field?:string} Message for the next page view. Since 2.5.2 an error that one form
+		 *                                         field can correct names it in `field` (the `name` of the field: the key field,
+		 *                                         `wplc_confirm_move`, `wplc_confirm_deactivate` or `wplc_staging_parent`);
+		 *                                         the license screen marks that field and connects it with the message.
 		 */
 		public function run_form_action( string $action, string $license_key = '', bool $confirmed = false, array $options = array() ): array {
 			$saved = 'ui.saved.checked';
@@ -1292,8 +1351,9 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 				// for the same key; a site without any activation needs the ID, or the server refuses the staging request.
 				if ( 'staging' === $requested && ( '' === $parent ? ! $this->client()->is_activated() : 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $parent ) ) ) {
 					return array(
-						'type' => 'error',
-						'text' => $this->client()->messages()->error( 'wplc_staging_parent_missing' ),
+						'type'  => 'error',
+						'text'  => $this->client()->messages()->error( 'wplc_staging_parent_missing' ),
+						'field' => 'wplc_staging_parent',
 					);
 				}
 				$result = $this->activate( $license_key, $environment, $parent );
@@ -1309,8 +1369,9 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			} elseif ( 'move' === $action ) {
 				if ( ! $confirmed ) {
 					return array(
-						'type' => 'error',
-						'text' => $this->text( 'ui.move_unconfirmed' ),
+						'type'  => 'error',
+						'text'  => $this->text( 'ui.move_unconfirmed' ),
+						'field' => 'wplc_confirm_move',
 					);
 				}
 				$result = $this->move( $license_key );
@@ -1318,8 +1379,9 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 			} elseif ( 'deactivate' === $action ) {
 				if ( ! $confirmed && $this->client()->is_activated() && $this->client()->site_matches() ) {
 					return array(
-						'type' => 'error',
-						'text' => $this->text( 'ui.deactivate_unconfirmed' ),
+						'type'  => 'error',
+						'text'  => $this->text( 'ui.deactivate_unconfirmed' ),
+						'field' => 'wplc_confirm_deactivate',
 					);
 				}
 				$result = $this->deactivate();
@@ -1338,10 +1400,16 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseManager', false ) ) {
 					$text = $this->text( 'ui.staging_counted_as_live' ) . ' ' . $text;
 				}
 
-				return array(
+				$message = array(
 					'type' => 'error',
 					'text' => $text,
 				);
+				if ( in_array( $action, array( 'activate', 'move' ), true ) && in_array( $result->get_error_code(), array( 'wplc_license_key_missing', 'invalid_key', 'invalid_activation', 'product_mismatch' ), true ) ) {
+					// The entered key is what has to be corrected.
+					$message['field'] = $this->prefix . '_license_key';
+				}
+
+				return $message;
 			}
 
 			return array(

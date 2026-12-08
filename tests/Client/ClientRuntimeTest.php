@@ -285,12 +285,12 @@ final class ClientRuntimeTest extends TestCase {
 
 		$manager->activate( self::KEY );
 		$html = $render( $manager );
-		$this->assertStringContainsString( '<input type="checkbox" name="wplc_beta" value="1"> Receive beta versions', $html );
+		$this->assertStringContainsString( '<input type="checkbox" name="wplc_beta" value="1" aria-describedby="test_addon_license_beta_help"> Receive beta versions', $html );
 		$this->assertStringContainsString( 'value="channel"', $html );
 		$this->assertStringContainsString( '<th scope="row">Updates</th><td>Stable versions</td>', $html );
 		$manager->choose_beta( true );
 		$html = $render( $manager );
-		$this->assertStringContainsString( '<input type="checkbox" name="wplc_beta" value="1" checked="checked"> Receive beta versions', $html );
+		$this->assertStringContainsString( '<input type="checkbox" name="wplc_beta" value="1" checked="checked" aria-describedby="test_addon_license_beta_help"> Receive beta versions', $html );
 		$this->assertStringContainsString( '<th scope="row">Updates</th><td>Beta and stable versions</td>', $html );
 
 		// On a copy the live site's ID comes from the copied data: no field for it.
@@ -406,6 +406,309 @@ final class ClientRuntimeTest extends TestCase {
 		$this->assertCount( 1, $forms );
 		$this->assertTrue( $forms[0]['key'] );
 		$this->assertSame( array( 'activate', 'deactivate', 'move' ), $forms[0]['buttons'] );
+	}
+
+	/**
+	 * Parsed license screen for the accessibility tests: the document and its elements by id.
+	 *
+	 * @param string $html Output of render_settings().
+	 * @return array{0:DOMDocument,1:array<string,DOMElement[]>}
+	 */
+	private static function screen( string $html ): array {
+		$dom = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="UTF-8"><body>' . $html . '</body>' );
+		libxml_clear_errors();
+		$ids = array();
+		foreach ( $dom->getElementsByTagName( '*' ) as $element ) {
+			if ( $element->hasAttribute( 'id' ) ) {
+				$ids[ $element->getAttribute( 'id' ) ][] = $element;
+			}
+		}
+
+		return array( $dom, $ids );
+	}
+
+	/**
+	 * The form field with the given name.
+	 *
+	 * @param DOMDocument $dom  Parsed screen.
+	 * @param string      $name Value of the `name` attribute.
+	 */
+	private static function field( DOMDocument $dom, string $name ): DOMElement {
+		foreach ( array( 'input', 'select' ) as $tag ) {
+			foreach ( $dom->getElementsByTagName( $tag ) as $element ) {
+				if ( $name === $element->getAttribute( 'name' ) ) {
+					return $element;
+				}
+			}
+		}
+		self::fail( "No field named {$name} on the screen." );
+	}
+
+	/**
+	 * Text of the elements a field names with `aria-describedby`, in that order; fails on an id that
+	 * is missing or used twice.
+	 *
+	 * @param array<string,DOMElement[]> $ids   Elements by id.
+	 * @param DOMElement                 $field Form field.
+	 * @return string[]
+	 */
+	private function descriptions( array $ids, DOMElement $field ): array {
+		$texts = array();
+		foreach ( preg_split( '/\s+/', $field->getAttribute( 'aria-describedby' ), -1, PREG_SPLIT_NO_EMPTY ) as $id ) {
+			$this->assertArrayHasKey( $id, $ids, "aria-describedby names the id {$id}, which is not on the screen." );
+			$this->assertCount( 1, $ids[ $id ], "The id {$id} is used more than once." );
+			$texts[] = trim( $ids[ $id ][0]->textContent );
+		}
+
+		return $texts;
+	}
+
+	/**
+	 * Nearest enclosing form of an element, null outside of a form.
+	 *
+	 * @param DOMNode $node Element.
+	 */
+	private static function form_of( DOMNode $node ): ?DOMNode {
+		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- properties of DOMNode.
+		for ( $parent = $node->parentNode; null !== $parent; $parent = $parent->parentNode ) {
+			if ( 'form' === $parent->nodeName ) {
+				return $parent;
+			}
+		}
+		// phpcs:enable
+
+		return null;
+	}
+
+	/**
+	 * Functions of WordPress the license screen needs, for the tests that run in their own process.
+	 */
+	private static function define_screen_functions(): void {
+		// phpcs:disable
+		eval(
+			'function current_user_can( $capability ) { return true; }
+			function delete_transient( $name ) { unset( $GLOBALS["wplc_test_transients"][ $name ] ); return true; }
+			function get_current_user_id() { return 1; }
+			function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
+			function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
+			function esc_url( $url ) { return (string) $url; }
+			function admin_url( $path = "" ) { return "https://shop.example/wp-admin/" . $path; }
+			function wp_nonce_field( $action ) { echo "<input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"n\"><input type=\"hidden\" name=\"_wp_http_referer\" value=\"/wp-admin/\">"; }
+			function wp_create_nonce( $action ) { return "n"; }
+			function wp_referer_field() { echo "<input type=\"hidden\" name=\"_wp_http_referer\" value=\"/wp-admin/\">"; }
+			function wp_kses( $html, $allowed ) {
+				// Like WordPress: an attribute that is not allowed for the tag is removed.
+				return preg_replace_callback(
+					"/<(\\w+)((?:\\s+[\\w-]+=\"[^\"]*\")*)\\s*>/",
+					static function ( $tag ) use ( $allowed ) {
+						if ( ! isset( $allowed[ $tag[1] ] ) ) {
+							return "";
+						}
+						preg_match_all( "/\\s+([\\w-]+)=\"[^\"]*\"/", $tag[2], $attributes, PREG_SET_ORDER );
+						$kept = "";
+						foreach ( $attributes as $attribute ) {
+							$kept .= isset( $allowed[ $tag[1] ][ $attribute[1] ] ) ? $attribute[0] : "";
+						}
+						return "<" . $tag[1] . $kept . ">";
+					},
+					$html
+				);
+			}
+			function wp_get_environment_type() { return $GLOBALS["wplc_test_environment"] ?? "production"; }'
+		);
+		// phpcs:enable
+	}
+
+	/**
+	 * Library 2.5.2: every help text of the license screen is the description of the field it explains.
+	 *
+	 * Before, the four help texts were paragraphs without an id and no field carried `aria-describedby`:
+	 * a screen reader read the confirmation box of a transfer without the warning that the old address
+	 * loses the license. The note that the key is not stored stood in the first form, the key field in the second.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a11y_help_texts_of_the_license_screen_describe_their_fields(): void {
+		self::define_screen_functions();
+		$kit    = self::kit();
+		$render = static function ( LicenseManager $manager ): string {
+			ob_start();
+			$manager->render_settings();
+			return (string) ob_get_clean();
+		};
+		$config = array(
+			'settings_parent'      => false,
+			'allow_channel_choice' => true,
+		);
+		$site_type = 'Change this only if the detection is wrong.';
+		$unique    = function ( array $ids ): void {
+			foreach ( $ids as $id => $elements ) {
+				$this->assertCount( 1, $elements, "The id {$id} is used more than once." );
+			}
+		};
+
+		// Not activated: key field without a note (nothing to explain yet), the type of the site with its help text.
+		list( $dom, $ids ) = self::screen( $render( $kit->manager( $config ) ) );
+		$unique( $ids );
+		$this->assertSame( array(), $this->descriptions( $ids, self::field( $dom, 'test_addon_license_key' ) ) );
+		foreach ( array( 'wplc_environment', 'wplc_staging_parent' ) as $name ) {
+			$texts = $this->descriptions( $ids, self::field( $dom, $name ) );
+			$this->assertCount( 1, $texts, $name );
+			$this->assertStringStartsWith( $site_type, $texts[0], $name );
+		}
+
+		// Activated: beta box, key field and the type of the site.
+		$manager = $kit->manager( $config );
+		$manager->activate( self::KEY );
+		$html              = $render( $manager );
+		list( $dom, $ids ) = self::screen( $html );
+		$unique( $ids );
+		$texts = $this->descriptions( $ids, self::field( $dom, 'wplc_beta' ) );
+		$this->assertCount( 1, $texts );
+		$this->assertStringStartsWith( 'Beta versions are test versions before a release', $texts[0] );
+
+		$key   = self::field( $dom, 'test_addon_license_key' );
+		$texts = $this->descriptions( $ids, $key );
+		$this->assertSame( array( 'The license key is not stored on this site. Enter it again to change the license.' ), $texts );
+		$note = $ids[ $key->getAttribute( 'aria-describedby' ) ][0];
+		$this->assertNotNull( self::form_of( $key ) );
+		$this->assertSame( self::form_of( $key ), self::form_of( $note ), 'The note stands in the form of the key field.' );
+		$this->assertSame( 1, substr_count( $html, 'The license key is not stored on this site.' ) );
+		foreach ( array( 'wplc_environment', 'wplc_staging_parent' ) as $name ) {
+			$this->assertStringStartsWith( $site_type, $this->descriptions( $ids, self::field( $dom, $name ) )[0], $name );
+		}
+		// Nothing is marked as wrong while no action failed.
+		$this->assertStringNotContainsString( 'aria-invalid', $html );
+		$this->assertSame( array(), $this->descriptions( $ids, self::field( $dom, 'wplc_confirm_deactivate' ) ) );
+
+		// The status is a table of names and values: its row headers are not hidden from a screen reader.
+		$tables = $dom->getElementsByTagName( 'table' );
+		$this->assertSame( 1, $tables->length );
+		$this->assertFalse( $tables->item( 0 )->hasAttribute( 'role' ) );
+		$this->assertStringContainsString( '<th scope="row">Status</th><td>Active</td>', $html );
+
+		// A copy of the site: the confirmation of the transfer is described by the warning.
+		$kit->store->site  = 'https://staging.shop.example';
+		$html              = $render( $kit->manager( $config ) );
+		list( $dom, $ids ) = self::screen( $html );
+		$unique( $ids );
+		$texts = $this->descriptions( $ids, self::field( $dom, 'wplc_confirm_move' ) );
+		$this->assertCount( 1, $texts );
+		$this->assertStringContainsString( 'The site at https://shop.example then loses the license.', $texts[0] );
+		$this->assertSame( array(), $this->descriptions( $ids, self::field( $dom, 'test_addon_license_key' ) ), 'No note about the key on a copy, as before.' );
+		$this->assertStringStartsWith( $site_type, $this->descriptions( $ids, self::field( $dom, 'wplc_environment' ) )[0] );
+		foreach ( $dom->getElementsByTagName( 'table' ) as $table ) {
+			$this->assertFalse( $table->hasAttribute( 'role' ) );
+		}
+	}
+
+	/**
+	 * Library 2.5.2: the message of a form action is announced, and an error that one field can
+	 * correct marks that field (`aria-invalid`) and is its description.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a11y_the_message_of_a_form_action_is_announced_and_marks_its_field(): void {
+		self::define_screen_functions();
+		$kit    = self::kit();
+		$flash  = 'test_addon_license_flash_1';
+		$render = static function ( LicenseManager $manager, array $message ) use ( $flash ): string {
+			// As handle_settings_form() does before the redirect.
+			set_transient( $flash, $message, 60 );
+			ob_start();
+			$manager->render_settings();
+			return (string) ob_get_clean();
+		};
+		$config = array( 'settings_parent' => false );
+		$marked = static function ( DOMDocument $dom ): array {
+			$names = array();
+			foreach ( array( 'input', 'select' ) as $tag ) {
+				foreach ( $dom->getElementsByTagName( $tag ) as $element ) {
+					if ( $element->hasAttribute( 'aria-invalid' ) ) {
+						$names[ $element->getAttribute( 'name' ) ] = $element->getAttribute( 'aria-invalid' );
+					}
+				}
+			}
+			return $names;
+		};
+
+		// No key entered: the message is an alert and the key field points to it.
+		$manager = $kit->manager( $config );
+		$message = $manager->run_form_action( 'activate', '' );
+		$this->assertSame( 'error', $message['type'] );
+		$this->assertSame( 'test_addon_license_key', $message['field'] ?? null );
+		$html              = $render( $manager, $message );
+		list( $dom, $ids ) = self::screen( $html );
+		$this->assertArrayHasKey( 'test_addon_license_message', $ids );
+		$notice = $ids['test_addon_license_message'][0];
+		$this->assertSame( 'alert', $notice->getAttribute( 'role' ) );
+		$this->assertSame( 'notice notice-error', $notice->getAttribute( 'class' ) );
+		$this->assertSame( array( 'test_addon_license_key' => 'true' ), $marked( $dom ) );
+		$this->assertSame( array( 'Please enter your license key. (wplc_license_key_missing)' ), $this->descriptions( $ids, self::field( $dom, 'test_addon_license_key' ) ) );
+		$this->assertStringContainsString( '<details><summary>', $html );
+
+		// The message is shown once: the next view marks nothing.
+		ob_start();
+		$manager->render_settings();
+		$html = (string) ob_get_clean();
+		$this->assertStringNotContainsString( 'aria-invalid', $html );
+		$this->assertStringNotContainsString( 'test_addon_license_message', $html );
+
+		// A staging site without the ID of its live site: the field is marked and its section is open.
+		$message = $manager->run_form_action( 'activate', self::KEY, false, array( 'environment' => 'staging' ) );
+		$this->assertSame( 'wplc_staging_parent', $message['field'] ?? null );
+		$html              = $render( $manager, $message );
+		list( $dom, $ids ) = self::screen( $html );
+		$this->assertSame( array( 'wplc_staging_parent' => 'true' ), $marked( $dom ) );
+		$texts = $this->descriptions( $ids, self::field( $dom, 'wplc_staging_parent' ) );
+		$this->assertCount( 2, $texts, 'Help text and message.' );
+		$this->assertStringStartsWith( 'For a staging site, enter the installation ID of its live site.', $texts[1] );
+		$this->assertStringContainsString( '<details open><summary>', $html );
+
+		// A success is a status message; no field is marked.
+		$message = $manager->run_form_action( 'activate', self::KEY );
+		$this->assertSame( 'success', $message['type'] );
+		$this->assertArrayNotHasKey( 'field', $message );
+		$html              = $render( $manager, $message );
+		list( $dom, $ids ) = self::screen( $html );
+		$this->assertSame( 'status', $ids['test_addon_license_message'][0]->getAttribute( 'role' ) );
+		$this->assertSame( 'notice notice-success', $ids['test_addon_license_message'][0]->getAttribute( 'class' ) );
+		$this->assertSame( array(), $marked( $dom ) );
+
+		// "Remove license" without the confirmation.
+		$message = $manager->run_form_action( 'deactivate' );
+		$this->assertSame( 'wplc_confirm_deactivate', $message['field'] ?? null );
+		list( $dom, $ids ) = self::screen( $render( $manager, $message ) );
+		$this->assertSame( array( 'wplc_confirm_deactivate' => 'true' ), $marked( $dom ) );
+		$this->assertSame( array( 'Nothing was removed. Confirm that this site gives up its license before you remove it.' ), $this->descriptions( $ids, self::field( $dom, 'wplc_confirm_deactivate' ) ) );
+
+		// An error no single field can correct marks none. A field name from a stored message is never trusted as HTML.
+		$message = array(
+			'type'  => 'error',
+			'text'  => 'The license server could not be reached.',
+			'field' => '"><script>',
+		);
+		$html              = $render( $manager, $message );
+		list( $dom, $ids ) = self::screen( $html );
+		$this->assertSame( array(), $marked( $dom ) );
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertSame( 'alert', $ids['test_addon_license_message'][0]->getAttribute( 'role' ) );
+
+		// A copy of the site, transfer without the confirmation: warning first, then the message.
+		$kit->store->site  = 'https://staging.shop.example';
+		$copy              = $kit->manager( $config );
+		$message           = $copy->run_form_action( 'move', self::KEY );
+		$this->assertSame( 'wplc_confirm_move', $message['field'] ?? null );
+		list( $dom, $ids ) = self::screen( $render( $copy, $message ) );
+		$this->assertSame( array( 'wplc_confirm_move' => 'true' ), $marked( $dom ) );
+		$texts = $this->descriptions( $ids, self::field( $dom, 'wplc_confirm_move' ) );
+		$this->assertCount( 2, $texts );
+		$this->assertStringContainsString( 'then loses the license', $texts[0] );
+		$this->assertSame( $message['text'], $texts[1] );
 	}
 
 	/**
