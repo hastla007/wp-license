@@ -235,7 +235,6 @@ final class CatalogCommand {
 		$product = CatalogStore::get( (string) ( $args[0] ?? '' ) );
 		if ( ! $product ) {
 			\WP_CLI::error( CatalogFileAdmin::error_message( 'not_in_catalog' ) );
-			return;
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON for a file, not HTML.
 		echo CatalogFile::encode( $product );

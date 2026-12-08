@@ -71,7 +71,6 @@ final class PriceChangeCommand {
 		$effective = 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $date ) ? strtotime( $date . ' 00:00:00 UTC' ) : false;
 		if ( '' === $reason || false === $effective ) {
 			\WP_CLI::error( __( 'Give --reason and --effective=YYYY-MM-DD.', 'wp-license' ) );
-			return;
 		}
 		$actor = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
 
@@ -79,7 +78,6 @@ final class PriceChangeCommand {
 			$license = Notifications::get_license( (int) $assoc_args['license'] );
 			if ( ! $license ) {
 				\WP_CLI::error( __( 'License not found.', 'wp-license' ) );
-				return;
 			}
 			$minor  = Money::to_minor_units( (string) ( $assoc_args['amount'] ?? '' ), (int) $license['renewal_currency_decimals'] );
 			$result = is_int( $minor ) ? PriceChange::check( $license, $minor, (int) $effective, time(), PriceChange::notice_days() ) : PriceChange::RESULT_FAILED;
@@ -89,7 +87,6 @@ final class PriceChangeCommand {
 			if ( PriceChange::RESULT_OK !== $result ) {
 				/* translators: %s: reason code. */
 				\WP_CLI::error( sprintf( __( 'Not announced: %s', 'wp-license' ), $result ) );
-				return;
 			}
 			\WP_CLI::success( $apply ? __( 'Announced; the notice email was handed to the mailer or will be retried by the daily job.', 'wp-license' ) : __( 'Dry run: the announcement is possible. Add --apply to write it and send the email.', 'wp-license' ) );
 			return;
@@ -101,7 +98,6 @@ final class PriceChangeCommand {
 		$minor    = Money::to_minor_units( (string) ( $assoc_args['amount'] ?? '' ), $decimals );
 		if ( '' === $product || 1 !== preg_match( '/^[A-Z]{3}$/D', $currency ) || ! is_int( $minor ) || $minor <= 0 ) {
 			\WP_CLI::error( __( 'Give --license=<id>, or --product=<product-key> with --currency and a valid --amount.', 'wp-license' ) );
-			return;
 		}
 		$after     = 0;
 		$announced = 0;
@@ -148,7 +144,6 @@ final class PriceChangeCommand {
 		if ( PriceChange::RESULT_OK !== $result ) {
 			/* translators: %s: reason code. */
 			\WP_CLI::error( sprintf( __( 'Not withdrawn: %s', 'wp-license' ), $result ) );
-			return;
 		}
 		\WP_CLI::success( __( 'The announcement was withdrawn. The license keeps its current price.', 'wp-license' ) );
 	}
