@@ -670,6 +670,12 @@ final class ClientLicenseIntegrationTest extends WPLC_Client_Bridge_TestCase {
 			}
 			return $events;
 		};
+		// The daily check has a random offset of 5 minutes to a day (ensure_schedule()). WordPress refuses a
+		// one-off event within ten minutes of an event of the same hook, so an offset of up to ten minutes
+		// made this test fail about once in 300 runs (on a site the daily check then runs within those ten
+		// minutes anyway). The daily check is therefore moved to a fixed distance here.
+		wp_clear_scheduled_hook( 'test_product_license_check' );
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'test_product_license_check' );
 		$this->http_log = array();
 		$manager->catch_up();
 		$this->assertSame( array(), $this->http_log, 'Nothing to catch up right after a check.' );
