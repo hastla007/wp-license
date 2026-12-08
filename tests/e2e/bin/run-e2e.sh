@@ -159,6 +159,10 @@ PHP
 	# A transient that does not exist is a warning with exit code 0. A real failure (database
 	# error, fatal error after the activation) ends with another code: show what WP-CLI said and stop.
 	redirect_output="$(wp transient delete _wc_activation_redirect 2>&1)" || die "wp transient delete _wc_activation_redirect failed: $redirect_output"
+	# Exit code 0 of `wp plugin activate` alone proves nothing: newer WP-CLI runs the command in the admin
+	# context, where a redirect (WooCommerce to its setup wizard after the first activation) ends the process
+	# silently, before or after the plugin was activated. Every flow needs WooCommerce, so stop here.
+	wp plugin is-active woocommerce || die "\"wp plugin activate woocommerce\" ended without an error, but WooCommerce is not active (a redirect in the admin context of WP-CLI ends the command silently)"
 	wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 	wp wc tool run install_pages --user=admin >/dev/null 2>&1 || true
 	wp option update woocommerce_currency EUR >/dev/null

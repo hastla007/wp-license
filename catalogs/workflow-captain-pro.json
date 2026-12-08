@@ -6,15 +6,15 @@
     "status": "planned",
     "generator": "captain-pro build/build.php",
     "addon": "0.1.0",
-    "held": "Workflow Captain Pro is built but not released: the specification of the suite events is a draft (R-13.2), the split between the free core and Pro is open (D3), and the add-ons of the products come first (D12).",
+    "held": "Workflow Captain Pro is built but not released: the legal review of the event data is open (D8), and every function is released one by one (H2, H3).",
     "entitlements": [
         {
             "key": "workflow.suite_integrations",
             "label": {
-                "en": "Suite integrations: events of Pass, Voucher and Affiliate Captain for workflows",
-                "de_DE": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows",
-                "de_DE_formal": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows",
-                "de_CH": "Suite-Integrationen: Ereignisse von Pass, Voucher und Affiliate Captain für Workflows"
+                "en": "Suite integrations: events of Pass, Voucher, Affiliate, Form and Review Captain and of the license server for workflows",
+                "de_DE": "Suite-Integrationen: Ereignisse von Pass, Voucher, Affiliate, Form und Review Captain und des Lizenzservers für Workflows",
+                "de_DE_formal": "Suite-Integrationen: Ereignisse von Pass, Voucher, Affiliate, Form und Review Captain und des Lizenzservers für Workflows",
+                "de_CH": "Suite-Integrationen: Ereignisse von Pass, Voucher, Affiliate, Form und Review Captain und des Lizenzservers für Workflows"
             },
             "status": "planned"
         },
