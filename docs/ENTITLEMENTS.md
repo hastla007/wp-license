@@ -94,15 +94,15 @@ wp wplc sync-entitlements --product=voucher-captain-pro --plan=business --apply 
 
 ## Plans and entitlements
 
-Decided on 14 Nov 2026 (captain-pro `docs/TARIFE.md`, `docs/PREMIUM-ENTSCHEIDUNGEN.md`): **every product has the same three plans, and every plan of a product contains every premium function of its add-on.** Plans differ only by the number of live sites and the support level.
+Decided on 14 Nov 2026 (captain-pro `docs/TARIFE.md`, `docs/PREMIUM-ENTSCHEIDUNGEN.md`): **every product has the same three plans, and every plan of a product contains every premium function of its add-on.** Plans differ only by the number of live sites; the support level `priority` of `agency` is planned but not offered at the start (see below the table).
 
 | Plan key | Name | Live sites (`sites.live_limit`) | Support (`support.level`) |
 |---|---|---:|---|
 | `single` | Single | 1 | `standard` |
 | `business` | Business | 5 | `standard` |
-| `agency` | Agency | 25 | `priority` |
+| `agency` | Agency | 25 | `standard` at the start (later `priority`) |
 
-Exception (owner decision of 8 Dec 2026): Workflow Captain Pro starts with the support level `standard` in all three plans, `agency` included.
+Owner decision of 8 Dec 2026: at the start every product has the support level `standard` in all three plans, `agency` included; `priority` is offered nowhere for now. The plans change to `priority` for `agency` only when there is capacity for priority support. The server keeps the value `priority` as a possible support level.
 
 Prices are not part of this document. The prices proposed in captain-pro `docs/TARIFE.md` are not confirmed yet (see "Offene Entscheidungen" in [TODO.md](TODO.md), T-42). Confirmed by the owner on 16 Nov 2026 are only the prices of the planned Form Captain Pro: 59, 129 and 249 EUR per year net, plus VAT, for `single`, `business` and `agency` (owner decision of 16 Nov 2026, corrected from gross to net). Confirmed on 23 Nov 2026 (E9/F-19): Workflow Captain Pro costs 129, 229 and 399 EUR per year net, plus VAT, for `single` (1 site), `business` (5 sites) and `agency` (25 sites), with the same Pro features in every plan. Also decided on 16 Nov 2026: all prices of all Pro add-ons and plans are net, plus VAT; the amounts of the other products (except Form and Workflow) stay unconfirmed.
 
@@ -133,7 +133,7 @@ The license server itself is sold in the owner's shop (owner decisions of 25 Nov
 | `agency` | Agency | 25 | 799 EUR |
 
 - **Prices** are net, plus VAT (as for all products since 16 Nov 2026). Billing interval: one year (E-03).
-- **Plan keys** are the three keys of [Plans and entitlements](#plans-and-entitlements) with the same site limits, so the server product needs no model of its own; the owner named prices and shop counts, no other plan names, so the names stay Single, Business and Agency. `support.level` follows the same model (`standard`, `standard`, `priority`) until the owner decides otherwise.
+- **Plan keys** are the three keys of [Plans and entitlements](#plans-and-entitlements) with the same site limits, so the server product needs no model of its own; the owner named prices and shop counts, no other plan names, so the names stay Single, Business and Agency. `support.level` follows the same model (`standard` in all three plans at the start, owner decision of 8 Dec 2026).
 - **What counts as a site:** one live installation of the server, i.e. one shop, is one live site of the license; each live shop may run one staging copy free of charge (E-02; global setting "Staging sites per live site", default `1`, or "Rules of this plan" on the product).
 - **No entitlements.** Every plan contains the whole server; the license of the server gates updates and support only, never a function (PROD-06/INH-06). The catalog file therefore lists no entitlement key.
 - **After expiry** the server keeps working unchanged; only updates and support end. This is the built rule of the server's own update path (INH-06): nothing in the server asks its own license (`SelfLicenseIntegrationTest::test_the_shop_works_fully_without_a_valid_own_license`), and the license screen says "the license has expired. The plugin keeps working with all its functions; updates and support are no longer available" (`SelfLicense::texts()`, `notice.expired`).
@@ -177,7 +177,7 @@ These keys are reserved for functions that are planned but that no released add-
 | `workflow.multisite_network` | Workflow Captain Pro: network-wide workflows in a multisite network |
 | `workflow.branding` | Workflow Captain Pro: own branding of messages and pages |
 
-The nine `workflow.*` keys are boolean. Owner decision of 8 Dec 2026 for the start of Workflow Captain Pro: a plan contains only the keys whose function is built and tested at the release (the keys with the status `available` in the catalog file of the released package), `workflow.branding` is in no plan at the start (it stays reserved with the status `planned`), all three plans including `agency` have the support level `standard`, and a plan change is offered only as an upgrade, and only if it was tested before the release. With these limits the keys belong to every plan (`single`, `business`, `agency`) once the add-on is released; captain-pro uses the same names (its TODO, WFC-PRO-03). `workflow.custom_connectors` and `workflow.multisite_network` were reserved on 16 Nov 2026 (F-01 of the suite specification in wp-workflowmaster), `workflow.branding` came with the catalog file of the captain-pro build on 30 Nov 2026; there is no entitlement for delays, waiting steps stay in the free Workflow core. The add-on exists in captain-pro but is held back (not released); `workflow-captain-pro` stays a planned product key that the product editor does not suggest. On a multisite network every participating subsite of `workflow.multisite_network` holds its own activation and uses one live site (`MULTISITE.md`, "Add-ons on a customer network").
+The nine `workflow.*` keys are boolean. Owner decision of 8 Dec 2026 for the start of Workflow Captain Pro: a plan contains only the keys whose function is built and tested at the release (the keys with the status `available` in the catalog file of the released package), `workflow.branding` is in no plan at the start (it stays reserved with the status `planned`), all three plans including `agency` have the support level `standard` (as for every product), and a plan change is offered only as an upgrade, and only if it was tested before the release. With these limits the keys belong to every plan (`single`, `business`, `agency`) once the add-on is released; captain-pro uses the same names (its TODO, WFC-PRO-03). `workflow.custom_connectors` and `workflow.multisite_network` were reserved on 16 Nov 2026 (F-01 of the suite specification in wp-workflowmaster), `workflow.branding` came with the catalog file of the captain-pro build on 30 Nov 2026; there is no entitlement for delays, waiting steps stay in the free Workflow core. The add-on exists in captain-pro but is held back (not released); `workflow-captain-pro` stays a planned product key that the product editor does not suggest. On a multisite network every participating subsite of `workflow.multisite_network` holds its own activation and uses one live site (`MULTISITE.md`, "Add-ons on a customer network").
 
 ## Creating a project product
 

@@ -44,7 +44,7 @@ Prices and currency are read from the WooCommerce product at import time; the CS
 
 ## Example: Voucher Captain Pro
 
-The three plans of the decision of 16 Nov 2026 (`docs/ENTITLEMENTS.md`, "Proposed plan mapping"): every plan has the same Pro functions, plans differ by live sites, and Agency adds priority support. Product IDs and SKUs are those of your shop. `sites.live_limit` and `support.level` come from their own columns and are not repeated in the JSON.
+The three plans of the decision of 16 Nov 2026 (`docs/ENTITLEMENTS.md`, "Proposed plan mapping"): every plan has the same Pro functions, plans differ by live sites. The example gives Agency priority support to show the column; the Captain products start with `standard` in all plans (owner decision of 8 Dec 2026, `docs/ENTITLEMENTS.md`). Product IDs and SKUs are those of your shop. `sites.live_limit` and `support.level` come from their own columns and are not repeated in the JSON.
 
 ```csv
 product_id,variation_id,sku,product_key,plan_key,billing_interval,live_site_limit,support_level,entitlements_json,staging_site_limit,development_site_limit,offline_cache_days,max_quantity_per_line,co_user_limit,beta_allowed

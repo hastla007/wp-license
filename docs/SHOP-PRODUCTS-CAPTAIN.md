@@ -4,7 +4,7 @@ FR-LIC-03, FR-LIC-04, WFC-LIC-01 and T-42 cannot be done from a repository: the 
 
 ## The seven products
 
-Every product has the three plans `single`, `business` and `agency` with 1, 5 and 25 live sites and the same keys in every plan; `agency` has support `priority`, the others `standard`, except Workflow Captain Pro, which starts with `standard` in all three plans ([ENTITLEMENTS.md](ENTITLEMENTS.md#plans-and-entitlements)). Prices are per year, net, plus VAT (owner, 16 Nov 2026): enter them as net prices and let WooCommerce add the tax.
+Every product has the three plans `single`, `business` and `agency` with 1, 5 and 25 live sites and the same keys in every plan; all three plans have support `standard` at the start, `agency` included (owner decision of 8 Dec 2026; `priority` follows for `agency` when there is capacity for it) ([ENTITLEMENTS.md](ENTITLEMENTS.md#plans-and-entitlements)). Prices are per year, net, plus VAT (owner, 16 Nov 2026): enter them as net prices and let WooCommerce add the tax.
 
 | Product (product key) | Price `single` / `business` / `agency` | Catalog of the build `ecea120` | Sell now? |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Form Captain Pro:
 product_id,variation_id,sku,product_key,plan_key,billing_interval,live_site_limit,support_level,entitlements_json,staging_site_limit,development_site_limit,offline_cache_days,max_quantity_per_line,co_user_limit,beta_allowed
 <id>,0,FCP-SINGLE,form-captain-pro,single,year,1,standard,"{""form.webhooks"":true,""form.advanced_logic"":true,""form.pdf"":true,""form.uploads"":true,""form.multi_step"":true,""form.woocommerce_questionnaires"":true}",,,,,,
 <id>,0,FCP-BUSINESS,form-captain-pro,business,year,5,standard,"{""form.webhooks"":true,""form.advanced_logic"":true,""form.pdf"":true,""form.uploads"":true,""form.multi_step"":true,""form.woocommerce_questionnaires"":true}",,,,,,
-<id>,0,FCP-AGENCY,form-captain-pro,agency,year,25,priority,"{""form.webhooks"":true,""form.advanced_logic"":true,""form.pdf"":true,""form.uploads"":true,""form.multi_step"":true,""form.woocommerce_questionnaires"":true}",,,,,,
+<id>,0,FCP-AGENCY,form-captain-pro,agency,year,25,standard,"{""form.webhooks"":true,""form.advanced_logic"":true,""form.pdf"":true,""form.uploads"":true,""form.multi_step"":true,""form.woocommerce_questionnaires"":true}",,,,,,
 ```
 
 Review Captain Pro:
@@ -45,7 +45,7 @@ Review Captain Pro:
 product_id,variation_id,sku,product_key,plan_key,billing_interval,live_site_limit,support_level,entitlements_json,staging_site_limit,development_site_limit,offline_cache_days,max_quantity_per_line,co_user_limit,beta_allowed
 <id>,0,RCP-SINGLE,review-captain-pro,single,year,1,standard,"{""review.platform_sync"":true,""review.review_requests"":true,""review.advanced_widgets"":true,""review.analytics"":true,""review.suite_integrations"":true,""review.custom_connectors"":true}",,,,,,
 <id>,0,RCP-BUSINESS,review-captain-pro,business,year,5,standard,"{""review.platform_sync"":true,""review.review_requests"":true,""review.advanced_widgets"":true,""review.analytics"":true,""review.suite_integrations"":true,""review.custom_connectors"":true}",,,,,,
-<id>,0,RCP-AGENCY,review-captain-pro,agency,year,25,priority,"{""review.platform_sync"":true,""review.review_requests"":true,""review.advanced_widgets"":true,""review.analytics"":true,""review.suite_integrations"":true,""review.custom_connectors"":true}",,,,,,
+<id>,0,RCP-AGENCY,review-captain-pro,agency,year,25,standard,"{""review.platform_sync"":true,""review.review_requests"":true,""review.advanced_widgets"":true,""review.analytics"":true,""review.suite_integrations"":true,""review.custom_connectors"":true}",,,,,,
 ```
 
 Pass Captain Pro:
@@ -54,7 +54,7 @@ Pass Captain Pro:
 product_id,variation_id,sku,product_key,plan_key,billing_interval,live_site_limit,support_level,entitlements_json,staging_site_limit,development_site_limit,offline_cache_days,max_quantity_per_line,co_user_limit,beta_allowed
 <id>,0,PCP-SINGLE,pass-captain-pro,single,year,1,standard,"{""pass.white_label"":true,""pass.waiting_room"":true,""pass.write_api"":true}",,,,,,
 <id>,0,PCP-BUSINESS,pass-captain-pro,business,year,5,standard,"{""pass.white_label"":true,""pass.waiting_room"":true,""pass.write_api"":true}",,,,,,
-<id>,0,PCP-AGENCY,pass-captain-pro,agency,year,25,priority,"{""pass.white_label"":true,""pass.waiting_room"":true,""pass.write_api"":true}",,,,,,
+<id>,0,PCP-AGENCY,pass-captain-pro,agency,year,25,standard,"{""pass.white_label"":true,""pass.waiting_room"":true,""pass.write_api"":true}",,,,,,
 ```
 
 Affiliate Captain Pro:
@@ -63,9 +63,9 @@ Affiliate Captain Pro:
 product_id,variation_id,sku,product_key,plan_key,billing_interval,live_site_limit,support_level,entitlements_json,staging_site_limit,development_site_limit,offline_cache_days,max_quantity_per_line,co_user_limit,beta_allowed
 <id>,0,ACP-SINGLE,affiliate-captain-pro,single,year,1,standard,"{""affiliate.webhooks"":true,""affiliate.white_label_portal"":true,""affiliate.extended_api"":true,""affiliate.leaderboard"":true,""affiliate.multi_tier"":true,""affiliate.multiple_programs"":true}",,,,,,
 <id>,0,ACP-BUSINESS,affiliate-captain-pro,business,year,5,standard,"{""affiliate.webhooks"":true,""affiliate.white_label_portal"":true,""affiliate.extended_api"":true,""affiliate.leaderboard"":true,""affiliate.multi_tier"":true,""affiliate.multiple_programs"":true}",,,,,,
-<id>,0,ACP-AGENCY,affiliate-captain-pro,agency,year,25,priority,"{""affiliate.webhooks"":true,""affiliate.white_label_portal"":true,""affiliate.extended_api"":true,""affiliate.leaderboard"":true,""affiliate.multi_tier"":true,""affiliate.multiple_programs"":true}",,,,,,
+<id>,0,ACP-AGENCY,affiliate-captain-pro,agency,year,25,standard,"{""affiliate.webhooks"":true,""affiliate.white_label_portal"":true,""affiliate.extended_api"":true,""affiliate.leaderboard"":true,""affiliate.multi_tier"":true,""affiliate.multiple_programs"":true}",,,,,,
 ```
 
 ## Workflow, Course and Voucher (only after their release)
 
-Create the products as drafts if you like (Workflow: 129, 229 and 399 EUR, SKUs `WCP-SINGLE`, `WCP-BUSINESS`, `WCP-AGENCY`), but import no plan until captain-pro releases the add-on: then the catalog file of the released package says which keys are `available`, and exactly those go into `entitlements_json` of all three plans (live sites 1/5/25, support `standard`/`standard`/`priority`; for Workflow `standard` in all three plans at the start, and `workflow.branding` in no plan, owner decision of 8 Dec 2026). As of `ecea120` the catalog file of Workflow lists nine keys, all `planned` (`workflow.suite_integrations`, `workflow.webhooks`, `workflow.multisite_network`, `workflow.custom_connectors`, `workflow.advanced_logic`, `workflow.event_correlation`, `workflow.recipe_templates`, `workflow.extended_logs`, `workflow.branding`), Course its two (`course.membership`, `course.commerce`; price still to be decided) and Voucher its six.
+Create the products as drafts if you like (Workflow: 129, 229 and 399 EUR, SKUs `WCP-SINGLE`, `WCP-BUSINESS`, `WCP-AGENCY`), but import no plan until captain-pro releases the add-on: then the catalog file of the released package says which keys are `available`, and exactly those go into `entitlements_json` of all three plans (live sites 1/5/25, support `standard` in all three plans; for Workflow `workflow.branding` is in no plan at the start, owner decisions of 8 Dec 2026). As of `ecea120` the catalog file of Workflow lists nine keys, all `planned` (`workflow.suite_integrations`, `workflow.webhooks`, `workflow.multisite_network`, `workflow.custom_connectors`, `workflow.advanced_logic`, `workflow.event_correlation`, `workflow.recipe_templates`, `workflow.extended_logs`, `workflow.branding`), Course its two (`course.membership`, `course.commerce`; price still to be decided) and Voucher its six.

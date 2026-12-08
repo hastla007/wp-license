@@ -24,7 +24,7 @@ Die früheren 37 gestapelten `codex/*`-Branches sind in einem Integrationsstand 
 **Tarife (Entscheidung vom 14.11.2026, captain-pro `docs/TARIFE.md`)**
 
 - Jedes Premium-Add-on (Voucher Captain Pro, Pass Captain Pro, Affiliate Captain Pro; geplant: Workflow, Form und Review Captain Pro) hat dieselben drei Tarife: `single` (1 Live-Website), `business` (5 Live-Websites), `agency` (25 Live-Websites).
-- Alle Tarife eines Produkts enthalten denselben Funktionsumfang; sie unterscheiden sich nur in der Zahl der Live-Websites und im Support (`standard`, bei `agency` `priority`). Die früheren Modelle (Affiliate Starter/Pro/Agency mit 1/3/10, Voucher Solo/Business/Agency, Pass Pro/Business/Agency) gelten nicht mehr.
+- Alle Tarife eines Produkts enthalten denselben Funktionsumfang; sie unterscheiden sich nur in der Zahl der Live-Websites und später im Support. Zum Start gilt in allen Tarifen aller Produkte `standard`, auch bei `agency`; `priority` für `agency` folgt erst, wenn es dafür Kapazität gibt (Entscheidung der Inhaberin vom 08.12.2026). Die früheren Modelle (Affiliate Starter/Pro/Agency mit 1/3/10, Voucher Solo/Business/Agency, Pass Pro/Business/Agency) gelten nicht mehr.
 - Die Kern-Plugins brauchen keinen Lizenzschlüssel. Die Preise sind noch nicht bestätigt ([TODO.md](TODO.md), „Offene Entscheidungen“, T-42).
 - Je Live-Site ist eine verknüpfte Staging-Site ohne zusätzlichen Platz enthalten.
 - Die bestehenden öffentlichen Funktionen der drei Produkte bleiben verfügbar. Neue Premiumrechte werden nur für neu entwickelte Funktionen verwendet.
