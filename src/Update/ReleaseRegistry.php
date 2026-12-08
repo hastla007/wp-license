@@ -47,6 +47,12 @@ final class ReleaseRegistry {
 	 */
 	const PRODUCT_KEY_PATTERN = \WPLC\Catalog\Catalog::LEGACY_PRODUCT_KEY_PATTERN;
 	const PLATFORM_VERSION_PATTERN = '/^[0-9]+(?:\.[0-9]+){0,2}$/D';
+	/**
+	 * requires_core alone may carry a pre-release suffix: a core plugin that is not released yet
+	 * reports a version such as 0.1.0-dev and an add-on names it as its minimum. The updater
+	 * compares with version_compare(), which orders 0.1.0-dev before 0.1.0.
+	 */
+	const CORE_VERSION_PATTERN = '/^[0-9]+(?:\.[0-9]+){0,2}(?:-[0-9A-Za-z.]+)?$/D';
 	/** Column width of requires_php, requires_wp, tested_wp and requires_core (A-112). */
 	const PLATFORM_VERSION_MAX_LENGTH = 20;
 	const PLUGIN_FILE_PATTERN = '/^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}\/[A-Za-z0-9._-]{1,80}\.php$/D';
@@ -566,7 +572,8 @@ final class ReleaseRegistry {
 			$errors[] = 'invalid_sha256';
 		}
 		foreach ( array( 'requires_php', 'requires_wp', 'tested_wp', 'requires_core' ) as $field ) {
-			if ( '' !== $data[ $field ] && ( strlen( $data[ $field ] ) > self::PLATFORM_VERSION_MAX_LENGTH || ! preg_match( self::PLATFORM_VERSION_PATTERN, $data[ $field ] ) ) ) {
+			$pattern = 'requires_core' === $field ? self::CORE_VERSION_PATTERN : self::PLATFORM_VERSION_PATTERN;
+			if ( '' !== $data[ $field ] && ( strlen( $data[ $field ] ) > self::PLATFORM_VERSION_MAX_LENGTH || ! preg_match( $pattern, $data[ $field ] ) ) ) {
 				$errors[] = 'invalid_' . $field;
 			}
 		}

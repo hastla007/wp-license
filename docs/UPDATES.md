@@ -126,7 +126,7 @@ Releases live in `{prefix}wplc_releases`. One row per product, version and chann
 | `package_url` | The HTTPS URL, or the private file name for `local`. |
 | `sha256` | Checksum of the ZIP. Computed on upload; required for URLs. |
 | `requires_php`, `requires_wp`, `tested_wp` | Up to three numeric parts, at most 20 characters. Empty `requires_php`/`requires_wp` are filled from the plugin header of an uploaded ZIP. |
-| `requires_core` | Minimum version of the free core plugin (schema 15). |
+| `requires_core` | Minimum version of the free core plugin (schema 15). Up to three numeric parts; unlike the other requirement fields it may carry a pre-release suffix such as `0.1.0-dev`. |
 | `plugin_file` | `folder/main-file.php`, read from the ZIP (schema 15). |
 | `release_notes` | HTML, filtered with `wp_kses_post`. |
 | `status` | `draft`, `published` or `withdrawn`. |

@@ -263,6 +263,23 @@ final class ReleaseRegistryTest extends TestCase {
 		$valid = ReleaseRegistry::validate( array_merge( self::valid_input(), array( 'requires_core' => '2.1.0' ) ) );
 		$this->assertSame( array(), $valid['errors'] );
 		$this->assertSame( '2.1.0', $valid['data']['requires_core'] );
+		// A core plugin that is not released yet reports a version such as
+		// 0.1.0-dev, and an add-on names it as its minimum. Only requires_core takes such a suffix.
+		foreach ( array( '0.1.0-dev', '1.2.0-rc1', '2.0-beta.2' ) as $core ) {
+			$with_suffix = ReleaseRegistry::validate( array_merge( self::valid_input(), array( 'requires_core' => $core ) ) );
+			$this->assertSame( array(), $with_suffix['errors'], $core );
+			$this->assertSame( $core, $with_suffix['data']['requires_core'] );
+		}
+		foreach ( array( '0.1.0-', '0.1.0-dev build', '0.1.0+dev', '-dev', '0.1.0-dev_1' ) as $core ) {
+			$this->assertContains( 'invalid_requires_core', ReleaseRegistry::validate( array_merge( self::valid_input(), array( 'requires_core' => $core ) ) )['errors'], var_export( $core, true ) );
+		}
+		foreach ( array( 'requires_php', 'requires_wp', 'tested_wp' ) as $field ) {
+			$this->assertContains( 'invalid_' . $field, ReleaseRegistry::validate( array_merge( self::valid_input(), array( $field => '8.5.0-dev' ) ) )['errors'], $field );
+		}
+		// The site reports its core version; a development build meets the minimum it is itself.
+		$this->assertSame( array(), ReleaseRegistry::unmet_requirements( array( 'requires_core' => '0.1.0-dev' ), array( 'core_version' => '0.1.0-dev' ) ) );
+		$this->assertSame( array(), ReleaseRegistry::unmet_requirements( array( 'requires_core' => '0.1.0-dev' ), array( 'core_version' => '0.1.0' ) ) );
+		$this->assertSame( array( 'requires_core' ), ReleaseRegistry::unmet_requirements( array( 'requires_core' => '0.1.0-dev' ), array( 'core_version' => '0.0.9' ) ) );
 	}
 
 	// A-116, B-142: requirements are compared with what the installation reported.

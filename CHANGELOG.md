@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 Consolidation of all earlier development branches into one code base. Preview: covered by unit, integration and end-to-end tests in a real WordPress/WooCommerce installation; run against a Stripe test account without a browser on 25 Nov 2026 (T-12), not yet checked in a browser. See [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md).
 
+### Changed (8 Dec 2026: minimum core version with a pre-release suffix)
+
+- **`requires_core` of a release** may carry a pre-release suffix (`0.1.0-dev`, `1.2.0-rc1`): a core plugin that is not released yet reports such a version, and its add-on names it as the minimum. Before, the server answered `invalid_requires_core`, in the admin screen, the manifest import, WP-CLI and the release API alike. `requires_php`, `requires_wp` and `tested_wp` keep the numeric form. Counterpart of Q-KE-02 in captain-pro, whose release workflow accepts the same form.
+
 ### Changed (8 Dec 2026: catalog file of Workflow Captain Pro, end-to-end driver)
 
 - `catalogs/workflow-captain-pro.json` is the byte-identical copy of the build of captain-pro `c37c5b8`: the label of `workflow.suite_integrations` names all six adapters of the add-on (Pass, Voucher, Affiliate, Form and Review Captain and the license server) in `en`, `de_DE`, `de_DE_formal` and `de_CH`, and the field `held` names only what is still open (legal review D8, release per function). Keys, statuses and the product status `planned` are unchanged. A server whose stored product came from the shipped file follows the new file after the update (K1, `docs/CATALOG-FILE.md`); a product that came from a release package, an upload or the command line keeps its texts until that source is imported again.
