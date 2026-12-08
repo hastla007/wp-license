@@ -630,6 +630,11 @@ final class ClientLicenseIntegrationTest extends WPLC_Client_Bridge_TestCase {
 		$this->assertTrue( wp_verify_nonce( (string) preg_replace( '/.*name="_wpnonce" value="([^"]+)".*/s', '$1', $key_form ), 'test_product_license' ) > 0 );
 		$this->assertStringNotContainsString( $license['key'], $html, 'The key is never printed.' );
 		$this->assertStringNotContainsString( get_option( 'test_product_license' )['installation_secret'], $html );
+		// Library 2.5.2: with the real wp_kses() the key field keeps its description, and the note stands in its form.
+		$this->assertMatchesRegularExpression( '/<input [^>]*name="test_product_license_key"[^>]* aria-describedby="test_product_license_key_help"[^>]*>/', $key_form );
+		$this->assertStringContainsString( '<p class="description" id="test_product_license_key_help">The license key is not stored on this site.', $key_form );
+		$this->assertStringContainsString( '<div class="notice notice-success" id="test_product_license_message" role="status">', $html );
+		$this->assertStringNotContainsString( 'aria-invalid', $html );
 		ob_start();
 		$manager->render_notice();
 		$this->assertSame( '', ob_get_clean(), 'No notice for an active license.' );
@@ -886,7 +891,8 @@ final class ClientLicenseIntegrationTest extends WPLC_Client_Bridge_TestCase {
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( esc_html( $manager->client()->activated_site_url() ), $html );
 		$this->assertStringContainsString( 'https://new-home.example.com', $html );
-		$this->assertStringContainsString( 'name="wplc_confirm_move"', $html );
+		$this->assertStringContainsString( 'name="wplc_confirm_move" value="1" aria-describedby="test_product_license_move_help', $html );
+		$this->assertStringContainsString( '<p class="description" id="test_product_license_move_help">', $html );
 		$this->assertStringContainsString( 'value="move"', $html );
 
 		// The button alone does nothing.

@@ -30,7 +30,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Messages', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.1';
+		const VERSION = '2.5.2';
 
 		/**
 		 * Text domain literal used in this file.

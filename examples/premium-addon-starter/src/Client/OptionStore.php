@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/OptionStore.php
- * (source sha256 019f705d8ee3cb6012bf7717e2c0fc295a52e33bdbb2e51b536c48999272e64b). Do not edit: change the server copy and re-vendor.
+ * (source sha256 6aecbac020496ad51cbec0a363d3795499ffcb0d2af7088c1a2d1ed4e14d30a9). Do not edit: change the server copy and re-vendor.
  *
  * Storage of the license client: per-site options or network options.
  *
@@ -37,7 +37,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\OptionStore', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.1';
+		const VERSION = '2.5.2';
 
 		/**
 		 * Whether values are stored for the whole network.

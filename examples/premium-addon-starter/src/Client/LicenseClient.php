@@ -1,7 +1,7 @@
 <?php
 /**
  * Vendored by bin/vendor-client.php from WP License Captain src/Client/LicenseClient.php
- * (source sha256 07d0a7d34ed09af65021a1a28f1cbabb5938f963551e1252094ed279fcbcf46c). Do not edit: change the server copy and re-vendor.
+ * (source sha256 649790d9dc61736557590421b530b91cd59be40b2e542aba9b379ed431477f7d). Do not edit: change the server copy and re-vendor.
  *
  * Transport of the license client: activation, signed requests, verified answers.
  *
@@ -35,7 +35,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\LicenseClient', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.1';
+		const VERSION = '2.5.2';
 
 		/**
 		 * Context of the Ed25519 signature over the payload text.

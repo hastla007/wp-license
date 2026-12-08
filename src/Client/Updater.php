@@ -39,7 +39,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Updater', false ) ) {
 		/**
 		 * Version of the client library this copy belongs to.
 		 */
-		const VERSION = '2.5.1';
+		const VERSION = '2.5.2';
 
 		/**
 		 * Seconds a successful check is cached.

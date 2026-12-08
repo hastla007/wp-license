@@ -398,7 +398,7 @@ Hooks (the prefix is the option prefix of the add-on):
 
 ```php
 public function run_form_action( string $action, string $license_key = '', bool $confirmed = false, array $options = array() ): array
-// returns array( 'type' => 'success'|'error', 'text' => string )
+// returns array( 'type' => 'success'|'error', 'text' => string ), since 2.5.2 with 'field' => string for an error one form field can correct
 ```
 
 `$action` is `activate`, `move`, `deactivate`, `forget`, `channel` (since 2.4.0) or `check` (anything else checks). `$options` (since 2.4.0, optional): `environment` (`production`, `staging`, `development`; empty or unknown = detected) and `staging_parent` (installation ID of the live site) for `activate`, `beta` (bool) for `channel`. `handle_settings_form()` reads them from the fields `wplc_environment`, `wplc_staging_parent` and `wplc_beta`. `$confirmed` is the administrator's confirmation:
@@ -417,6 +417,15 @@ public function run_form_action( string $action, string $license_key = '', bool 
 `deactivate()`, `move()`, `forget_locally()` and the other methods of the facade are unchanged; the confirmation belongs to the form layer only.
 
 Since 2.4.1 (CP-P5-08) `render_settings()` prints two forms on an activated site: the first holds "Save" of the beta box, "Check now" and "Remove license from this site", the second the key field with "Activate" and "Type of this site". Both post to `admin-post.php` with `action={prefix}_license` and the same nonce, so `handle_settings_form()` is unchanged. Pressing Enter in a text field sends the first submit button of its form (implicit submission); in one form that was "Save" or "Check now" instead of "Activate". An add-on with its own form follows the same rule: the key field and "Activate" in a form whose first submit button is `wplc_do=activate`.
+
+Since 2.5.2 the screen of `render_settings()` connects its help texts and messages with the fields (accessibility):
+
+- Each help text has an id and its field names it with `aria-describedby`: `{prefix}_license_move_help` (confirmation box of a transfer), `{prefix}_license_beta_help` (beta box), `{prefix}_license_key_help` (key field of an activated site; the note that the key is not stored stands directly under that field), `{prefix}_license_site_type_help` (type of the site and installation ID of the live site).
+- The message of the last form action is printed as `<div class="notice notice-error" id="{prefix}_license_message" role="alert">` (`notice-success` with `role="status"` for a success).
+- An error that one field can correct names it: the result of `run_form_action()` then has the entry `field` with the `name` of the form field (the key field `{prefix}_license_key`, `wplc_confirm_move`, `wplc_confirm_deactivate` or `wplc_staging_parent`). `handle_settings_form()` keeps the result for the next view, where that field carries `aria-invalid="true"` and the message is part of its `aria-describedby`. Errors of the connection, the server or the license itself name no field.
+- The status table has no `role="presentation"`: its `<th scope="row">` cells are row headers.
+
+An add-on with its own form can use `field` in the same way; it is optional, and a result without it is as before.
 
 ## Uninstall
 
