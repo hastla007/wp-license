@@ -631,7 +631,8 @@ final class ClientLicenseIntegrationTest extends WPLC_Client_Bridge_TestCase {
 		$this->assertStringNotContainsString( $license['key'], $html, 'The key is never printed.' );
 		$this->assertStringNotContainsString( get_option( 'test_product_license' )['installation_secret'], $html );
 		// Library 2.5.2: with the real wp_kses() the key field keeps its description, and the note stands in its form.
-		$this->assertMatchesRegularExpression( '/<input [^>]*name="test_product_license_key"[^>]* aria-describedby="test_product_license_key_help"[^>]*>/', $key_form );
+		// Attribute order is not checked: newer WordPress versions reorder the attributes in wp_kses().
+		$this->assertMatchesRegularExpression( '/<input (?=[^>]*\\bname="test_product_license_key")(?=[^>]*\\baria-describedby="test_product_license_key_help")[^>]*>/', $key_form );
 		$this->assertStringContainsString( '<p class="description" id="test_product_license_key_help">The license key is not stored on this site.', $key_form );
 		$this->assertStringContainsString( '<div class="notice notice-success" id="test_product_license_message" role="status">', $html );
 		$this->assertStringNotContainsString( 'aria-invalid', $html );
