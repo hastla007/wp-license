@@ -490,6 +490,6 @@ final class LicenseEventsIntegrationTest extends WPLC_Integration_TestCase {
 			( new ReflectionClass( LicenseReader::class ) )->getMethods( ReflectionMethod::IS_PUBLIC )
 		);
 		sort( $methods );
-		$this->assertSame( array( 'entitlements', 'expires_at', 'for_user', 'get', 'is_entitled', 'plan', 'status' ), $methods, 'The facade offers reading methods only.' );
+		$this->assertSame( array( 'activations', 'entitlements', 'expires_at', 'for_user', 'get', 'is_entitled', 'plan', 'status' ), $methods, 'The facade offers reading methods only.' );
 	}
 }

@@ -8,7 +8,7 @@ The license server is a provider in the sense of the suite specification `docs/S
 - **No envelope and no event ID.** The consumer builds the envelope, its `id`, `idempotency_key`, `occurred_at` and the rest (R-6.1, W-4). The server stores nothing and repeats nothing (D9).
 - **Subject:** the record ID `license_id` (`subject.id_kind` = `record`). The server has no public license reference of its own; the key prefix `WPLC-XXXXXXXX` that the customer account shows as "reference" (the start of a legacy 106-character key; since T-106 new keys do not start with it) is **never** passed or accepted (§11, F-02).
 - **Never in an argument:** the license key or any part of it, its hash, a site address or other identifier of an activated site, an email address, a name, payment data, a reason text.
-- **Contract version** `WPLC_CONTRACT_VERSION` (R-3.1; prefix of `WPLC_VERSION`) in `wp-license.php`, currently `1.0.0`. The rules (SemVer, stability promise, deprecation) and the table "since / after commit" for every action (R-3.4, R-3.9) are in [EXTENSION-POINTS.md](EXTENSION-POINTS.md#hook-contract-for-plugins-in-the-shop-version-100).
+- **Contract version** `WPLC_CONTRACT_VERSION` (R-3.1; prefix of `WPLC_VERSION`) in `wp-license.php`, currently `1.1.0` (1.1.0 added `LicenseReader::activations()` and `wplc_release_activations_v1()`). The rules (SemVer, stability promise, deprecation) and the table "since / after commit" for every action (R-3.4, R-3.9) are in [EXTENSION-POINTS.md](EXTENSION-POINTS.md#hook-contract-for-plugins-in-the-shop-version-110).
 
 ## Actions
 
@@ -57,8 +57,9 @@ Read-only facade (WFC-LIC-05). All methods take the `license_id` from an action;
 | `entitlements( $license_id )` | Entitlements granted now (key ⇒ value); empty without access |
 | `is_entitled( $license_id, $key )` | Whether a boolean entitlement is granted now |
 | `for_user( $user_id, $product_key = '' )` | Summaries of the user's licenses, newest first (at most 200) |
+| `activations( $license_id )` | Since contract 1.1.0: `array{license_id, limit, used, by_environment{live, staging, development}, activations[]{activation_id, environment, activated_at, last_seen_at}}` (active activations, newest first, at most 50) or null; see [EXTENSION-POINTS.md](EXTENSION-POINTS.md#read-only-facade-wplceventslicensereader) |
 
-It runs SELECT queries only and never returns a key, key prefix, key hash, email address, site address, payment data or secret (`LicenseEventsIntegrationTest::test_the_facade_issues_only_select_queries_and_discloses_no_key_or_email`). It offers no way to change a license: refunds, renewals, status changes and key issue stay behind the plugin's capabilities `wplc_*` and nonces, and the workflow product gets none of them (D10, D11). On customer sites nothing is needed: an add-on reads its own license through the client library (`LicenseManager::status()`, `is_entitled()`).
+It runs SELECT queries only and never returns a key, key prefix, key hash, email address, site address, payment data or secret (`LicenseEventsIntegrationTest::test_the_facade_issues_only_select_queries_and_discloses_no_key_or_email`). It offers no way to change a license: refunds, renewals, status changes and key issue stay behind the plugin's capabilities `wplc_*` and nonces, and the workflow product gets none of them (D10, D11). Since contract 1.1.0 a support plugin can release site activations with `wplc_release_activations_v1()` (the actor needs `wplc_manage_licenses`; see [EXTENSION-POINTS.md](EXTENSION-POINTS.md#releasing-site-activations-wplc_release_activations_v1)); it is meant for a person working a support ticket, not for a workflow (D11: a workflow changes no license). On customer sites nothing is needed: an add-on reads its own license through the client library (`LicenseManager::status()`, `is_entitled()`).
 
 ## Privacy
 

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The body is JSON:
  *
  *     { "id": "<event id>", "event": "license.status_changed", "hook": "wplc/license_status_changed",
- *       "contract_version": "1.0.0", "webhook_version": 1, "created_at": "2026-11-23T10:00:00Z",
+ *       "contract_version": "1.1.0", "webhook_version": 1, "created_at": "2026-11-23T10:00:00Z",
  *       "source": "https://shop.example", "data": { ... } }
  *
  * The signature header is `X-WPLC-Signature: v1=<hex HMAC-SHA256 of "<timestamp>.<body>">` with the

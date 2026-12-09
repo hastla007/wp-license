@@ -48,7 +48,7 @@ Body (JSON, slashes and Unicode not escaped):
   "id": "6f1c2a0e-8a43-4f5e-9d61-2b7e4c1d9a30",
   "event": "license.status_changed",
   "hook": "wplc/license_status_changed",
-  "contract_version": "1.0.0",
+  "contract_version": "1.1.0",
   "webhook_version": 1,
   "created_at": "2026-11-23T10:15:00Z",
   "source": "https://shop.example.com/",
@@ -69,7 +69,7 @@ Body (JSON, slashes and Unicode not escaped):
 
 - `id`: event ID (also in `X-WPLC-Event-Id`).
 - `event`, `hook`: the webhook event and the action of the hook contract it comes from.
-- `contract_version`: version of the hook contract (`WPLC_CONTRACT_VERSION`, see [EXTENSION-POINTS.md](EXTENSION-POINTS.md#hook-contract-for-plugins-in-the-shop-version-100)): the meaning of `data` follows its rules (a field is not removed or reinterpreted without a new MAJOR version). `webhook_version`: version of this envelope (headers, field names, signature), currently `1`.
+- `contract_version`: version of the hook contract (`WPLC_CONTRACT_VERSION`, see [EXTENSION-POINTS.md](EXTENSION-POINTS.md#hook-contract-for-plugins-in-the-shop-version-110)): the meaning of `data` follows its rules (a field is not removed or reinterpreted without a new MAJOR version). `webhook_version`: version of this envelope (headers, field names, signature), currently `1`.
 - `created_at`: when the event happened (UTC), not when it was sent.
 - `source`: the address of the shop (`home_url( '/' )`), so one receiver can serve several shops.
 - `data`: the arguments of the action by name, plus `license` for every event with a `license_id`: product, plan, status and end of the paid period **as read when the event was queued** (so a later change does not rewrite an older event). Fetch the current state yourself if you need it.

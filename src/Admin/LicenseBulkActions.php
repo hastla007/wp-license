@@ -61,7 +61,7 @@ final class LicenseBulkActions {
 	/**
 	 * Audit action of the per-license entry of a bulk site release.
 	 */
-	public const AUDIT_SITES_RELEASED = 'admin_sites_released';
+	public const AUDIT_SITES_RELEASED = ActivationManager::AUDIT_SITES_RELEASED;
 
 	/**
 	 * Audit action of the summary entry of one batch (object license #0).
@@ -361,58 +361,16 @@ final class LicenseBulkActions {
 	 * @return string '' when every active activation was released, otherwise a skip reason code.
 	 */
 	private static function release_sites( array $license, string $reason, int $user_id ): string {
-		global $wpdb;
-
-		$license_id = (int) $license['id'];
-		$tables     = Schema::table_names();
-		$lock       = ActivationManager::lock_name( $license_id );
-		$locked     = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) );
-		if ( '1' !== (string) $locked ) {
+		// Shared with wplc_release_activations_v1(): same lock, order, audit entries and site events.
+		$result = ActivationManager::release_for_license( (int) $license['id'], null, $reason, $user_id );
+		if ( null === $result ) {
 			return 'busy';
 		}
-
-		// Site events raised under the activation lock fire after it is released.
-		\WPLC\Events\AfterCommit::hold();
-		try {
-			$ids = array_map(
-				'intval',
-				(array) $wpdb->get_col(
-					$wpdb->prepare(
-						"SELECT id FROM {$tables['activations']} WHERE license_id = %d AND status = %s ORDER BY staging_parent_id IS NOT NULL, id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Schema::table_names(), values prepared.
-						$license_id,
-						'active'
-					)
-				)
-			);
-			if ( ! $ids ) {
-				return 'no_active_sites';
-			}
-			foreach ( $ids as $activation_id ) {
-				ActivationManager::deactivate_while_locked( $activation_id, $reason, $user_id, 'admin_site_released' );
-			}
-			$left = (int) $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$tables['activations']} WHERE license_id = %d AND status = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Schema::table_names(), values prepared.
-					$license_id,
-					'active'
-				)
-			);
-		} finally {
-			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
-			\WPLC\Events\AfterCommit::release();
+		if ( 0 === $result['released'] && 0 === $result['remaining'] ) {
+			return 'no_active_sites';
 		}
 
-		AuditLog::record(
-			self::AUDIT_SITES_RELEASED,
-			'license',
-			$license_id,
-			$reason,
-			array( 'active_sites' => count( $ids ) ),
-			array( 'active_sites' => $left ),
-			$user_id
-		);
-
-		return 0 === $left ? '' : 'release_incomplete';
+		return 0 === $result['remaining'] ? '' : 'release_incomplete';
 	}
 
 	/**

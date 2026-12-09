@@ -10,11 +10,11 @@ Actions and filters of the license server plugin (A-134). The tables are generat
 - **`wplc/license_issued` passes the plaintext license key** (arguments: license ID, key, order ID). It exists so the key email can be sent; the key is never stored in plaintext. Listeners that do not need the key must use `wplc/license_issued_followup` (license ID, order ID), which also runs when the issuing request ended early. Never log or store the key argument.
 - Hooks not listed here are internal (WordPress, WooCommerce or Action Scheduler hooks the plugin listens to) and can change without notice.
 
-## Hook contract for plugins in the shop (version 1.0.0)
+## Hook contract for plugins in the shop (version 1.1.0)
 
 For plugins that run in the same WordPress as the server (the workflow add-on is the intended receiver); the full description is [LICENSE-EVENTS.md](LICENSE-EVENTS.md).
 
-- **Contract version:** constant `WPLC_CONTRACT_VERSION` in `wp-license.php` (prefix of `WPLC_VERSION`, suite spec R-3.1), currently `1.0.0`, semantic versioning independent of the plugin version. MAJOR when an action, an argument or a public method of `LicenseReader` is removed or changed incompatibly; MINOR for new actions, optional arguments or methods; PATCH for clarifications. **Stability promise:** an action of the Actions table is not removed or reinterpreted without a new MAJOR version; before removal it stays documented as deprecated for at least two MINOR versions **and** at least six months, whichever ends later, and keeps firing through `do_action_deprecated()` for that whole time (suite spec 1.0.0, R-3.7, accepted by the owner on 30 Nov 2026).
+- **Contract version:** constant `WPLC_CONTRACT_VERSION` in `wp-license.php` (prefix of `WPLC_VERSION`, suite spec R-3.1), currently `1.1.0`, semantic versioning independent of the plugin version. MAJOR when an action, an argument, a public method of `LicenseReader` or a contract function (`wplc_*_v1()`) is removed or changed incompatibly; MINOR for new actions, optional arguments, methods or functions; PATCH for clarifications. **Stability promise:** an action of the Actions table is not removed or reinterpreted without a new MAJOR version; before removal it stays documented as deprecated for at least two MINOR versions **and** at least six months, whichever ends later, and keeps firing through `do_action_deprecated()` for that whole time (suite spec 1.0.0, R-3.7, accepted by the owner on 30 Nov 2026).
 - **Since and after commit (R-3.4, R-3.9):** the [Actions](#actions) table names for every action the plugin version since which it exists and whether it fires after the commit. "yes" means: after the change is committed and the license lock and the activation lock are released, never for a refused or rolled-back change (`WPLC\Events\AfterCommit`; evidence `LicenseEventsIntegrationTest`, `LicenseEventsAfterCommitIntegrationTest`). "–" means not promised. Versions before 0.2.0 are the unreleased engineering preview 0.1.0 (taken from the history of `src/`).
 - **No envelope, no event ID:** the server fires plain PHP actions with scalar IDs; the consumer builds the envelope, its ID and the idempotency key (suite spec R-6.1). The subject of a license action is the record ID `license_id` (`id_kind` = `record`). The license reference (`WPLC-XXXXXXXX`, the start of a legacy 106-character key; a short key since T-106 does not start with it) is never passed.
 - **Actions of the suite catalog:**
@@ -35,7 +35,56 @@ For plugins that run in the same WordPress as the server (the workflow add-on is
 
 ### Read-only facade `WPLC\Events\LicenseReader`
 
-Lookups by `license_id` from an action, optionally narrowed by the owner's user ID: `get( $license_id, $customer_user_id = 0 )` (summary: license_id, product_key, plan_key, status, access, expires_at, access_until, customer_user_id), `status()`, `plan()`, `expires_at()`, `entitlements()` (granted now; empty without access), `is_entitled( $license_id, $key )` and `for_user( $user_id, $product_key = '' )`. Every method runs SELECT queries only and never returns a key, key prefix, key hash, email address, site address, payment data or secret. Changing a license stays behind the capabilities `wplc_*` and nonces of the plugin's own screens and APIs.
+Lookups by `license_id` from an action, optionally narrowed by the owner's user ID: `get( $license_id, $customer_user_id = 0 )` (summary: license_id, product_key, plan_key, status, access, expires_at, access_until, customer_user_id), `status()`, `plan()`, `expires_at()`, `entitlements()` (granted now; empty without access), `is_entitled( $license_id, $key )` and `for_user( $user_id, $product_key = '' )`. Every method runs SELECT queries only and never returns a key, key prefix, key hash, email address, site address, payment data or secret. Changing a license stays behind the capabilities `wplc_*` and nonces of the plugin's own screens and APIs; the one exception is the function below, which checks the capability itself.
+
+**`activations( $license_id )`** (since contract 1.1.0): the site activations of a license, for a support plugin that shows them next to a ticket. Null for an unknown or pending license, otherwise:
+
+```php
+array(
+	'license_id'     => 42,
+	'limit'          => 3,    // live-site limit the activation API enforces; at least 1 (null is reserved for "unlimited", which the plugin does not offer today)
+	'used'           => 2,    // active live sites: the ones that count against `limit`
+	'by_environment' => array( 'live' => 2, 'staging' => 1, 'development' => 1 ), // active activations; staging and development have limits of their own
+	'activations'    => array( // active activations, newest first, at most 50 (LicenseReader::ACTIVATION_LIMIT); the counts cover all
+		array( 'activation_id' => 51, 'environment' => 'development', 'activated_at' => '2026-12-01 08:00:00', 'last_seen_at' => null ),
+		// ...
+	),
+)
+```
+
+The environments carry the public names of the contract (`live`, `staging`, `development`, as in `wplc/activation_created`; the database stores `production` for `live`). Times are UTC in the form `Y-m-d H:i:s`; `last_seen_at` is null when the installation never checked in. No site address, installation ID, key, key hash, IP address or email address is returned (`SupportApiIntegrationTest`).
+
+### Releasing site activations: `wplc_release_activations_v1()`
+
+Since contract 1.1.0. A global function for plugins in the same WordPress (for example a helpdesk sidebar) that release site activations without the admin screen and without touching the plugin's tables:
+
+```php
+$result = wplc_release_activations_v1(
+	42,                                   // license ID
+	array(
+		'reason'         => 'Ticket #1234: customer moved to a new host', // required, sanitized, cut to 255 characters
+		'activation_ids' => array( 51, 53 ), // optional; empty or missing = every active activation of the license
+		'actor_id'       => get_current_user_id(), // optional; default the current user
+	)
+);
+// array( 'released' => 3, 'remaining' => 1 ) or WP_Error
+```
+
+- **Same code as the bulk action** "Release all site activations" (`ActivationManager::release_for_license()`): under the activation lock of the license, live sites first; a live site takes its staging sites with it. Audit: `admin_site_released` per requested activation (a staging site that ends with its live site gets `site_deactivated`, as in the admin), plus one `admin_sites_released` entry on the license with the active sites before and after, all with the actor and the reason. `wplc/activation_removed` fires once per ended activation with the initiator `support`, after the lock is released (and the outgoing webhooks follow from it).
+- **`released`** counts every activation that ended, staging sites that ended with their live site included; **`remaining`** the active activations of the license left (all environments).
+- **Idempotent:** when none of the selected activations is active the result is `released` 0 and nothing is written or fired. Activation IDs of the license that are no longer active are skipped.
+- **Capability:** the actor needs the capability of the action slug `manage_licenses` (`wplc_manage_licenses`, granted to shop managers by default; changeable with the filter `wplc_capability`), checked with `user_can()` for `actor_id`.
+- **Errors** (`WP_Error`, checked in this order; the message is developer-facing English like the error messages of the license API, the data carries an HTTP-like `status`):
+
+  | Code | When |
+  | --- | --- |
+  | `wplc_forbidden` | the actor is 0, unknown, or lacks the capability (checked before the license is looked up) |
+  | `wplc_reason_required` | `reason` missing, not a string or empty after sanitizing |
+  | `wplc_license_not_found` | no license with this ID |
+  | `wplc_activation_not_found` | an ID of `activation_ids` is not a positive integer or does not belong to the license (data `activation_ids`: the IDs not found); nothing is released |
+  | `wplc_license_busy` | the activation lock of the license was not granted within 5 seconds (another change runs); retry |
+
+The `_v1` suffix is part of the name: an incompatible change would come as a new function next to it. The function is meant for a person working a support ticket (the actor is that person); a workflow must not call it (decision D11: a workflow changes no license, [LICENSE-EVENTS.md](LICENSE-EVENTS.md)).
 
 ## Outgoing webhooks (SET-LIC-46)
 

@@ -60,6 +60,7 @@ add_filter( 'wplc_capability', function ( $capability, $action ) {
 | Send key email again | License detail | `wplc_manage_licenses` | yes | `license_key_resend_requested` |
 | Change owner (by default with a new key) | License detail | `wplc_manage_licenses` | yes | `license_owner_changed`, with a new key also `license_key_reissued` |
 | Release a site activation | License detail | `wplc_manage_licenses` | yes | `admin_site_released` |
+| Release site activations from another plugin (since contract 1.1.0, e.g. a helpdesk sidebar) | `wplc_release_activations_v1()` ([EXTENSION-POINTS.md](EXTENSION-POINTS.md#releasing-site-activations-wplc_release_activations_v1)) | `wplc_manage_licenses` of the acting user | yes | as the bulk release: `admin_site_released` per activation plus `admin_sites_released` on the license (nothing when no selected activation is active) |
 | Remove a co-user or withdraw an open co-user invitation | License detail → Co-users and transfer | `wplc_manage_licenses` | yes | `license_member_removed` |
 | Add license manually | Licenses → Add license manually | `wplc_grant_licenses` | yes | `license_issued_manually` |
 | Issue missing licenses for an order | Licenses, below the list | `wplc_grant_licenses` | yes | `admin_issue_for_order` |

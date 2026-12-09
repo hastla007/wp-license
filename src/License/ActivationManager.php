@@ -21,6 +21,112 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class ActivationManager {
 
+	/** Audit action of one site activation released by support. */
+	public const AUDIT_SITE_RELEASED = 'admin_site_released';
+
+	/** Audit action of the summary entry on the license after support released several sites. */
+	public const AUDIT_SITES_RELEASED = 'admin_sites_released';
+
+	/**
+	 * Release active site activations of one license on behalf of support.
+	 *
+	 * The shared path of the bulk action "Release all site activations" and of
+	 * wplc_release_activations_v1(): takes the activation lock of the license,
+	 * releases live sites first (a live site takes its staging sites with it),
+	 * writes `admin_site_released` per activation and, when anything was to be
+	 * released, one `admin_sites_released` entry on the license (active sites
+	 * before and after). `wplc/activation_removed` fires per activation after
+	 * the lock is released. Nothing is written when no selected activation is
+	 * active.
+	 *
+	 * @param int        $license_id     License ID.
+	 * @param int[]|null $activation_ids Activations to release; null for every active one of the license.
+	 *                                   IDs of other licenses and inactive activations are skipped.
+	 * @param string     $reason         Reason (already sanitized and cut to the stored length).
+	 * @param int        $actor_user_id  Acting user.
+	 * @return array{released:int,remaining:int}|null Ended activations (staging sites that ended with
+	 *                                                 their live site included) and active ones left;
+	 *                                                 null when the license is busy (lock not granted).
+	 */
+	public static function release_for_license( int $license_id, ?array $activation_ids, string $reason, int $actor_user_id ): ?array {
+		global $wpdb;
+
+		$tables = Schema::table_names();
+		$lock   = self::lock_name( $license_id );
+		self::use_primary_database();
+		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) );
+		if ( '1' !== (string) $locked ) {
+			return null;
+		}
+
+		// Site events raised under the activation lock fire after it is released.
+		AfterCommit::hold();
+		try {
+			$before = self::active_count( $license_id );
+			$ids    = array_map(
+				'intval',
+				(array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT id FROM {$tables['activations']} WHERE license_id = %d AND status = %s ORDER BY staging_parent_id IS NOT NULL, id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Schema::table_names(), values prepared.
+						$license_id,
+						'active'
+					)
+				)
+			);
+			if ( null !== $activation_ids ) {
+				$ids = array_values( array_intersect( $ids, array_map( 'intval', $activation_ids ) ) );
+			}
+			if ( ! $ids ) {
+				return array(
+					'released'  => 0,
+					'remaining' => $before,
+				);
+			}
+			foreach ( $ids as $activation_id ) {
+				self::deactivate_while_locked( $activation_id, $reason, $actor_user_id, self::AUDIT_SITE_RELEASED );
+			}
+			$left = self::active_count( $license_id );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			AfterCommit::release();
+		}
+
+		AuditLog::record(
+			self::AUDIT_SITES_RELEASED,
+			'license',
+			$license_id,
+			$reason,
+			array( 'active_sites' => $before ),
+			array( 'active_sites' => $left ),
+			$actor_user_id
+		);
+
+		return array(
+			'released'  => max( 0, $before - $left ),
+			'remaining' => $left,
+		);
+	}
+
+	/**
+	 * Number of active activations of a license (every environment).
+	 *
+	 * @param int $license_id License ID.
+	 * @return int
+	 */
+	private static function active_count( int $license_id ): int {
+		global $wpdb;
+
+		$tables = Schema::table_names();
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$tables['activations']} WHERE license_id = %d AND status = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from Schema::table_names(), values prepared.
+				$license_id,
+				'active'
+			)
+		);
+	}
+
 	/**
 	 * Deactivate an active activation and its active staging children.
 	 *

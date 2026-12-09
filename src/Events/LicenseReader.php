@@ -7,6 +7,7 @@
 
 namespace WPLC\Events;
 
+use WPLC\Api\V1\ActivationService;
 use WPLC\Api\V1\EntitlementService;
 use WPLC\Infrastructure\Database\Schema;
 use WPLC\License\LicenseLifecycle;
@@ -17,12 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Read-only facade: status, plan, entitlements and expiry of a license by its
- * record ID (`license_id`, the subject of the license actions), and the
- * licenses of a user.
+ * record ID (`license_id`, the subject of the license actions), the licenses
+ * of a user and the site activations of a license (since contract 1.1.0).
  *
  * Every method runs SELECT queries only and returns public fields only: never
  * a license key, any part of it (key prefix), its hash, an email address, a
- * site address, payment data or an installation secret. Changing a license
+ * site address or other identifier of an activated site (installation ID),
+ * an IP address, payment data or an installation secret. Changing a license
  * stays with the plugin's own screens and APIs (capabilities `wplc_*`,
  * nonces); this class offers no way to do it. Part of the hook contract
  * (docs/LICENSE-EVENTS.md).
@@ -34,6 +36,12 @@ final class LicenseReader {
 
 	/** Most licenses for_user() returns. */
 	private const USER_LIMIT = 200;
+
+	/** Columns activations() reads to resolve the live-site limit (no key, key prefix or key hash). */
+	private const LIMIT_COLUMNS = 'id, product_key, plan_key, status, billing_interval, source_order_id, source_order_item_id';
+
+	/** Most activations activations() lists. */
+	public const ACTIVATION_LIMIT = 50;
 
 	/**
 	 * Public summary of one license.
@@ -171,6 +179,77 @@ final class LicenseReader {
 			);
 
 		return array_map( array( self::class, 'summary' ), is_array( $rows ) ? $rows : array() );
+	}
+
+	/**
+	 * Site activations of a license: limit, use per environment and the active activations.
+	 *
+	 * `limit` is the live-site limit the activation API enforces (at least 1; null is reserved
+	 * for "unlimited", which the plugin does not offer today). `used` counts the active live
+	 * sites, the ones that count against `limit`; staging and development sites have limits of
+	 * their own and are counted in `by_environment` only. `activations` lists the active
+	 * activations, newest first, at most ACTIVATION_LIMIT (50); the counts cover all of them.
+	 * Environments carry the public names of the hook contract (`live`, `staging`,
+	 * `development`, as in `wplc/activation_created`). Times are UTC, `Y-m-d H:i:s`.
+	 *
+	 * Never a site address, installation ID, key, key hash, IP address or email address.
+	 *
+	 * @since 0.2.0 (contract 1.1.0)
+	 *
+	 * @param int $license_id License ID.
+	 * @return array{license_id:int,limit:?int,used:int,by_environment:array{live:int,staging:int,development:int},activations:array<int,array{activation_id:int,environment:string,activated_at:string,last_seen_at:?string}>}|null
+	 *         Null for an unknown (or still pending) license.
+	 */
+	public static function activations( int $license_id ): ?array {
+		global $wpdb;
+
+		if ( $license_id < 1 ) {
+			return null;
+		}
+		$tables  = Schema::table_names();
+		$license = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT ' . self::LIMIT_COLUMNS . ' FROM %i WHERE id = %d AND status <> %s LIMIT 1', $tables['licenses'], $license_id, 'pending' ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- LIMIT_COLUMNS is a constant.
+			ARRAY_A
+		);
+		if ( ! is_array( $license ) ) {
+			return null;
+		}
+
+		$by_environment = array(
+			'live'        => 0,
+			'staging'     => 0,
+			'development' => 0,
+		);
+		$counts         = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT environment, COUNT(*) AS sites FROM %i WHERE license_id = %d AND status = %s GROUP BY environment', $tables['activations'], $license_id, 'active' ),
+			ARRAY_A
+		);
+		foreach ( is_array( $counts ) ? $counts : array() as $count ) {
+			$by_environment[ LicenseEvents::environment( (string) $count['environment'] ) ] += (int) $count['sites'];
+		}
+
+		$rows        = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT id, environment, activated_at, last_seen_at FROM %i WHERE license_id = %d AND status = %s ORDER BY id DESC LIMIT %d', $tables['activations'], $license_id, 'active', self::ACTIVATION_LIMIT ),
+			ARRAY_A
+		);
+		$activations = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$last_seen     = $row['last_seen_at'] ?? null;
+			$activations[] = array(
+				'activation_id' => (int) $row['id'],
+				'environment'   => LicenseEvents::environment( (string) $row['environment'] ),
+				'activated_at'  => (string) $row['activated_at'],
+				'last_seen_at'  => is_string( $last_seen ) && '' !== $last_seen ? $last_seen : null,
+			);
+		}
+
+		return array(
+			'license_id'     => (int) $license['id'],
+			'limit'          => ActivationService::site_limit( (int) $license['id'], $license ),
+			'used'           => $by_environment['live'],
+			'by_environment' => $by_environment,
+			'activations'    => $activations,
+		);
 	}
 
 	/**

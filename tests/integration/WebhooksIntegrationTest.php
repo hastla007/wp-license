@@ -213,7 +213,7 @@ final class WebhooksIntegrationTest extends WPLC_Integration_TestCase {
 		$this->assertSame( $payload['id'], $headers['X-WPLC-Event-Id'] );
 		$this->assertSame( 'license.status_changed', $payload['event'] );
 		$this->assertSame( 'wplc/license_status_changed', $payload['hook'] );
-		$this->assertSame( '1.0.0', $payload['contract_version'] );
+		$this->assertSame( '1.1.0', $payload['contract_version'] );
 		$this->assertSame(
 			array(
 				'license_id' => $seeded['id'],

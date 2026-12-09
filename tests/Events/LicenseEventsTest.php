@@ -58,8 +58,17 @@ final class LicenseEventsTest extends TestCase {
 		$this->assertSame( 1, preg_match( "/define\\( 'WPLC_VERSION',/", $plugin ) );
 		$this->assertSame( 1, preg_match( "/define\\( 'WPLC_CONTRACT_VERSION', '([^']+)' \\);/", $plugin, $match ), 'R-3.1: <PREFIX>_CONTRACT_VERSION with the prefix of WPLC_VERSION.' );
 		$this->assertSame( LicenseEvents::CONTRACT_VERSION, $match[1] );
-		$this->assertSame( '1.0.0', $match[1] );
+		$this->assertSame( '1.1.0', $match[1] );
 		$this->assertStringNotContainsString( 'WPLC_EVENT_CONTRACT_VERSION', $plugin );
+	}
+
+	/** Contract 1.1.0: the write function for support plugins is declared in the plugin file with its documented signature. */
+	public function test_release_function_of_contract_1_1_is_declared_in_the_plugin_file(): void {
+		$plugin = (string) file_get_contents( dirname( __DIR__, 2 ) . '/wp-license.php' );
+		$this->assertSame( 1, substr_count( $plugin, 'function wplc_release_activations_v1( int $license_id, array $args = array() ) {' ) );
+		$this->assertStringContainsString( 'return \\WPLC\\Events\\ActivationRelease::release( $license_id, $args );', $plugin );
+		$this->assertTrue( method_exists( \WPLC\Events\ActivationRelease::class, 'release' ) );
+		$this->assertTrue( method_exists( \WPLC\Events\LicenseReader::class, 'activations' ) );
 	}
 
 	public function test_every_new_action_passes_scalar_ids_only(): void {

@@ -68,7 +68,7 @@ A `POST` with a JSON body and these headers:
   "id": "6f1c2a0e-8a43-4f5e-9d61-2b7e4c1d9a30",
   "event": "license.status_changed",
   "hook": "wplc/license_status_changed",
-  "contract_version": "1.0.0",
+  "contract_version": "1.1.0",
   "webhook_version": 1,
   "created_at": "2026-11-23T10:15:00Z",
   "source": "https://shop.example.com/",

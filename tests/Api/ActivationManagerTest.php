@@ -60,8 +60,37 @@ final class WPLC_Activation_Manager_Test_Db {
 			$this->locks[] = 'release:' . $this->args[0];
 			return '1';
 		}
+		if ( false !== strpos( $query, 'COUNT(*)' ) ) {
+			return (string) count( $this->of_license( (int) $this->args[0], (string) $this->args[1] ) );
+		}
 		$row = $this->activations[ (int) $this->args[0] ] ?? null;
 		return is_array( $row ) && $row['status'] === $this->args[1] ? (string) $row['license_id'] : null;
+	}
+
+	/** Activation IDs of a license with a status, live sites first (ORDER BY staging_parent_id IS NOT NULL, id). */
+	public function get_col( $query ) {
+		$rows = $this->of_license( (int) $this->args[0], (string) $this->args[1] );
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return array( null !== $a['staging_parent_id'], $a['id'] ) <=> array( null !== $b['staging_parent_id'], $b['id'] );
+			}
+		);
+		return array_map( 'strval', array_column( $rows, 'id' ) );
+	}
+
+	/**
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function of_license( int $license_id, string $status ): array {
+		return array_values(
+			array_filter(
+				$this->activations,
+				static function ( $row ) use ( $license_id, $status ) {
+					return (int) $row['license_id'] === $license_id && $row['status'] === $status;
+				}
+			)
+		);
 	}
 
 	public function get_row( $query, $output = null ) {
@@ -256,6 +285,52 @@ final class ActivationManagerTest extends TestCase {
 		$this->assertFalse( ActivationManager::deactivate( 1, 'reason' ) );
 		$this->assertSame( 'active', $db->activations[1]['status'] );
 		$this->assertSame( array(), $db->locks );
+	}
+
+	/** Contract 1.1.0: the shared release path of the bulk action and wplc_release_activations_v1(). */
+	public function test_release_for_license_releases_every_active_site_with_one_summary_entry(): void {
+		$db = $GLOBALS['wpdb'];
+
+		$this->assertSame( array( 'released' => 4, 'remaining' => 0 ), ActivationManager::release_for_license( 10, null, 'Moved to a new host', 7 ) );
+
+		foreach ( array( 1, 2, 4, 5 ) as $id ) {
+			$this->assertSame( 'deactivated', $db->activations[ $id ]['status'] );
+		}
+		$this->assertSame( 'active', $db->activations[6]['status'], 'Another license is untouched.' );
+		$this->assertSame(
+			array( 'admin_site_released', 'site_deactivated', 'admin_site_released', 'site_deactivated', 'admin_sites_released' ),
+			array_column( $db->audit, 'action' ),
+			'Live sites first; a staging site ends with its live site; one summary entry on the license.'
+		);
+		$summary = end( $db->audit );
+		$this->assertSame( array( 'license', 10, 7, 'Moved to a new host' ), array( $summary['object_type'], $summary['object_id'], $summary['actor_user_id'], $summary['reason'] ) );
+		$this->assertSame( array( 'active_sites' => 4 ), json_decode( $summary['before_json'], true ) );
+		$this->assertSame( array( 'active_sites' => 0 ), json_decode( $summary['after_json'], true ) );
+		$lock = ActivationManager::lock_name( 10 );
+		$this->assertSame( array( 'get:' . $lock, 'release:' . $lock ), $db->locks );
+	}
+
+	public function test_release_for_license_releases_only_the_selected_activations_and_is_idempotent(): void {
+		$db = $GLOBALS['wpdb'];
+
+		// Activation 6 belongs to another license and 3 is no longer active: both are skipped.
+		$this->assertSame( array( 'released' => 2, 'remaining' => 2 ), ActivationManager::release_for_license( 10, array( 4, 6, 3 ), 'Customer asked', 7 ) );
+		$this->assertSame( array( 'active', 'active', 'deactivated', 'deactivated', 'active' ), array( $db->activations[1]['status'], $db->activations[2]['status'], $db->activations[4]['status'], $db->activations[5]['status'], $db->activations[6]['status'] ) );
+		$this->assertSame( array( 'admin_site_released', 'site_deactivated', 'admin_sites_released' ), array_column( $db->audit, 'action' ) );
+
+		$audit = count( $db->audit );
+		$this->assertSame( array( 'released' => 0, 'remaining' => 2 ), ActivationManager::release_for_license( 10, array( 4 ), 'Again', 7 ) );
+		$this->assertSame( array( 'released' => 0, 'remaining' => 0 ), ActivationManager::release_for_license( 12, null, 'No sites', 7 ) );
+		$this->assertCount( $audit, $db->audit, 'Nothing to release writes nothing.' );
+	}
+
+	public function test_release_for_license_returns_null_when_the_license_is_busy(): void {
+		$db = $GLOBALS['wpdb'];
+		$db->lock_available = false;
+
+		$this->assertNull( ActivationManager::release_for_license( 10, null, 'reason', 7 ) );
+		$this->assertSame( 'active', $db->activations[1]['status'] );
+		$this->assertSame( array(), $db->audit );
 	}
 
 	public function test_lock_name_matches_the_name_used_by_the_rest_handlers(): void {

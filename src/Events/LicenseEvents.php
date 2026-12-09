@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class LicenseEvents {
 
 	/** Version of the hook contract; equal to WPLC_CONTRACT_VERSION in the plugin file. */
-	public const CONTRACT_VERSION = '1.0.0';
+	public const CONTRACT_VERSION = '1.1.0';
 
 	/** Who ended an activation (`$initiator` of `wplc/activation_removed`). */
 	public const INITIATORS = array( 'api', 'customer', 'support', 'system' );

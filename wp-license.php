@@ -24,7 +24,7 @@ define( 'WPLC_VERSION', '0.2.0' );
 define( 'WPLC_FILE', __FILE__ );
 define( 'WPLC_PATH', plugin_dir_path( __FILE__ ) );
 // Version of the hook contract for other plugins in the shop (docs/LICENSE-EVENTS.md). Semantic versioning, independent of WPLC_VERSION.
-define( 'WPLC_CONTRACT_VERSION', '1.0.0' );
+define( 'WPLC_CONTRACT_VERSION', '1.1.0' );
 
 // MINVER-1: below the PHP minimum (Requirements::MIN_PHP, `Requires PHP` above) the plugin shows a
 // notice and loads nothing else. Written for any PHP version, before any class of src/ is loaded.
@@ -93,6 +93,26 @@ add_action(
 		}
 	}
 );
+
+/**
+ * Release site activations of a license on behalf of support (hook contract 1.1.0).
+ *
+ * For plugins in the same WordPress (docs/EXTENSION-POINTS.md). Runs the code of the bulk action
+ * "Release all site activations": the same audit entries and `wplc/activation_removed` per
+ * activation. The actor needs `wplc_manage_licenses` (filter `wplc_capability`).
+ *
+ * @since 0.2.0 Contract 1.1.0.
+ *
+ * @param int                 $license_id License ID.
+ * @param array<string,mixed> $args       `reason` (required), `activation_ids` (int[], empty for all
+ *                                        active activations), `actor_id` (default: current user).
+ * @return array{released:int,remaining:int}|WP_Error Error codes: wplc_forbidden, wplc_reason_required,
+ *                                                    wplc_license_not_found, wplc_activation_not_found,
+ *                                                    wplc_license_busy.
+ */
+function wplc_release_activations_v1( int $license_id, array $args = array() ) {
+	return \WPLC\Events\ActivationRelease::release( $license_id, $args );
+}
 
 register_activation_hook( WPLC_FILE, array( '\\WPLC\\Plugin', 'activate' ) );
 register_deactivation_hook( WPLC_FILE, array( '\\WPLC\\Plugin', 'deactivate' ) );
